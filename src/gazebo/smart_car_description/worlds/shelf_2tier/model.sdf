@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 双层开放式货架（v3）：正方形 1.8×1.8，四面全空。
+       仅 2 块搁板（板面 z=0.03 / 0.34，厚 0.03）
+       + 4 根 0.05 方角柱（0~0.62），无侧板、无顶板、无挡条。
+       层高按小车相机（0.17 m 高、垂直半角 23.4°）验算，
+       保证 0.8–1.5 m 处两层都完整入镜。尺寸来自 props/spec.py。
+       碰撞按"板 + 柱"分件，不用整体包围盒：四面是通的，
+       激光雷达在 0.135 m 高会扫到 4 根柱子而不是一堵墙。 -->
+  <model name="shelf_2tier">
+    <static>true</static>
+    <link name="link">
+      <collision name="board_tier1_coll">
+        <pose>0 0 0.015 0 0 0</pose>
+        <geometry><box><size>1.72 1.72 0.03</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <collision name="board_tier2_coll">
+        <pose>0 0 0.35500000000000004 0 0 0</pose>
+        <geometry><box><size>1.72 1.72 0.03</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <collision name="post_ws_coll">
+        <pose>-0.875 -0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <collision name="post_wn_coll">
+        <pose>-0.875 0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <collision name="post_es_coll">
+        <pose>0.875 -0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <collision name="post_en_coll">
+        <pose>0.875 0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="board_tier1">
+        <pose>0 0 0.015 0 0 0</pose>
+        <geometry><box><size>1.72 1.72 0.03</size></box></geometry>
+        <material><ambient>0.78 0.8 0.82 1</ambient>
+          <diffuse>0.78 0.8 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="board_tier2">
+        <pose>0 0 0.35500000000000004 0 0 0</pose>
+        <geometry><box><size>1.72 1.72 0.03</size></box></geometry>
+        <material><ambient>0.78 0.8 0.82 1</ambient>
+          <diffuse>0.78 0.8 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="post_ws">
+        <pose>-0.875 -0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <material><ambient>0.78 0.8 0.82 1</ambient>
+          <diffuse>0.78 0.8 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="post_wn">
+        <pose>-0.875 0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <material><ambient>0.78 0.8 0.82 1</ambient>
+          <diffuse>0.78 0.8 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="post_es">
+        <pose>0.875 -0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <material><ambient>0.78 0.8 0.82 1</ambient>
+          <diffuse>0.78 0.8 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="post_en">
+        <pose>0.875 0.875 0.31 0 0 0</pose>
+        <geometry><box><size>0.05 0.05 0.62</size></box></geometry>
+        <material><ambient>0.78 0.8 0.82 1</ambient>
+          <diffuse>0.78 0.8 0.82 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

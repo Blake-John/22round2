@@ -1,0 +1,18 @@
+material RoadSign/Slow
+{
+  technique
+  {
+    pass
+    {
+      ambient 1.0 1.0 1.0 1.0
+      diffuse 1.0 1.0 1.0 1.0
+      specular 0.05 0.05 0.05 1.0 0.5
+      texture_unit
+      {
+        texture road_sign_slow.png
+        filtering trilinear
+        scale 1.0 1.0
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 货物 helmet / orange：按 Blender 造型用基本体还原，
+       碰撞用单个简化几何体。尺寸来自 props/spec.py。
+       static=true：货物摆在货架上不需要搬运，
+       112 件动态刚体每 1 ms 步进做碰撞检测会把 RTF 从 0.71 压到 0.28。 -->
+  <model name="cargo_helmet_orange">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.0645 0 0 0</pose>
+        <geometry><box><size>0.272 0.316 0.129</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="shell">
+        <pose>0 0 0.068 0 0 0</pose>
+        <geometry><ellipsoid><radii>0.115 0.115 0.05824</radii></ellipsoid></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="brim">
+        <pose>0 0 0.019 0 0 0</pose>
+        <geometry><cylinder><radius>0.132</radius><length>0.014</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="brim_lip">
+        <pose>0 0 0.024 0 0 0</pose>
+        <geometry><cylinder><radius>0.136</radius><length>0.008</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="peak">
+        <pose>0 -0.11800000000000001 0.019700000000000002 0 0 0</pose>
+        <geometry><ellipsoid><radii>0.078 0.062 0.00728</radii></ellipsoid></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="ridge">
+        <pose>0 0 0.07024 0 0 0</pose>
+        <geometry><ellipsoid><radii>0.114425 0.03 0.05936</radii></ellipsoid></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

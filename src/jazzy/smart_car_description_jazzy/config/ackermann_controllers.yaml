@@ -1,0 +1,64 @@
+# Ackermann 转向控制器参数 —— ROS 2 Jazzy / ros2_controllers
+#
+# 与 Humble 版本的关键差异：
+#   1. front_wheels_names / rear_wheels_names 已废弃，
+#      改为 steering_joints_names / traction_joints_names；
+#      两轴均为 [右, 左] 顺序（与 kinematics 的符号约定一致）。
+#   2. steering_limit_lower/upper、linear_velocity_limit、angular_velocity_limit、
+#      publish_rate、use_stamped_vel 这些参数在 Jazzy 中已不存在。
+#   3. 转向限位由 URDF <limit> 与 <command_interface> 的 min/max 承担。
+#   4. cmd_vel_timeout 改名为 reference_timeout。
+
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    ackermann_steering_controller:
+      type: ackermann_steering_controller/AckermannSteeringController
+
+ackermann_steering_controller:
+  ros__parameters:
+    # ---- 关节列表：顺序必须是 [右, 左] ----
+    steering_joints_names:
+      - front_right_steering_joint
+      - front_left_steering_joint
+    traction_joints_names:
+      - rear_right_wheel_joint
+      - rear_left_wheel_joint
+
+    # ---- 阿克曼几何 ----
+    wheelbase: 0.28
+    traction_track_width: 0.18
+    steering_track_width: 0.18
+    traction_wheels_radius: 0.05
+
+    # ---- 里程计 ----
+    # URDF 中驱动轮只暴露 velocity state_interface，故 position_feedback 必须为 false
+    position_feedback: false
+    open_loop: false
+    velocity_rolling_window_size: 10
+
+    enable_odom_tf: true
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+
+    # ---- 里程计协方差（**必须显式设置**）----
+    # 不设这两个参数时，steering_controllers_library 会用它 data 段里硬编码的
+    # 默认序列 [0, 7, 14, 21, 28, 35] —— 这是 i*7 的**数组下标**，不是方差，
+    # 属于上游库的调试残留（本机 .so 里 offset 681680 处可直接看到这段常量）。
+    # 后果：x 方向方差 = 0，机器人认为"x 绝对精确"，
+    # EKF / Nav2 融合时会把轮速里程计的 x 当真理，与激光/IMU 打架，定位会跳。
+    #
+    # 顺序固定为 [x, y, z, roll, pitch, yaw]，单位：m² / rad²。
+    # 取值参考 robot_localization 对轮式里程计的常规配置：
+    #   x/y 位置：轮速积分可靠但会漂，给 0.02 / 0.02
+    #   z / roll / pitch：地面车不受轮速约束，给大值表示"基本不信任"
+    #   yaw：由阿克曼运动学推算，比 x/y 略差，给 0.03
+    pose_covariance_diagonal: [0.02, 0.02, 1.0e6, 1.0e6, 1.0e6, 0.03]
+    twist_covariance_diagonal: [0.02, 0.02, 1.0e6, 1.0e6, 1.0e6, 0.02]
+
+    # 指令超时（原 cmd_vel_timeout）
+    reference_timeout: 0.5

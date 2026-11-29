@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 货物 bucket / red：按 Blender 造型用基本体还原，
+       碰撞用单个简化几何体。尺寸来自 props/spec.py。
+       static=true：货物摆在货架上不需要搬运，
+       112 件动态刚体每 1 ms 步进做碰撞检测会把 RTF 从 0.71 压到 0.28。 -->
+  <model name="cargo_bucket_red">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.1185 0 0 0</pose>
+        <geometry><box><size>0.29 0.29 0.237</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="body">
+        <pose>0 0 0.085 0 0 0</pose>
+        <geometry><cone><radius>0.105</radius><length>0.17</length></cone></geometry>
+        <material><ambient>0.82 0.12 0.12 1</ambient>
+          <diffuse>0.82 0.12 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="rim">
+        <pose>0 0 0.17600000000000002 0 0 0</pose>
+        <geometry><cylinder><radius>0.14500000000000002</radius><length>0.013</length></cylinder></geometry>
+        <material><ambient>0.82 0.12 0.12 1</ambient>
+          <diffuse>0.82 0.12 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="base">
+        <pose>0 0 0.005 0 0 0</pose>
+        <geometry><cylinder><radius>0.103</radius><length>0.01</length></cylinder></geometry>
+        <material><ambient>0.82 0.12 0.12 1</ambient>
+          <diffuse>0.82 0.12 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle">
+        <pose>0 0 0.20600000000000002 0 0 0</pose>
+        <geometry><ellipsoid><radii>0.14 0.014 0.026</radii></ellipsoid></geometry>
+        <material><ambient>0.82 0.12 0.12 1</ambient>
+          <diffuse>0.82 0.12 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="ear_0">
+        <pose>-0.134 0 0.18000000000000002 0 0 0</pose>
+        <geometry><box><size>0.016 0.024 0.02</size></box></geometry>
+        <material><ambient>0.82 0.12 0.12 1</ambient>
+          <diffuse>0.82 0.12 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="ear_1">
+        <pose>0.134 0 0.18000000000000002 0 0 0</pose>
+        <geometry><box><size>0.016 0.024 0.02</size></box></geometry>
+        <material><ambient>0.82 0.12 0.12 1</ambient>
+          <diffuse>0.82 0.12 0.12 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

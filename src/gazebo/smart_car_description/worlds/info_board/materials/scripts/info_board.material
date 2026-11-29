@@ -1,0 +1,21 @@
+// Classic 11 / ogre1 材质：信息牌牌面（M6 OCR 目标）
+// 贴图由 props/make_board_texture.py 从 spec.BOARD_TEXT 生成，
+// 换题只需改 spec.py 并重跑该脚本，不必动本文件。
+material InfoBoard/Face
+{
+  technique
+  {
+    pass
+    {
+      ambient 1.0 1.0 1.0 1.0
+      diffuse 1.0 1.0 1.0 1.0
+      specular 0.0 0.0 0.0 1.0 0.5
+      texture_unit
+      {
+        texture board_face.png
+        filtering trilinear
+        scale 1.0 1.0
+      }
+    }
+  }
+}

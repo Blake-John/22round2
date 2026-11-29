@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 货物 bucket / orange：按 Blender 造型用基本体还原，
+       碰撞用单个简化几何体。尺寸来自 props/spec.py。
+       static=true：货物摆在货架上不需要搬运，
+       112 件动态刚体每 1 ms 步进做碰撞检测会把 RTF 从 0.71 压到 0.28。 -->
+  <model name="cargo_bucket_orange">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.1185 0 0 0</pose>
+        <geometry><box><size>0.29 0.29 0.237</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="body_0">
+        <pose>0 0 0.02125 0 0 0</pose>
+        <geometry><cylinder><radius>0.109375</radius><length>0.0425</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="body_1">
+        <pose>0 0 0.06375 0 0 0</pose>
+        <geometry><cylinder><radius>0.11812500000000001</radius><length>0.0425</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="body_2">
+        <pose>0 0 0.10625000000000001 0 0 0</pose>
+        <geometry><cylinder><radius>0.12687500000000002</radius><length>0.0425</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="body_3">
+        <pose>0 0 0.14875000000000002 0 0 0</pose>
+        <geometry><cylinder><radius>0.135625</radius><length>0.0425</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="rim">
+        <pose>0 0 0.17600000000000002 0 0 0</pose>
+        <geometry><cylinder><radius>0.14500000000000002</radius><length>0.013</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="base">
+        <pose>0 0 0.005 0 0 0</pose>
+        <geometry><cylinder><radius>0.103</radius><length>0.01</length></cylinder></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle_top">
+        <pose>0 0 0.226 0 0 0</pose>
+        <geometry><box><size>0.264 0.016 0.014</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle_arm_0">
+        <pose>-0.132 0 0.2 0 0 0</pose>
+        <geometry><box><size>0.016 0.016 0.046</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="ear_0">
+        <pose>-0.134 0 0.18000000000000002 0 0 0</pose>
+        <geometry><box><size>0.016 0.024 0.02</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle_arm_1">
+        <pose>0.132 0 0.2 0 0 0</pose>
+        <geometry><box><size>0.016 0.016 0.046</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="ear_1">
+        <pose>0.134 0 0.18000000000000002 0 0 0</pose>
+        <geometry><box><size>0.016 0.024 0.02</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

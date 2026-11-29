@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <model name="road_hazard_warning_triangle">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.0375 0 0 0</pose>
+        <geometry><box><size>0.36 0.26 0.075</size></box></geometry>
+      </collision>
+      <visual name="base">
+        <pose>0 0 0.012 0 0 0</pose>
+        <geometry><box><size>0.36 0.26 0.024</size></box></geometry>
+        <material><ambient>0.18 0.18 0.20 1</ambient><diffuse>0.18 0.18 0.20 1</diffuse></material>
+      </visual>
+      <visual name="red_bar_l">
+        <pose>-0.06 0 0.048 0 0.35 0</pose>
+        <geometry><box><size>0.16 0.22 0.030</size></box></geometry>
+        <material><ambient>0.92 0.12 0.12 1</ambient><diffuse>0.92 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="red_bar_r">
+        <pose>0.06 0 0.048 0 -0.35 0</pose>
+        <geometry><box><size>0.16 0.22 0.030</size></box></geometry>
+        <material><ambient>0.92 0.12 0.12 1</ambient><diffuse>0.92 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="yellow_core">
+        <pose>0 0 0.042 0 0 0</pose>
+        <geometry><box><size>0.12 0.16 0.035</size></box></geometry>
+        <material><ambient>0.98 0.84 0.10 1</ambient><diffuse>0.98 0.84 0.10 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

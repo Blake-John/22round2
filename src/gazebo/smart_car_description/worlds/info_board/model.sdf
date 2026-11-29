@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 信息牌：M6 的 OCR 目标。牌面贴图在 materials/textures/board_face.png，
+       替换该 PNG 即可更换读牌内容（无需改 SDF）。
+       尺寸来源：props/spec.py BOARD_POST_SIZE / BOARD_PANEL_SIZE / BOARD_PANEL_Z。 -->
+  <model name="info_board">
+    <static>true</static>
+    <link name="link">
+
+      <!-- 立柱（v3.2 降矮至 0.35 m，确保 0.17 m 高相机正视完整入镜） -->
+      <collision name="post_collision">
+        <geometry>
+          <box><size>0.06 0.06 0.35</size></box>
+        </geometry>
+        <pose>0 0 0.175 0 0 0</pose>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="post_visual">
+        <pose>0 0 0.175 0 0 0</pose>
+        <geometry>
+          <box><size>0.06 0.06 0.35</size></box>
+        </geometry>
+        <material>
+          <ambient>0.55 0.55 0.58 1</ambient>
+          <diffuse>0.55 0.55 0.58 1</diffuse>
+          <specular>0.2 0.2 0.2 1</specular>
+        </material>
+      </visual>
+
+      <!-- 牌面（正面朝 -Y，中心 z=0.60，占 0.35~0.85 m） -->
+      <collision name="panel_collision">
+        <geometry>
+          <box><size>0.72 0.03 0.50</size></box>
+        </geometry>
+        <pose>0 0 0.60 0 0 0</pose>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="panel_visual">
+        <pose>0 0 0.60 0 0 0</pose>
+        <geometry>
+          <box><size>0.72 0.03 0.50</size></box>
+        </geometry>
+        <material>
+          <!-- Classic 11 / ogre1 用 script 材质贴牌面文字；
+               Jazzy 侧用的是 ogre2 专有 PBR 贴图，此处已替换为 OGRE script。 -->
+          <script>
+            <uri>model://info_board/materials/scripts</uri>
+            <uri>model://info_board/materials/textures</uri>
+            <name>InfoBoard/Face</name>
+          </script>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

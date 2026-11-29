@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <model name="road_hazard_spill_pad">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.016 0 0 0</pose>
+        <geometry><box><size>0.44 0.34 0.032</size></box></geometry>
+      </collision>
+      <visual name="pad_base">
+        <pose>0 0 0.014 0 0 0</pose>
+        <geometry><box><size>0.44 0.34 0.028</size></box></geometry>
+        <material><ambient>0.96 0.78 0.08 1</ambient><diffuse>0.96 0.78 0.08 1</diffuse></material>
+      </visual>
+      <visual name="stripe_1">
+        <pose>-0.11 0 0.017 0 0 0.55</pose>
+        <geometry><box><size>0.06 0.30 0.030</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="stripe_2">
+        <pose>0.0 0 0.017 0 0 0.55</pose>
+        <geometry><box><size>0.06 0.30 0.030</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="stripe_3">
+        <pose>0.11 0 0.017 0 0 0.55</pose>
+        <geometry><box><size>0.06 0.30 0.030</size></box></geometry>
+        <material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

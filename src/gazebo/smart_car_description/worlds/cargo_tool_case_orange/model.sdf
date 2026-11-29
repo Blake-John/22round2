@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 货物 tool_case / orange：按 Blender 造型用基本体还原，
+       碰撞用单个简化几何体。尺寸来自 props/spec.py。
+       static=true：货物摆在货架上不需要搬运，
+       112 件动态刚体每 1 ms 步进做碰撞检测会把 RTF 从 0.71 压到 0.28。 -->
+  <model name="cargo_tool_case_orange">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <pose>0 0 0.1 0 0 0</pose>
+        <geometry><box><size>0.34 0.24 0.2</size></box></geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="base">
+        <pose>0 0 0.07700000000000001 0 0 0</pose>
+        <geometry><box><size>0.34 0.24 0.15400000000000003</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="lid">
+        <pose>0 0 0.17400000000000004 0 0 0</pose>
+        <geometry><box><size>0.34680000000000005 0.2448 0.04000000000000001</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle_post_0">
+        <pose>-0.05 0 0.20800000000000002 0 0 0</pose>
+        <geometry><box><size>0.018 0.018 0.016</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle_post_1">
+        <pose>0.05 0 0.20800000000000002 0 0 0</pose>
+        <geometry><box><size>0.018 0.018 0.016</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="handle_bar">
+        <pose>0 0 0.222 0 0 0</pose>
+        <geometry><box><size>0.12 0.02 0.014</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="latch_0">
+        <pose>-0.1 -0.125 0.15400000000000003 0 0 0</pose>
+        <geometry><box><size>0.03 0.03 0.018</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+      <visual name="latch_1">
+        <pose>0.1 -0.125 0.15400000000000003 0 0 0</pose>
+        <geometry><box><size>0.03 0.03 0.018</size></box></geometry>
+        <material><ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

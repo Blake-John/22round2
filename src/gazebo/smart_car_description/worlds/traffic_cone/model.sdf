@@ -1,0 +1,141 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 锥桶：M7 封路道具。尺寸来源 props/spec.py CONE_*。
+
+       Classic 11 SDF 1.7 不支持 <cone>，改为多段阶梯 <cylinder> 逼近锥面
+       （z=0.025 处 r=0.147 → z=0.475 处 r=0.035），保留橙/白/橙/白/橙 5 色带。 -->
+  <model name="traffic_cone">
+    <static>true</static>
+    <link name="link">
+
+      <!-- 方底座 -->
+      <collision name="base_collision">
+        <geometry>
+          <box><size>0.30 0.30 0.025</size></box>
+        </geometry>
+        <pose>0 0 0.0125 0 0 0</pose>
+        <max_contacts>10</max_contacts>
+      </collision>
+      <visual name="base_visual">
+        <pose>0 0 0.0125 0 0 0</pose>
+        <geometry>
+          <box><size>0.30 0.30 0.025</size></box>
+        </geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+
+      <!-- 碰撞：用一个圆柱近似整锥（比逐段拼更稳，物理不需要外形精度） -->
+      <collision name="cone_collision">
+        <pose>0 0 0.25 0 0 0</pose>
+        <geometry>
+          <cylinder><radius>0.11</radius><length>0.45</length></cylinder>
+        </geometry>
+        <max_contacts>10</max_contacts>
+      </collision>
+
+      <!-- 段 1：橙  z 0.0250 → 0.1600 -->
+      <visual name="cone_v1a">
+        <pose>0 0 0.0475 0 0 0</pose>
+        <geometry><cylinder><radius>0.1414</radius><length>0.0450</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="cone_v1b">
+        <pose>0 0 0.0925 0 0 0</pose>
+        <geometry><cylinder><radius>0.1302</radius><length>0.0450</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="cone_v1c">
+        <pose>0 0 0.1375 0 0 0</pose>
+        <geometry><cylinder><radius>0.1190</radius><length>0.0450</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+
+      <!-- 段 2：白带  z 0.1600 → 0.2140 -->
+      <visual name="cone_w1">
+        <pose>0 0 0.1870 0 0 0</pose>
+        <geometry><cylinder><radius>0.1067</radius><length>0.0540</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+
+      <!-- 段 3：橙  z 0.2140 → 0.3040 -->
+      <visual name="cone_v2a">
+        <pose>0 0 0.2365 0 0 0</pose>
+        <geometry><cylinder><radius>0.0944</radius><length>0.0450</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="cone_v2b">
+        <pose>0 0 0.2815 0 0 0</pose>
+        <geometry><cylinder><radius>0.0832</radius><length>0.0450</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+
+      <!-- 段 4：白带  z 0.3040 → 0.3580 -->
+      <visual name="cone_w2">
+        <pose>0 0 0.3310 0 0 0</pose>
+        <geometry><cylinder><radius>0.0708</radius><length>0.0540</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.95 0.95 1</ambient>
+          <diffuse>0.95 0.95 0.95 1</diffuse>
+          <specular>0.5 0.5 0.5 1</specular>
+        </material>
+      </visual>
+
+      <!-- 段 5：橙尖  z 0.3580 → 0.4750 -->
+      <visual name="cone_tip_a">
+        <pose>0 0 0.3775 0 0 0</pose>
+        <geometry><cylinder><radius>0.0592</radius><length>0.0390</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="cone_tip_b">
+        <pose>0 0 0.4165 0 0 0</pose>
+        <geometry><cylinder><radius>0.0495</radius><length>0.0390</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+      <visual name="cone_tip_c">
+        <pose>0 0 0.4555 0 0 0</pose>
+        <geometry><cylinder><radius>0.0398</radius><length>0.0390</length></cylinder></geometry>
+        <material>
+          <ambient>0.95 0.35 0.05 1</ambient>
+          <diffuse>0.95 0.35 0.05 1</diffuse>
+          <specular>0.15 0.15 0.15 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

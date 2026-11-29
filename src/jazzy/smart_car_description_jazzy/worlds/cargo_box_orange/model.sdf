@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 货物箱（orange）：M3 取货目标。颜色烘焙在此文件里，
+       因为 SDF 的 <include> 不接受 <material> 覆盖子元素。
+       尺寸来源 props/spec.py CARGO_SIZE。 -->
+  <model name="cargo_box_orange">
+    <static>false</static>
+    <link name="link">
+      <inertial>
+        <mass>2.0</mass>
+        <inertia>
+          <ixx>0.0325</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.0497</iyy><iyz>0</iyz>
+          <izz>0.0594</izz>
+        </inertia>
+      </inertial>
+
+      <collision name="collision">
+        <geometry><box><size>0.55 0.42 0.38</size></box></geometry>
+        <surface>
+          <friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction>
+          <contact><ode/></contact><bounce/>
+        </surface>
+        <max_contacts>10</max_contacts>
+      </collision>
+
+      <visual name="visual_body">
+        <pose>0 0 0.171 0 0 0</pose>
+        <geometry><box><size>0.55 0.42 0.342</size></box></geometry>
+        <material>
+          <ambient>0.92 0.5 0.1 1</ambient>
+          <diffuse>0.92 0.5 0.1 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+
+      <visual name="visual_lid">
+        <pose>0 0 0.374 0 0 0</pose>
+        <geometry><box><size>0.572 0.437 0.046</size></box></geometry>
+        <material>
+          <ambient>1 0.625 0.125 1</ambient>
+          <diffuse>1 0.625 0.125 1</diffuse>
+          <specular>0.12 0.12 0.12 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

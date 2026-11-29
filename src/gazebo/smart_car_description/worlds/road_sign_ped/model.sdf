@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <model name="road_sign_ped">
+    <static>true</static>
+    <link name="link">
+      <collision name="post_collision">
+        <pose>0 0 0.110 0 0 0</pose>
+        <geometry><cylinder><radius>0.025</radius><length>0.220</length></cylinder></geometry>
+      </collision>
+      <visual name="post_visual">
+        <pose>0 0 0.110 0 0 0</pose>
+        <geometry><cylinder><radius>0.025</radius><length>0.220</length></cylinder></geometry>
+        <material><ambient>0.45 0.45 0.48 1</ambient><diffuse>0.45 0.45 0.48 1</diffuse></material>
+      </visual>
+      <collision name="panel_collision">
+        <pose>0 0 0.340 0 0 0</pose>
+        <geometry><box><size>0.280 0.020 0.240</size></box></geometry>
+      </collision>
+      <visual name="panel_visual">
+        <pose>0 0 0.340 0 0 0</pose>
+        <geometry><box><size>0.280 0.020 0.240</size></box></geometry>
+        <material>
+          <script>
+            <uri>model://road_sign_ped/materials/scripts</uri>
+            <uri>model://road_sign_ped/materials/textures</uri>
+            <name>RoadSign/Ped</name>
+          </script>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

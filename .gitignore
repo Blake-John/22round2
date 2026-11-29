@@ -1,0 +1,36 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# IDE / language server databases (large)
+.vscode/browse.vc.db
+.vscode/browse.vc.db.lock
+.vscode/ipch/
+.vscode/*.db-wal
+.vscode/*.db-shm
+
+# Local scratch / vendored downloads
+.research_tmp/
+downloads/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Misc local screenshots
+frames_*.pdf
+
+# 迁移参考：Jazzy 版包与原包并存，两者都要纳入版本控制
+# （无额外忽略规则，仅此说明）
+__pycache__/
+.ros_overlay/
