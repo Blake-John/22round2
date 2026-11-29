@@ -9,7 +9,7 @@
 ## 1. 文档导航
 
 | 文档 | 内容 |
-|:---|:---|
+| :--- | :--- |
 | [`docs/正式赛题.md`](docs/正式赛题.md) | 比赛背景、赛场布局、主线任务（M1–M8）、完成判断依据与 120 分评分体系 |
 | [`docs/选手接口说明.md`](docs/选手接口说明.md) | 全部传感器话题、控制接口、任务汇报话题与 `/cargo/deliver` 服务 JSON 契约 |
 
@@ -18,7 +18,7 @@
 ## 2. 工作空间目录（两套环境二选一）
 
 | 包名 | 目录 | 适用 ROS 2 / 仿真器 |
-|:---|:---|:---|
+| :--- | :--- | :--- |
 | `smart_car_description_jazzy` | `src/jazzy/smart_car_description_jazzy/` | **ROS 2 Jazzy + Gazebo Sim 8 (Harmonic)**（Ubuntu 24.04） |
 | `smart_car_description` | `src/gazebo/smart_car_description/` | **ROS 2 Humble + Gazebo Classic 11**（Ubuntu 22.04） |
 
@@ -28,7 +28,7 @@
 
 ## 3. 快速开始
 
-### 方案 A：Ubuntu 24.04 + ROS 2 Jazzy（推荐）
+### 方案 A：Ubuntu 24.04 + ROS 2 Jazzy
 
 ```bash
 sudo apt install -y \
