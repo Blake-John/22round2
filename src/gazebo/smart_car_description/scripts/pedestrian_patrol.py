@@ -27,11 +27,12 @@ class PedestrianPatrolNode(Node):
     def __init__(self):
         super().__init__("pedestrian_patrol")
         self.declare_parameter("speed_mps", 0.42)
-        self.declare_parameter("rate_hz", 15.0)
+        self.declare_parameter("rate_hz", 10.0)
         self._speed = float(self.get_parameter("speed_mps").value)
         rate = float(self.get_parameter("rate_hz").value)
 
         self._client = self.create_client(SetEntityState, "/set_entity_state")
+        self._inflight = {}
         self._routes = []
         for name, _desc, _cidx, wps in S.PEDESTRIANS:
             pts = [(float(x), float(y)) for x, y in wps]
@@ -74,6 +75,9 @@ class PedestrianPatrolNode(Node):
         dist = elapsed * self._speed
 
         for name, segs, total in self._routes:
+            pending = self._inflight.get(name)
+            if pending is not None and not pending.done():
+                continue
             x, y, yaw = self._pose_at(segs, total, dist)
             req = SetEntityState.Request()
             req.state.name = name
@@ -83,7 +87,9 @@ class PedestrianPatrolNode(Node):
             req.state.pose.position.z = 0.0
             req.state.pose.orientation.z = math.sin(yaw * 0.5)
             req.state.pose.orientation.w = math.cos(yaw * 0.5)
-            self._client.call_async(req)
+            future = self._client.call_async(req)
+            self._inflight[name] = future
+            future.add_done_callback(lambda _fut, n=name: self._inflight.pop(n, None))
 
 
 def main(args=None):

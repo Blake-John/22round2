@@ -7,11 +7,13 @@
   <material name="red"><color rgba="0.8 0.1 0.1 1.0"/></material>
 
   <!-- ==================== 底盘基座 ==================== -->
+  <!-- 轮心位于 base_link z=-0.06，轮半径 0.05，故轮底在 base_link z=-0.11；
+       base_footprint 设在轮底平面（base_link z=+0.11）使其真正贴地。 -->
   <link name="base_footprint"/>
   <joint name="base_footprint_joint" type="fixed">
     <parent link="base_footprint"/>
     <child link="base_link"/>
-    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    <origin xyz="0 0 0.11" rpy="0 0 0"/>
   </joint>
 
   <!-- ==================== 车体底盘 ==================== -->
@@ -340,7 +342,7 @@
   <gazebo reference="lidar_link">
     <sensor name="laserscan" type="ray">
       <always_on>true</always_on>
-      <visualize>true</visualize>
+      <visualize>false</visualize>
       <update_rate>10</update_rate>
       <ray>
         <scan>

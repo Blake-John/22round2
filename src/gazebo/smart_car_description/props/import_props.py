@@ -322,6 +322,10 @@ def main():
         help=f"任务 7 封锁路段（默认 {S.DEFAULT_BLOCK_ID}；random 表示随机抽取）",
     )
     parser.add_argument("--seed", type=int, default=None, help="random 模式下的随机种子")
+    parser.add_argument(
+        "--write-inventory", action="store_true",
+        help="显式生成 docs/货位清单.md（供裁判出题使用，默认不生成以免误发给选手）",
+    )
     args = parser.parse_args()
 
     if args.block == "random":
@@ -350,11 +354,14 @@ def main():
     print(f"  行进视觉目标 {len(S.ROAD_HAZARDS)} 个低矮路面目标 + {len(S.ROAD_SIGNS)} 个路口标志牌")
     print(f"  旧 cargo_box_* 5 个模型保留在 worlds/ 但不再 include")
 
-    inv = os.path.abspath(os.path.join(PKG, "docs", "货位清单.md"))
-    os.makedirs(os.path.dirname(inv), exist_ok=True)
-    n_present, n_total = write_inventory(inv)
-    print(f"  货位清单: {n_present}/{n_total} 个 (类别, 颜色) 组合到场")
-    print(f"    -> {os.path.relpath(inv, PKG)}")
+    if args.write_inventory:
+        inv = os.path.abspath(os.path.join(PKG, "..", "..", "..", "docs", "货位清单.md"))
+        os.makedirs(os.path.dirname(inv), exist_ok=True)
+        n_present, n_total = write_inventory(inv)
+        print(f"  货位清单: {n_present}/{n_total} 个 (类别, 颜色) 组合到场")
+        print(f"    -> {os.path.relpath(inv, PKG)}")
+    else:
+        print("  货位清单: 未生成（如需裁判出题用清单，请加 --write-inventory）")
 
 
 def write_inventory(path):

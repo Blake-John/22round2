@@ -84,7 +84,7 @@ class TwistToTwistStamped(Node):
         self.last_rx = self.get_clock().now()
         self.sent_zero = False
         out = TwistStamped()
-        self._stamp(out, msg.twist if hasattr(msg, 'twist') else msg)
+        self._stamp(out, msg)
         self.pub.publish(out)
 
     def watchdog(self):
