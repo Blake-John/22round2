@@ -18,6 +18,7 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
 | 冻结契约 | `props/spec.py`（尺寸/坐标/摆放规则/路况目标/行人路线唯一来源） | Jazzy `props/` |
 | 导入脚本 | `props/import_props.py`（只写 `map.world`，支持 `--block random`）、`props/make_board_texture.py`、`props/make_road_textures.py` | Jazzy，已适配 |
 | 动态行人 | **10 个动态行人（`pedestrian_00..09`，高 `0.50 m`）**：由 `scripts/pedestrian_patrol.py` 通过 `libgazebo_ros_state.so` (`/set_entity_state`) 驱动闭环巡逻 | Classic 11 专有适配 |
+| IMU | `imu_link`（base_link 上方 z=0.06）与传感器噪声参数；Classic 由 `libgazebo_ros_imu_sensor.so` 发布 `/imu/data`（100 Hz，frame_id=`imu_link`） | 与 Jazzy 对齐 |
 | 建模脚本 | `tools/blender/build_cargo.py`、`export_sdf.py`（路径去硬编码、输出 SDF 1.7） | Jazzy，已适配 |
 | 地图布局 | `worlds/map.world`（柔和太阳光照 + 14 货架 + 112 货物 + 信息牌 + 7 锥桶随机封路 + 4 低矮目标 + 4 交通标志牌 + 10 行人） | `import_props.py` 生成 |
 | 地面贴图 | `campus_map_v2.png`（黄色引导线 + 14 灰块位）覆盖 `campus_map.png` | Jazzy |
@@ -37,7 +38,7 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 | 牌面与路牌贴图 | `albedo_map` 直引 PNG | 改用 OGRE `.material` script：`InfoBoard/Face`（`info_board.material`）与 `RoadSign/{Slow,Ped,Dock,Keep}`（`road_sign_*.material` + 独立贴图名 `road_sign_*.png`） |
 | 动态行人驱动 | `TrajectoryFollower` 系统插件 | Classic 11 下用 `<plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>` + `scripts/pedestrian_patrol.py` 调用 `/set_entity_state` |
 | 地面材质 | PBR `albedo_map: campus_map_v2.png` | `my_ground_plane.material` script 引用 `campus_map.png`（内容已换成 v2） |
-| 传感器插件 | `<sensor type="gpu_lidar">` + `ros_gz_bridge` | URDF 保持 Classic 原生 `libgazebo_ros_ray_sensor.so` / `libgazebo_ros_camera.so`（**未改**） |
+| 传感器插件 | `<sensor type="gpu_lidar">` + `ros_gz_bridge`；IMU 为 gz-sim 内置 sensor + bridge | URDF 保持 Classic 原生 `libgazebo_ros_ray_sensor.so` / `libgazebo_ros_camera.so`；新增 `libgazebo_ros_imu_sensor.so`，IMU 参数与 Jazzy 对齐 |
 | 控制参数 | Jazzy 新参数名 | `config/ackermann_controllers.yaml` 保持 Humble 旧格式（**未改**） |
 | 世界文件 | `map.sdf`(1.10) 生效 + `map.world` 同步 | **只有 `map.world`(1.7)**，`import_props.py` 也只写它 |
 
@@ -48,16 +49,16 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 
 ---
 
-## 3. 明确不移植的部分（Classic 专有适配，且本机无法验证）
+## 3. 明确不移植的部分
 
-用户选择「道具/契约/文档全套」，**判分节点与仿真器专有传感器适配只写差异说明、不实现**：
+本包提供道具/契约/文档与核心传感器：**判分节点不移植**，IMU 已按 Jazzy 对齐，ray/camera 沿用 Classic 原生插件：
 
 | 不移植项 | 原因 |
 |:---|:---|
 | 判分模块 | 本分支仅包含基础仿真环境与赛题；比赛时由评测端统一接入与评分 |
 
 **因此本分支不含自动判分与答案键**：请参赛同学按 [`docs/正式赛题.md`](docs/正式赛题.md) 与 [`docs/选手接口说明.md`](docs/选手接口说明.md) 完成开发与接口联调。
-> 注：已通过 `ros:humble-ros-base-jammy` Docker 容器完成 `colcon build --packages-select smart_car_description`、`spawn_car.launch.py gui:=false` 无头运行（含 `/scan`、`/camera/image_raw`、`pedestrian_patrol.py` 行人移动与 `TwistStamped` 驱车）、以及 OGRE 贴图与 SDF 1.7 解析验证；带 GUI 窗口（`gui:=true`）需在带 X11/GPU 的桌面环境运行。
+> 注：已通过 `ros:humble-ros-base-jammy` Docker 容器完成 `colcon build --packages-select smart_car_description`、`spawn_car.launch.py gui:=false` 无头运行（含 `/scan`、`/camera/image_raw`、`pedestrian_patrol.py` 行人移动与 `TwistStamped` 驱车）、以及 OGRE 贴图与 SDF 1.7 解析验证；新增 IMU 传感器目前仅完成静态检查（未启动仿真复测）。带 GUI 窗口（`gui:=true`）需在带 X11/GPU 的桌面环境运行。
 
 ---
 
@@ -67,7 +68,7 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 smart_car_description/
 ├── config/                 # ackermann_controllers.yaml（Humble 旧格式，未改）、sc.rviz
 ├── launch/spawn_car.launch.py   # 默认出生点 (-6,-13)
-├── urdf/smart_car.urdf.xacro    # Classic 原生 ray/camera 插件（未改）
+├── urdf/smart_car.urdf.xacro    # Classic 原生 ray/camera 插件 + IMU 传感器与插件
 ├── worlds/
 │   ├── map.world           # SDF 1.7，已注入 131 个道具 include
 │   ├── my_ground_plane/    # campus_map.png = v2 贴图；ogre1 .material script
@@ -110,10 +111,10 @@ python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
 
 1. **碰撞几何只有 109 段墙**：不含货架/锥桶/货物，人工判碰撞需目视。
 2. **里程计是相对帧**：`odom` 从原点起算，与 gz 世界坐标不重合。
-3. **M7 锥桶缺陷**：4 个锥桶互相重叠、位于开阔广场（车可绕行），缝隙封不死；
-   用户暂缓修复。裁判按「主动放弃 + 警报 + 接管四步 + 恢复」综合裁定。
-4. **M5「进楼」设计文档矛盾**：§3.3 写「经 0.90 m 门入楼」，v3.1 修订为
-   「楼前路侧」且场上无实体门墙，人工酌情给分。
+3. **任务 7 随机封路**：当前 `props/spec.py` 与 `map.world` 已为候选道路 7 个锥桶
+   （4 条候选道路抽 1 条完全封路），全程自主、禁止人工遥控接管；判分以正式赛题为准。
+4. **任务 6 进楼送达**：当前赛题已定义 C 栋南门 `(16.70, 0.18)`、A 栋南门
+   `(11.52, 10.73)` 两个 `0.90 m` 实体门洞及 B 栋内部送达点 `(18.0, 8.3)`；判据以正式赛题为准。
 5. **组合覆盖 28/40**：8 类×5 色共 40 种组合，场上 28 个层位各占一个互不重复的组合，
    实际在场 28/40，比赛抽取目标仅从在场组合中选取。
 6. **订单卡图片**：比赛现场统一发放订单卡文本与截图。

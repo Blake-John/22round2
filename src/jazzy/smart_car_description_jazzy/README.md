@@ -190,7 +190,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 
 | 项 | 处理 |
 |:---|:---|
-| Gazebo Classic `<state>` 运行快照（原 5168–5823 行） | **删除**；其中 `sc_world` 的整体平移 `(-1.4033, 0.378958)` 已烘焙进 `<model><pose>`，世界坐标与 `docs/assets/wall_geometry.json` 完全一致 |
+| Gazebo Classic `<state>` 运行快照（原 5168–5823 行） | **删除**；其中 `sc_world` 的整体平移 `(-1.4033, 0.378958)` 已烘焙进 `<model><pose>`，世界坐标与 `tools/wall_geometry.json` 完全一致 |
 | world 级系统插件 | 新增 `Physics` / `UserCommands` / `SceneBroadcaster` / `Sensors(ogre2)` 四个 plugin |
 | 物理引擎 | `type='ode'` → `type="dartsim"`，`max_step_size=0.001` 保留 |
 | 摩擦 | Classic ODE 的 `mu=100 / mu2=50` → dartsim 下重标定为 `1.0 / 1.0` |

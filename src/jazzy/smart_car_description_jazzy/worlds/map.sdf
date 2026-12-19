@@ -98,7 +98,7 @@
       <self_collide>false</self_collide>
     </model>
     <model name='sc_world'>
-      <pose>-1.3795260190963745 0.24369899928569794 0 0 0 -2.1094199351395348e-15</pose>
+      <pose>-1.4033 0.378958 0 0 0 0</pose>
       <link name='Wall_0'>
         <collision name='Wall_0_Collision'>
           <geometry>

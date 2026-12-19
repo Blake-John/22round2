@@ -10,7 +10,7 @@
 
 | 文档 | 内容 |
 | :--- | :--- |
-| [`docs/正式赛题.md`](docs/正式赛题.md) | 比赛背景、赛场布局、主线任务（M1–M8）、完成判断依据与 120 分评分体系 |
+| [`docs/正式赛题.md`](docs/正式赛题.md) | 比赛背景、赛场布局、主线任务（任务 1–9）、完成判断依据与 120 分评分体系 |
 | [`docs/选手接口说明.md`](docs/选手接口说明.md) | 全部传感器话题、控制接口、任务汇报话题与 `/cargo/deliver` 服务 JSON 契约 |
 
 ---
@@ -76,7 +76,7 @@ ros2 launch smart_car_description spawn_car.launch.py
   - `/scan`（`sensor_msgs/msg/LaserScan`，10 Hz）
   - `/camera/image_raw`（`sensor_msgs/msg/Image`，`640×480` RGB）
   - `/odom`（`nav_msgs/msg/Odometry`）与 `/tf`
-  - `/imu/data`（`sensor_msgs/msg/Imu`，**仅 Jazzy 版内置**；Humble 版不含 IMU 插件）
+  - `/imu/data`（`sensor_msgs/msg/Imu`，100 Hz；Jazzy 与 Humble 两版均内置）
 - **运动控制 `/cmd_vel`**：
   - **Jazzy 版**：接收标准 `geometry_msgs/msg/Twist`（内置 `twist_to_twist_stamped` 中继）。
   - **Humble 版**：`ackermann_controllers.yaml` 配置 `use_stamped_vel: true`，`/cmd_vel` 接收 `geometry_msgs/msg/TwistStamped`。
