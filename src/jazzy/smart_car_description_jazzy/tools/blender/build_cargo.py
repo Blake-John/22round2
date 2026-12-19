@@ -14,7 +14,8 @@
 import bpy, bmesh, json, math, os, sys
 from mathutils import Vector, Matrix
 
-sys.path.insert(0, "/home/blake/workspaces/smartcar/22_round2/src/jazzy/smart_car_description_jazzy/props")
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "props")))
 import spec as S
 
 OUT = "/tmp/cargo_build"

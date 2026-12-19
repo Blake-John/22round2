@@ -45,7 +45,7 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 | 激光 | `gpu_lidar`，目标 10 Hz（本机软件渲染实测 ≈9.0 Hz） |
 | 相机 | RGB 640×480，目标 30 Hz（本机实测 ≈26 Hz） |
 | 物理引擎 | `dartsim`，`max_step_size=0.001` |
-| 场景实体 | 133–134 个 include（14 货架 + 112 货物 + 1 牌 + 6–7 锥桶）+ 10 个动态行人 `<model>` |
+| 场景实体 | 141–142 个道具 include（14 货架 + 112 货物 + 1 信息牌 + 6–7 锥桶 + 4 低矮目标 + 4 交通标志）+ 10 个动态行人 `<model>` |
 
 > ✅ **两个世界文件现在同步维护**（`import_props.py` 会同时写两份）：
 > - `map.sdf` — gz-sim 另存的版本（SDF 1.10），**launch 默认加载它**。
@@ -79,7 +79,7 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 | `/tf` | `tf2_msgs/TFMessage` | 含 `odom→base_footprint` |
 
 > 配置目标 `/scan` 10 Hz、相机 30 Hz、IMU 100 Hz。本机**纯软件渲染**（无 GPU）下
-> 131 个实体使实时因子约 0.48，实测 `/scan` ≈9.0 Hz、相机 ≈26 Hz、
+> 142 个道具 include + 10 名动态行人（当前默认场景）使实时因子约 0.48，实测 `/scan` ≈9.0 Hz、相机 ≈26 Hz、
 > **IMU ≈95 Hz**（IMU 不走渲染管线，几乎不受算力影响）。属环境算力限制，
 > 有 GPU 的机器可恢复满速。
 
@@ -329,7 +329,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 **不用整体包围盒**。否则激光雷达在 0.135 m 高会扫到一堵实心墙，
 而实际结构是 4 根柱子 —— 这会让 Nav2 把整个货架当成障碍并过度膨胀。
 
-**层高验算**（相机离地 0.17 m、垂直半角 23.4°、M3 识别距离 0.8–1.5 m）：
+**层高验算**（相机离地 0.17 m、垂直半角 23.4°、任务 3 识别距离 0.8–1.5 m）：
 可见 z 上限为 0.52 / 0.60 / 0.82 m；两层货物顶约 0.27 / 0.62 m，
 在整个识别距离内都完整入镜 —— 已在 gz-sim 相机实拍验证。
 
@@ -363,7 +363,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 ① **一个货架只放同一类物品** —— 货架编号决定类别：`类别 = types[si % 8]`
 ② **同一层 4 件完全一样** —— 同类别、同颜色，层内无差异
 
-因此一个货架 = **一类货物 + 上下两层各一种颜色**。M3 找货是先按类别锁定货架、
+因此一个货架 = **一类货物 + 上下两层各一种颜色**。任务 3 找货是先按类别锁定货架、
 再按颜色锁定层，两步都能一眼判定。
 
 实际分配到 14 个货架：
@@ -399,12 +399,12 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 **栅格验算**：四格中心在 (±0.40, ±0.40)；最宽货 0.38 m（`pipe_bundle`），
 外侧占宽 0.59 m，板面两侧各余 0.27 m 不出沿；
 相机水平半角 30°，全宽入镜需 1.18 / (2·tan30°) = **1.02 m**，
-即 M3 的 1.0–1.5 m 段可把一层 4 件同时看全（已在相机实拍中确认）。
+即任务 3 的 1.0–1.5 m 段可把一层 4 件同时看全（已在相机实拍中确认）。
 
 **货物为 `static`**：摆在货架上不需要搬运。112 件动态刚体每 1 ms 步进都要做
 碰撞检测，实测把 `real_time_factor` 从 0.71 压到 0.28（`/scan` 6.9→2.8 Hz）；
 改 static 后物理开销归零，实测 `/scan` 9.0 Hz、相机 26 Hz —— **优于原 28 件时的基线**。
-外观、`/scan` 回波、相机检测全部不受影响（M3 只做视觉识别，不搬运）。
+外观、`/scan` 回波、相机检测全部不受影响（任务 3 只做视觉识别，不搬运）。
 
 ### 位置与对齐
 
@@ -416,8 +416,8 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 
 | 道具 | 模型 | 数量 | 位置 | 用途 |
 |:---|:---|:---:|:---|:---|
-| 信息牌 | `info_board` | 1 | `(18.2, -1.3)` 中心高 `0.60 m`，面朝南 | M6 OCR 目标，`(18.2, -3.2)` 正视完整读全 |
-| 锥桶 | `traffic_cone` | 6–7 | `BLOCK_CANDIDATES` 4 条候选主干道随机抽 1 条 | M7 随机封路，不重叠完全封死整条车道 |
+| 信息牌 | `info_board` | 1 | `(18.2, -1.3)` 中心高 `0.60 m`，面朝南 | 任务 5 OCR 目标，`(18.2, -3.2)` 正视完整读全 |
+| 锥桶 | `traffic_cone` | 6–7 | `BLOCK_CANDIDATES` 4 条候选主干道随机抽 1 条 | 任务 7 随机封路，不重叠完全封死整条车道 |
 | 动态行人 | `pedestrian_00..09` | 10 | 校园马路边缘、斑马线与楼栋出入口闭环巡逻 | 高 `0.50 m` / `r=0.075 m`（`TrajectoryFollower`，离线无外网依赖），`z=0.135 m` 激光与 `0.17 m` 相机可稳定检测 |
 
 ---
@@ -489,7 +489,7 @@ Blender 造型源码：`tools/blender/build_cargo.py`（4 类货物）、
 - **早期简化贴图**：`tools/clean_map.py` 从 `campus_map_original.png` 重绘出
   `campus_map.png`，去掉了仓储中心的沙发状货架、机械臂、乱码文字，以及足球场分道线、
   树丛、停车位斜线等。当前已改用用户提供的 `campus_map_v2.png`。
-- **旧版货物**：5 个纯色方块 `cargo_box_{red,blue,orange,teal,green}` 是 M3 初版取货目标，
+- **旧版货物**：5 个纯色方块 `cargo_box_{red,blue,orange,teal,green}` 是任务 3 初版取货目标，
   坐标来自旧贴图、与 v2 灰块错开 1.4–1.8 m。模型文件保留在 `worlds/`，
   **`import_props.py` 不再 include**，已标注废弃。
 - **首个道具集**：信息牌、锥桶、货物箱三类，用 `props/import_props.py` 的
@@ -523,14 +523,14 @@ smart_car_description_jazzy/
 │       ├── build_cargo.py           # Blender 造型源码
 │       └── export_sdf.py            # spec.py → SDF 生成器
 └── worlds/
-    ├── map.sdf                      # ★ 生效的世界（SDF 1.10，含 131 个 include）
+    ├── map.sdf                      # ★ 生效的世界（SDF 1.10，含 142 个 include）
     ├── map.world                    # 迁移期版本（SDF 1.7，含 PROPS 标记块）
     ├── my_ground_plane/             # 地面模型 + 三份贴图
     ├── shelf_2tier/                 # 双层货架
-    ├── cargo_<type>_<color>/        # 4 类 × 5 色 = 20 个货物模型
+    ├── cargo_<type>_<color>/        # 8 类 × 5 色 = 40 个货物模型
     ├── cargo_box_<color>/           # 旧版方块货物（废弃，保留）
-    ├── info_board/                  # M6 信息牌（含牌面贴图）
-    ├── traffic_cone/                # M7 锥桶
+    ├── info_board/                  # 任务 5 信息牌（含牌面贴图）
+    ├── traffic_cone/                # 任务 7 锥桶
     └── smart_car/                   # 历史遗留模型（world 未引用）
 ```
 
@@ -538,7 +538,7 @@ smart_car_description_jazzy/
 
 ## 已知限制
 
-- 本机**纯软件渲染**（无 GPU），131 个实体使实时因子约 **0.48**，
+- 本机**纯软件渲染**（无 GPU），142 个道具 include + 10 名动态行人使实时因子约 **0.48**，
   因此 `/scan` 实测 ≈9.0 Hz、相机 ≈26 Hz（配置目标 10 / 30 Hz）。
   瓶颈是整体负载，有 GPU 的机器可恢复满速。
 - 货物已改为 `static`（见上文「货物为 static」）。若将来需要货物可被推动，

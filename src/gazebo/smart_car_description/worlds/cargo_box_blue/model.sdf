@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.7">
-  <!-- 货物箱（blue）：M3 取货目标。颜色烘焙在此文件里，
+  <!-- 货物箱（blue）：任务 3 取货目标。颜色烘焙在此文件里，
        因为 SDF 的 <include> 不接受 <material> 覆盖子元素。
        尺寸来源 props/spec.py CARGO_SIZE。 -->
   <model name="cargo_box_blue">

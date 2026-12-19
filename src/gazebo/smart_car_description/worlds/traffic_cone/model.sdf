@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.7">
-  <!-- 锥桶：M7 封路道具。尺寸来源 props/spec.py CONE_*。
+  <!-- 锥桶：任务 7 封路道具。尺寸来源 props/spec.py CONE_*。
 
        Classic 11 SDF 1.7 不支持 <cone>，改为多段阶梯 <cylinder> 逼近锥面
        （z=0.025 处 r=0.147 → z=0.475 处 r=0.035），保留橙/白/橙/白/橙 5 色带。 -->

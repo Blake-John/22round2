@@ -39,7 +39,7 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 | 动态行人驱动 | `TrajectoryFollower` 系统插件 | Classic 11 下用 `<plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>` + `scripts/pedestrian_patrol.py` 调用 `/set_entity_state` |
 | 地面材质 | PBR `albedo_map: campus_map_v2.png` | `my_ground_plane.material` script 引用 `campus_map.png`（内容已换成 v2） |
 | 传感器插件 | `<sensor type="gpu_lidar">` + `ros_gz_bridge`；IMU 为 gz-sim 内置 sensor + bridge | URDF 保持 Classic 原生 `libgazebo_ros_ray_sensor.so` / `libgazebo_ros_camera.so`；新增 `libgazebo_ros_imu_sensor.so`，IMU 参数与 Jazzy 对齐 |
-| 控制参数 | Jazzy 新参数名 | `config/ackermann_controllers.yaml` 保持 Humble 旧格式（**未改**） |
+| 控制参数 | Jazzy 新参数名 | `config/ackermann_controllers.yaml` 保持 Humble 参数格式，并显式补齐与 Jazzy 一致的里程计协方差 |
 | 世界文件 | `map.sdf`(1.10) 生效 + `map.world` 同步 | **只有 `map.world`(1.7)**，`import_props.py` 也只写它 |
 
 > **坐标系已核对一致**：Humble `map.world` 的 `<state>` 只覆盖 `my_ground_plane`/
@@ -66,11 +66,11 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 
 ```
 smart_car_description/
-├── config/                 # ackermann_controllers.yaml（Humble 旧格式，未改）、sc.rviz
+├── config/                 # ackermann_controllers.yaml（Humble 格式 + 显式里程计协方差）、sc.rviz
 ├── launch/spawn_car.launch.py   # 默认出生点 (-6,-13)
 ├── urdf/smart_car.urdf.xacro    # Classic 原生 ray/camera 插件 + IMU 传感器与插件
 ├── worlds/
-│   ├── map.world           # SDF 1.7，已注入 131 个道具 include
+│   ├── map.world           # SDF 1.7，已注入 141–142 个道具 include（默认 north_road 为 142；lake_east 为 141）
 │   ├── my_ground_plane/    # campus_map.png = v2 贴图；ogre1 .material script
 │   ├── smart_car/          # 原有车体模型
 │   ├── shelf_2tier/ info_board/ traffic_cone/

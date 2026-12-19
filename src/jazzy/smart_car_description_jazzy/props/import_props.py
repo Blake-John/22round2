@@ -7,7 +7,7 @@
   - 14 个双层开放式方货架（1.80×1.80，四面全空），位置来自 spec.SHELF_SLOTS
   - 112 件货物（14 货架 × 2 层 × 2×2 件），8 类日用品 × 5 色，
     一个货架只放同一类、同一层 4 件完全相同
-  - 信息牌（M6，中心 z=0.60 m）、锥桶随机封路（M7，4 条候选道路抽 1 条）
+  - 信息牌（任务 5，中心 z=0.60 m）、锥桶随机封路（任务 7，4 条候选道路抽 1 条）
   - 旧版 5 个 cargo_box_*（纯色方块）不再 include，模型文件保留但标注废弃
 
 **两个世界文件都会写**：
@@ -133,10 +133,10 @@ def cargo_block():
 
 
 def board_block():
-    """信息牌（M6 OCR 目标）—— 保持不变。"""
+    """信息牌（任务 5 OCR 目标）—— 保持不变。"""
     x, y = S.BOARD_POS
     yaw = math.radians(S.BOARD_YAW_DEG)
-    return f"""    <!-- ===== 信息牌（M6 OCR 目标，牌面贴图可替换）===== -->
+    return f"""    <!-- ===== 信息牌（任务 5 OCR 目标，牌面贴图可替换）===== -->
     <include>
       <uri>model://info_board</uri>
       <name>info_board</name>
@@ -145,7 +145,7 @@ def board_block():
 
 
 def cone_block(block_id=None):
-    """锥桶封路（M7）：从 spec.BLOCK_CANDIDATES 选一条路横跨整条车道封死。"""
+    """锥桶封路（任务 7）：从 spec.BLOCK_CANDIDATES 选一条路横跨整条车道封死。"""
     bid = block_id or S.DEFAULT_BLOCK_ID
     cfg = S.BLOCK_CANDIDATES[bid]
     cx, cy = cfg["center"]
@@ -154,10 +154,11 @@ def cone_block(block_id=None):
     road = (math.cos(yaw), math.sin(yaw))
     side = (-road[1], road[0])
     span = cfg["span_m"]
-    n = cfg["cone_count"]
-    ts = ([0.0] if n == 1 else
-          [-span / 2 + i * span / (n - 1) for i in range(n)])
-    lines = [f"    <!-- ===== 锥桶封路（M7 · {bid}）：中心 ({cx}, {cy})，"
+    cone_d, n = S.CONE_SQUARE_BASE, cfg["cone_count"]
+    start = -span / 2 + cone_d / 2
+    end = span / 2 - cone_d / 2
+    ts = ([0.0] if n == 1 else [start + i * (end - start) / (n - 1) for i in range(n)])
+    lines = [f"    <!-- ===== 锥桶封路（任务 7 · {bid}）：中心 ({cx}, {cy})，"
              f"道路朝向 {yaw_deg}°，跨度 {span:.2f} m，{n} 桶不重叠完全封死 ===== -->"]
     for i, t in enumerate(ts):
         px, py = cx + side[0] * t, cy + side[1] * t
@@ -337,7 +338,7 @@ def main():
     choices = list(S.BLOCK_CANDIDATES.keys()) + ["random"]
     parser.add_argument(
         "--block", default=S.DEFAULT_BLOCK_ID, choices=choices,
-        help=f"M7 封锁路段（默认 {S.DEFAULT_BLOCK_ID}；random 表示随机抽取）",
+        help=f"任务 7 封锁路段（默认 {S.DEFAULT_BLOCK_ID}；random 表示随机抽取）",
     )
     parser.add_argument("--seed", type=int, default=None, help="random 模式下的随机种子")
     args = parser.parse_args()
@@ -364,7 +365,7 @@ def main():
           f"{len(S.SHELF_SLOTS)} 货架 × {per_shelf} 件 = 2 层 × {S.CARGO_PER_TIER} 件）")
     print(f"  信息牌 1 个  ({S.BOARD_POS[0]:.2f}, {S.BOARD_POS[1]:.2f}), "
           f"panel_z={S.BOARD_PANEL_Z:.2f} m")
-    print(f"  锥桶 {cfg['cone_count']} 个  M7 随机封路={bid} {cfg['center']} ({cfg['desc']})")
+    print(f"  锥桶 {cfg['cone_count']} 个  任务 7 随机封路={bid} {cfg['center']} ({cfg['desc']})")
     print(f"  动态行人 {len(S.PEDESTRIANS)} 个  TrajectoryFollower 往返巡逻")
     print(f"  行进视觉目标 {len(S.ROAD_HAZARDS)} 个低矮路面目标 + {len(S.ROAD_SIGNS)} 个路口标志牌")
     print(f"  旧 cargo_box_* 5 个模型保留在 worlds/ 但不再 include")

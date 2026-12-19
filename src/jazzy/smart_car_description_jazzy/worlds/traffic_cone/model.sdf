@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
-  <!-- 锥桶：M7 封路道具。尺寸来源 props/spec.py CONE_*。
+  <!-- 锥桶：任务 7 封路道具。尺寸来源 props/spec.py CONE_*。
 
        SDF 的 <cone> 以**几何中心**为原点、<radius> 是**底半径**，
        所以分段拼接必须让每段 z1 == 下一段 z0，否则会出现可见缝隙（曾踩过）。

@@ -4787,27 +4787,27 @@
       <name>cargo_s13_t2_c3_helmet</name>
       <pose>-17.460 -10.650 0.370 0 0 0</pose>
     </include>
-    <!-- ===== 信息牌（M6 OCR 目标，牌面贴图可替换）===== -->
+    <!-- ===== 信息牌（任务 5 OCR 目标，牌面贴图可替换）===== -->
     <include>
       <uri>model://info_board</uri>
       <name>info_board</name>
       <pose>18.200 -1.300 0 0 0 3.1416</pose>
     </include>
-    <!-- ===== 锥桶封路（M7 · north_road）：中心 (13.0, 17.6)，道路朝向 0.0°，跨度 2.10 m，7 桶不重叠完全封死 ===== -->
+    <!-- ===== 锥桶封路（任务 7 · north_road）：中心 (13.0, 17.6)，道路朝向 0.0°，跨度 2.10 m，7 桶不重叠完全封死 ===== -->
     <include>
       <uri>model://traffic_cone</uri>
       <name>cone_block_0</name>
-      <pose>13.000 16.550 0 0 0 0.0000</pose>
+      <pose>13.000 16.700 0 0 0 0.0000</pose>
     </include>
     <include>
       <uri>model://traffic_cone</uri>
       <name>cone_block_1</name>
-      <pose>13.000 16.900 0 0 0 0.0000</pose>
+      <pose>13.000 17.000 0 0 0 0.0000</pose>
     </include>
     <include>
       <uri>model://traffic_cone</uri>
       <name>cone_block_2</name>
-      <pose>13.000 17.250 0 0 0 0.0000</pose>
+      <pose>13.000 17.300 0 0 0 0.0000</pose>
     </include>
     <include>
       <uri>model://traffic_cone</uri>
@@ -4817,17 +4817,17 @@
     <include>
       <uri>model://traffic_cone</uri>
       <name>cone_block_4</name>
-      <pose>13.000 17.950 0 0 0 0.0000</pose>
+      <pose>13.000 17.900 0 0 0 0.0000</pose>
     </include>
     <include>
       <uri>model://traffic_cone</uri>
       <name>cone_block_5</name>
-      <pose>13.000 18.300 0 0 0 0.0000</pose>
+      <pose>13.000 18.200 0 0 0 0.0000</pose>
     </include>
     <include>
       <uri>model://traffic_cone</uri>
       <name>cone_block_6</name>
-      <pose>13.000 18.650 0 0 0 0.0000</pose>
+      <pose>13.000 18.500 0 0 0 0.0000</pose>
     </include>
     <!-- ===== 路面低矮视觉目标（4 个，z≤0.075 m 激光盲区）===== -->
     <!-- 南外环主路西段 · 路边低矮遗落快递盒 -->

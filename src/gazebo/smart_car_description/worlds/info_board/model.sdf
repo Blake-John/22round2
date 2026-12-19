@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.7">
-  <!-- 信息牌：M6 的 OCR 目标。牌面贴图在 materials/textures/board_face.png，
+  <!-- 信息牌：任务 5 的 OCR 目标。牌面贴图在 materials/textures/board_face.png，
        替换该 PNG 即可更换读牌内容（无需改 SDF）。
        尺寸来源：props/spec.py BOARD_POST_SIZE / BOARD_PANEL_SIZE / BOARD_PANEL_Z。 -->
   <model name="info_board">
