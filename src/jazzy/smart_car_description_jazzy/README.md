@@ -57,9 +57,8 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 > 因此**改布局只需改 `spec.py` 后重跑 `import_props.py`**，两个文件都会更新。
 > 早期版本只写 `map.world` 导致改了不生效，已在 v3 修正。
 
-三份贴图的关系：
-- `campus_map_original.png` — 最初的原图（含大量装饰）
-- `campus_map.png` — 早期简化重绘版（**当前未使用**，由 `tools/clean_map.py` 生成）
+地面贴图说明：
+- ~~`campus_map_original.png` / 旧版 `campus_map.png`~~ — 历史版本已清理
 - `campus_map_v2.png` — **当前生效**，用户更新，新增引导线与货架位
 
 ---
@@ -326,15 +325,15 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 | 数量 | 14 个 | 对应 14 个灰块，坐标从 v2 颜色检测实测 |
 
 **四面全空的碰撞影响**：碰撞体按"板 + 柱"分件（2 板 + 4 柱 = 6 个），
-**不用整体包围盒**。否则激光雷达在 0.135 m 高会扫到一堵实心墙，
+**不用整体包围盒**。否则激光雷达在 0.195 m 高会扫到一堵实心墙，
 而实际结构是 4 根柱子 —— 这会让 Nav2 把整个货架当成障碍并过度膨胀。
 
-**层高验算**（相机离地 0.17 m、垂直半角 23.4°、任务 3 识别距离 0.8–1.5 m）：
-可见 z 上限为 0.52 / 0.60 / 0.82 m；两层货物顶约 0.27 / 0.62 m，
+**层高验算**（相机离地 0.23 m、垂直半角 23.4°、任务 3 识别距离 0.8–1.5 m）：
+可见 z 上限为 0.58 / 0.66 / 0.88 m；两层货物顶约 0.27 / 0.62 m，
 在整个识别距离内都完整入镜 —— 已在 gz-sim 相机实拍验证。
 
 **方框尺寸与其他几何的验算**（`tools/wall_geometry.json` 的 109 段墙体）：
-- 1.80 方框距最近墙面 **+0.106 m**（slot 11），不相交
+- 1.80 方框距最近墙面 **+0.052 m**（slot 06 vs Wall_19），不相交
 - 相邻两个 1.80 方框最小间隙 **1.03 m**，小车（宽 0.22 m）可通行
 - 贴图灰块实测 **2.09 × 2.12 m**，方架居中留约 0.15 m 余量
 
@@ -410,7 +409,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 
 - 14 个货架坐标在 `props/spec.py` 的 `SHELF_SLOTS`，从 v2 灰块按颜色检测实测
 - 已用 `tools/wall_geometry.json` 的 109 段墙体 + 蓝圈叠加复核：**逐个落在灰块中心**
-- 方形 1.80 框距最近墙面 0.106 m，相邻货架间隙 1.03 m，黄色引导线通道保持畅通
+- 方形 1.80 框距最近墙面 0.052 m（slot 06），相邻货架间隙 1.03 m，黄色引导线通道保持畅通
 
 ### 其余道具（v3.2 更新）
 
@@ -418,7 +417,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 |:---|:---|:---:|:---|:---|
 | 信息牌 | `info_board` | 1 | `(18.2, -1.3)` 中心高 `0.60 m`，面朝南 | 任务 5 OCR 目标，`(18.2, -3.2)` 正视完整读全 |
 | 锥桶 | `traffic_cone` | 6–7 | `BLOCK_CANDIDATES` 4 条候选主干道随机抽 1 条 | 任务 7 随机封路，不重叠完全封死整条车道 |
-| 动态行人 | `pedestrian_00..09` | 10 | 校园马路边缘、斑马线与楼栋出入口闭环巡逻 | 高 `0.50 m` / `r=0.075 m`（`TrajectoryFollower`，离线无外网依赖），`z=0.135 m` 激光与 `0.17 m` 相机可稳定检测 |
+| 动态行人 | `pedestrian_00..09` | 10 | 校园马路边缘、斑马线与楼栋出入口闭环巡逻 | 高 `0.50 m` / `r=0.075 m`（`TrajectoryFollower`，离线无外网依赖），`z=0.195 m` 激光与 `0.23 m` 相机可稳定检测 |
 
 ---
 
@@ -450,15 +449,7 @@ colcon build --packages-select smart_car_description_jazzy
 
 ### 恢复贴图
 
-```bash
-# 切回早期简化版
-cp worlds/my_ground_plane/materials/textures/campus_map.png \
-   worlds/my_ground_plane/materials/textures/campus_map_v2.png
-# 或恢复最原始版本
-cp worlds/my_ground_plane/materials/textures/campus_map_original.png \
-   worlds/my_ground_plane/materials/textures/campus_map_v2.png
-colcon build --packages-select smart_car_description_jazzy
-```
+> 历史贴图（`campus_map.png` 与 `campus_map_original.png`）已从本包清理，如需更换底图请直接替换 `worlds/my_ground_plane/materials/textures/campus_map_v2.png` 后重新 `colcon build`。
 
 > 切换贴图会改变货架位视觉，但不影响 `SHELF_SLOTS` 坐标；如需同步改布局，
 > 改 `spec.py` 后重跑 `import_props.py`。
@@ -530,8 +521,7 @@ smart_car_description_jazzy/
     ├── cargo_<type>_<color>/        # 8 类 × 5 色 = 40 个货物模型
     ├── cargo_box_<color>/           # 旧版方块货物（废弃，保留）
     ├── info_board/                  # 任务 5 信息牌（含牌面贴图）
-    ├── traffic_cone/                # 任务 7 锥桶
-    └── smart_car/                   # 历史遗留模型（world 未引用）
+    └── traffic_cone/                # 任务 7 锥桶
 ```
 
 ---

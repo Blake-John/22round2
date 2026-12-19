@@ -7,7 +7,7 @@
     <static>true</static>
     <link name="link">
 
-      <!-- 立柱（v3.2 降矮至 0.35 m，确保 0.17 m 高相机正视完整入镜） -->
+      <!-- 立柱（v3.2 降矮至 0.35 m，确保 0.23 m 高相机正视完整入镜） -->
       <collision name="post_collision">
         <geometry>
           <box><size>0.06 0.06 0.35</size></box>
