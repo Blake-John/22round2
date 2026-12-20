@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 仓库打包台（Blender 网格：木板台面/钢腿/下层搁板/纸箱/胶带/标签；整体简化碰撞） -->
+  <model name="campus_packing_table">
+    <static>true</static>
+    <link name="link">
+        <collision name="table_collision">
+          <pose>0.0000 0.0000 0.2200 0 0 0</pose>
+          <geometry><box><size>0.8000 0.4500 0.4400</size></box></geometry>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name="wood">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_packing_table/meshes/table_top.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.520 0.370 0.220 1</ambient>
+            <diffuse>0.520 0.370 0.220 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="frame">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_packing_table/meshes/metal.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.090 0.110 0.130 1</ambient>
+            <diffuse>0.090 0.110 0.130 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="cartons">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_packing_table/meshes/cardboard.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.560 0.430 0.280 1</ambient>
+            <diffuse>0.560 0.430 0.280 1</diffuse>
+            <specular>0.03 0.03 0.03 1</specular>
+          </material>
+        </visual>
+        <visual name="tape">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_packing_table/meshes/tape.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.720 0.620 0.420 1</ambient>
+            <diffuse>0.720 0.620 0.420 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="labels">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_packing_table/meshes/paper.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.860 0.840 0.780 1</ambient>
+            <diffuse>0.860 0.840 0.780 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+    </link>
+  </model>
+</sdf>

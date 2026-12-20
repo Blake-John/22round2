@@ -4879,6 +4879,478 @@
       <name>road_sign_03</name>
       <pose>25.600 13.300 0 0 0 2.5307</pose>
     </include>
+    <!-- ===== 校园环境家具（53 棵树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 门头盆栽 + 4 仓库家具；均带简化碰撞）===== -->
+    <!-- 树/灌木/长椅/垃圾桶/路灯分布在湖滨、体育场南侧、B/C 栋周边绿地；门头盆栽在 A/C 南门外侧；仓库家具在仓库北墙内侧 -->
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_000</name>
+      <pose>-1.440 14.720 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_001</name>
+      <pose>-0.120 15.360 0 0 0 0.8203</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_002</name>
+      <pose>0.840 15.370 0 0 0 1.6406</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_003</name>
+      <pose>1.790 15.370 0 0 0 2.4609</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_004</name>
+      <pose>2.680 15.370 0 0 0 3.2812</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_005</name>
+      <pose>3.560 15.360 0 0 0 4.1015</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_006</name>
+      <pose>-2.040 12.720 0 0 0 4.9218</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_007</name>
+      <pose>-6.790 -0.470 0 0 0 5.7421</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_008</name>
+      <pose>-6.190 -1.630 0 0 0 0.2793</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_009</name>
+      <pose>-5.440 -2.730 0 0 0 1.0996</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_010</name>
+      <pose>-4.650 -3.160 0 0 0 1.9199</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_011</name>
+      <pose>7.290 -1.720 0 0 0 2.7402</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_012</name>
+      <pose>10.140 0.300 0 0 0 3.5605</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_013</name>
+      <pose>10.330 4.530 0 0 0 4.3808</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_014</name>
+      <pose>8.610 10.050 0 0 0 5.2011</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_015</name>
+      <pose>11.270 7.990 0 0 0 6.0214</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_016</name>
+      <pose>-24.350 2.400 0 0 0 0.5585</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_017</name>
+      <pose>-23.340 2.420 0 0 0 1.3788</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_018</name>
+      <pose>-22.350 2.410 0 0 0 2.1991</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_019</name>
+      <pose>-21.380 2.390 0 0 0 3.0194</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_020</name>
+      <pose>-19.450 2.400 0 0 0 3.8397</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_021</name>
+      <pose>-18.460 2.400 0 0 0 4.6600</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_022</name>
+      <pose>-17.480 2.430 0 0 0 5.4803</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_023</name>
+      <pose>-16.500 2.400 0 0 0 0.0175</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_024</name>
+      <pose>-15.480 2.420 0 0 0 0.8378</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_025</name>
+      <pose>20.500 15.370 0 0 0 1.6581</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_026</name>
+      <pose>22.300 15.150 0 0 0 2.4784</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_027</name>
+      <pose>24.440 13.580 0 0 0 3.2987</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_028</name>
+      <pose>25.440 10.600 0 0 0 4.1190</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_029</name>
+      <pose>25.420 8.730 0 0 0 4.9393</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_030</name>
+      <pose>25.430 5.190 0 0 0 5.7596</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_031</name>
+      <pose>25.440 3.410 0 0 0 0.2967</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_032</name>
+      <pose>25.240 0.910 0 0 0 1.1170</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_033</name>
+      <pose>13.750 5.350 0 0 0 1.9373</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_034</name>
+      <pose>13.740 6.930 0 0 0 2.7576</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_035</name>
+      <pose>16.200 -5.140 0 0 0 3.5779</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_036</name>
+      <pose>17.990 -5.140 0 0 0 4.3982</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_037</name>
+      <pose>19.980 -5.130 0 0 0 5.2185</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_038</name>
+      <pose>20.850 -5.130 0 0 0 6.0388</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_039</name>
+      <pose>23.570 -1.270 0 0 0 0.5760</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_040</name>
+      <pose>-4.710 -12.500 0 0 0 1.3963</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_041</name>
+      <pose>-4.690 -13.630 0 0 0 2.2166</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_042</name>
+      <pose>-4.660 -14.570 0 0 0 3.0369</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_043</name>
+      <pose>-3.490 -15.590 0 0 0 3.8572</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_044</name>
+      <pose>-1.740 -15.610 0 0 0 4.6775</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_045</name>
+      <pose>0.370 -15.610 0 0 0 5.4978</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_046</name>
+      <pose>1.180 -15.620 0 0 0 0.0349</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_047</name>
+      <pose>7.140 -15.600 0 0 0 0.8552</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_048</name>
+      <pose>8.950 -15.610 0 0 0 1.6755</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_049</name>
+      <pose>10.660 -15.600 0 0 0 2.4958</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_050</name>
+      <pose>15.220 -12.980 0 0 0 3.3161</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_051</name>
+      <pose>15.220 -13.700 0 0 0 4.1364</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_052</name>
+      <pose>15.210 -15.040 0 0 0 4.9567</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_00</name>
+      <pose>0.360 15.630 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_01</name>
+      <pose>-0.670 15.360 0 0 0 1.0647</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_02</name>
+      <pose>1.790 15.920 0 0 0 2.1293</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_03</name>
+      <pose>2.140 14.760 0 0 0 3.1940</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_04</name>
+      <pose>-6.310 -0.200 0 0 0 4.2586</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_05</name>
+      <pose>-4.960 -2.460 0 0 0 5.3233</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_06</name>
+      <pose>10.690 0.300 0 0 0 0.1047</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_07</name>
+      <pose>9.870 -0.180 0 0 0 1.1694</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_08</name>
+      <pose>14.300 5.350 0 0 0 2.2340</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_09</name>
+      <pose>14.030 5.830 0 0 0 3.2987</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_10</name>
+      <pose>-4.230 -12.220 0 0 0 4.3633</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_11</name>
+      <pose>-4.230 -12.780 0 0 0 5.4280</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_12</name>
+      <pose>-0.110 -15.330 0 0 0 0.2094</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_13</name>
+      <pose>-0.110 -15.880 0 0 0 1.2741</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_14</name>
+      <pose>-24.900 2.400 0 0 0 2.3387</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_15</name>
+      <pose>-17.960 2.160 0 0 0 3.4034</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_00</name>
+      <pose>-5.500 1.750 0 0 0 2.0071</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_01</name>
+      <pose>6.250 -0.500 0 0 0 -1.4835</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_02</name>
+      <pose>2.250 10.000 0 0 0 0.4363</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_03</name>
+      <pose>6.750 8.250 0 0 0 -1.2566</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_04</name>
+      <pose>-21.500 4.200 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_05</name>
+      <pose>-16.500 4.200 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_trash_bin</uri>
+      <name>campus_trash_bin_00</name>
+      <pose>-5.600 0.750 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_trash_bin</uri>
+      <name>campus_trash_bin_01</name>
+      <pose>6.350 -1.500 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_trash_bin</uri>
+      <name>campus_trash_bin_02</name>
+      <pose>1.750 9.200 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_00</name>
+      <pose>-6.000 3.000 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_01</name>
+      <pose>5.000 9.750 0 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_02</name>
+      <pose>7.250 6.750 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_03</name>
+      <pose>8.000 2.750 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_04</name>
+      <pose>7.000 -3.750 0 0 0 2.6180</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_05</name>
+      <pose>-3.750 -4.750 0 0 0 0.7854</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_06</name>
+      <pose>-21.000 3.300 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_07</name>
+      <pose>-11.000 4.800 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_00</name>
+      <pose>10.050 10.250 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_01</name>
+      <pose>12.050 10.250 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_02</name>
+      <pose>15.720 -0.150 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_03</name>
+      <pose>17.180 -0.150 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_packing_table</uri>
+      <name>campus_packing_table_00</name>
+      <pose>-18.500 -0.850 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_stool</uri>
+      <name>campus_stool_01</name>
+      <pose>-17.650 -0.850 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_pallet_stack</uri>
+      <name>campus_pallet_stack_02</name>
+      <pose>-14.700 -0.750 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_pallet_stack</uri>
+      <name>campus_pallet_stack_03</name>
+      <pose>-13.800 -0.750 0 0 0 0.0000</pose>
+    </include>
     <!-- ===== 动态行人（10 个，无外部依赖，沿道路边缘与斑马线巡逻）===== -->
     <model name="pedestrian_00">
       <!-- A栋南门 ↔ 环湖东路边缘过马路 -->

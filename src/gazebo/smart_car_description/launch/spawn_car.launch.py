@@ -56,6 +56,15 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_desc, 'use_sim_time': True}]
     )
 
+    # 控制器 odometry 先发 /odom_raw；本节点补正 pose/twist 协方差后发 /odom。
+    # 兼容 ros-humble-steering-controllers-library 2.54.1 的 pose 协方差为 0 的上游 bug。
+    odom_covariance_relay = Node(
+        package='smart_car_description',
+        executable='odom_covariance_relay.py',
+        parameters=[controller_config, {'use_sim_time': True}],
+        output='screen'
+    )
+
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('gazebo_ros'),
@@ -118,6 +127,7 @@ def generate_launch_description():
         declare_gui,
         gazebo,
         robot_state_publisher,
+        odom_covariance_relay,
         spawn_entity,
         load_controllers,
         pedestrian_patrol,

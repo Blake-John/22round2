@@ -3,7 +3,7 @@
 ROS 2 **Jazzy** + **Gazebo Sim 8（Harmonic）** 版本的智能小车描述包。
 
 由 `src/gazebo/smart_car_description`（ROS 2 Humble + Gazebo Classic 11）迁移而来，
-**原包保持原样不动**，两个包在同一工作空间并存。
+两个包在同一工作空间并行维护。
 
 ---
 
@@ -17,7 +17,13 @@ sudo apt install -y \
   ros-jazzy-gz-ros2-control \
   ros-jazzy-ros-gz-sim \
   ros-jazzy-ros-gz-bridge \
-  ros-jazzy-ros-gz-image
+  ros-jazzy-ros-gz-image \
+  ros-jazzy-robot-state-publisher \
+  ros-jazzy-joint-state-publisher \
+  ros-jazzy-xacro
+
+# 或在仓库根目录统一补齐依赖：
+rosdep install --from-paths src --ignore-src -r -y
 
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select smart_car_description_jazzy
@@ -45,21 +51,19 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 | 激光 | `gpu_lidar`，目标 10 Hz（本机软件渲染实测 ≈9.0 Hz） |
 | 相机 | RGB 640×480，目标 30 Hz（本机实测 ≈26 Hz） |
 | 物理引擎 | `dartsim`，`max_step_size=0.001` |
-| 场景实体 | 141–142 个道具 include（14 货架 + 112 货物 + 1 信息牌 + 6–7 锥桶 + 4 低矮目标 + 4 交通标志）+ 10 个动态行人 `<model>` |
+| 场景实体 | 235–236 个道具 include（14 货架 + 112 货物 + 1 信息牌 + 6–7 锥桶 + 4 低矮目标 + 4 交通标志 + 53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 盆栽 + 4 仓库家具）+ 10 个动态行人 `<model>` |
 
 > ✅ **两个世界文件现在同步维护**（`import_props.py` 会同时写两份）：
-> - `map.sdf` — gz-sim 另存的版本（SDF 1.10），**launch 默认加载它**。
->   该文件**没有** `PROPS` 注释标记（gz-sim 另存时会把注释丢掉），
->   `import_props.py` 靠匹配道具模型的 `<uri>` 定位并整块重建。
-> - `map.world` — 迁移期手工维护的版本（SDF 1.7），带
->   `PROPS:BEGIN … PROPS:END` 标记块，按标记块替换，**当前不生效**。
+> - `map.sdf` — gz-sim 另存的版本（SDF 1.10），**launch 默认加载它**；
+> - `map.world` — 迁移期版本（SDF 1.7），保留同步。
+> 两个文件当前都带 `PROPS:BEGIN … PROPS:END` 标记块，`import_props.py` 按标记块整块幂等替换，**不要手工改动标记块内部**。
 >
 > 因此**改布局只需改 `spec.py` 后重跑 `import_props.py`**，两个文件都会更新。
 > 早期版本只写 `map.world` 导致改了不生效，已在 v3 修正。
 
 地面贴图说明：
-- ~~`campus_map_original.png` / 旧版 `campus_map.png`~~ — 历史版本已清理
-- `campus_map_v2.png` — **当前生效**，用户更新，新增引导线与货架位
+- `campus_map_v2.png` — **当前唯一且生效的贴图**，含黄色引导线与 14 个货架位；`map.sdf`、`map.world`、独立 `my_ground_plane/model.sdf` 与 `.material` 均引用它。
+- 旧版 `campus_map.png` / `campus_map_original.png` 及重绘工具 `tools/clean_map.py` 已清理，不再作为可执行维护命令。
 
 ---
 
@@ -77,10 +81,11 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 | `/cmd_vel_stamped` | `geometry_msgs/TwistStamped` | 控制器的 reference 话题（内部用） |
 | `/tf` | `tf2_msgs/TFMessage` | 含 `odom→base_footprint` |
 
-> 配置目标 `/scan` 10 Hz、相机 30 Hz、IMU 100 Hz。本机**纯软件渲染**（无 GPU）下
-> 142 个道具 include + 10 名动态行人（当前默认场景）使实时因子约 0.48，实测 `/scan` ≈9.0 Hz、相机 ≈26 Hz、
-> **IMU ≈95 Hz**（IMU 不走渲染管线，几乎不受算力影响）。属环境算力限制，
-> 有 GPU 的机器可恢复满速。
+> 配置目标 `/scan` 10 Hz、相机 30 Hz、IMU 100 Hz。本机**纯软件渲染**（无 GPU）下，
+> 加入 94 个校园家具（Blender OBJ 网格）后的默认场景实测 RTF ≈0.61–0.68、
+> `/scan` ≈6.0–6.7 Hz、相机 ≈17–19 Hz；同机 142 include 基线约 0.52 / 5.2 Hz / 14.5 Hz
+>（主机负载有波动，二者同量级）。IMU 不走渲染管线，实测仍约 100 Hz，
+> 属环境算力限制，有 GPU 的机器可恢复满速。
 
 ### IMU 传感器
 
@@ -176,7 +181,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 | `front_steering` | 删除（deprecated，只读） |
 | `front_wheel_track` / `rear_wheel_track` | 删除，改用 `traction_track_width` + `steering_track_width` |
 | `front_wheels_radius` / `rear_wheels_radius` | 删除，改用 `traction_wheels_radius` |
-| `steering_limit_lower` / `steering_limit_upper` | **参数已移除**，限位只由 URDF `<limit>` 与 `<command_interface>` 的 `min/max` 承担 |
+| `steering_limit_lower` / `steering_limit_upper` | **参数已移除**；`controller_manager` 当前不强制 command limits，机械限位由 URDF/Gazebo 关节 `<limit>` 保证，速度/转角上限须由上游控制节点限幅 |
 | `linear_velocity_limit` / `angular_velocity_limit` | **参数已移除**，限速须由上游（teleop / Nav2 `velocity_smoother`）保证 |
 | `publish_rate` | **参数已移除**，里程计每个控制周期发布 |
 | `cmd_vel_timeout` | → `reference_timeout` |
@@ -208,6 +213,13 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 2. **限速不再由控制器承担**：需在上游加 `nav2 velocity_smoother` 或 teleop 限幅。
 3. **`TwistStamped`**：控制器只接受带 header 的 `TwistStamped`。
 4. **`use_sim_time`**：`gz_ros2_control` 内部强制控制器侧 `use_sim_time:=true`；其余节点已在 launch 显式传入。
+
+### 预期 warning（不是故障）
+
+- `gz_frame_id` 未在 SDF 定义而 copy 的 warning：URDF 已由 `<gz_frame_id>` 指定 frame，实际话题 frame 正常；
+- `IMU sensor 'imu' not found in hardware_info, skipping`：IMU 由 world 的 `gz-sim-imu-system` 插件 + `ros_gz_bridge` 发布，不放在 `ros2_control` 中；
+- `Enforcing command limits is disabled. Command limits from URDF will be ignored.`：见上，限幅由物理关节和上游控制节点负责；
+- controller update period 与 physics step 不一致的提示：不影响本赛题控制与话题功能。
 
 ---
 
@@ -328,12 +340,12 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 **不用整体包围盒**。否则激光雷达在 0.195 m 高会扫到一堵实心墙，
 而实际结构是 4 根柱子 —— 这会让 Nav2 把整个货架当成障碍并过度膨胀。
 
-**层高验算**（相机离地 0.23 m、垂直半角 23.4°、任务 3 识别距离 0.8–1.5 m）：
-可见 z 上限为 0.58 / 0.66 / 0.88 m；两层货物顶约 0.27 / 0.62 m，
+**层高验算**（相机离地 0.23 m、垂直半角 23.4°、任务 3 识别距离 1.0–1.6 m）：
+可见 z 上限为 0.66 / 0.92 m；两层货物顶约 0.27 / 0.62 m，
 在整个识别距离内都完整入镜 —— 已在 gz-sim 相机实拍验证。
 
 **方框尺寸与其他几何的验算**（`tools/wall_geometry.json` 的 109 段墙体）：
-- 1.80 方框距最近墙面 **+0.052 m**（slot 06 vs Wall_19），不相交
+- 1.80 方框距最近墙面约 **+0.031 m**（slot 11，最紧；slot 06 约 +0.051 m），不相交
 - 相邻两个 1.80 方框最小间隙 **1.03 m**，小车（宽 0.22 m）可通行
 - 贴图灰块实测 **2.09 × 2.12 m**，方架居中留约 0.15 m 余量
 
@@ -398,7 +410,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 **栅格验算**：四格中心在 (±0.40, ±0.40)；最宽货 0.38 m（`pipe_bundle`），
 外侧占宽 0.59 m，板面两侧各余 0.27 m 不出沿；
 相机水平半角 30°，全宽入镜需 1.18 / (2·tan30°) = **1.02 m**，
-即任务 3 的 1.0–1.5 m 段可把一层 4 件同时看全（已在相机实拍中确认）。
+即任务 3 的 1.0–1.6 m 段可把一层 4 件同时看全（已在相机实拍中确认）。
 
 **货物为 `static`**：摆在货架上不需要搬运。112 件动态刚体每 1 ms 步进都要做
 碰撞检测，实测把 `real_time_factor` 从 0.71 压到 0.28（`/scan` 6.9→2.8 Hz）；
@@ -409,7 +421,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 
 - 14 个货架坐标在 `props/spec.py` 的 `SHELF_SLOTS`，从 v2 灰块按颜色检测实测
 - 已用 `tools/wall_geometry.json` 的 109 段墙体 + 蓝圈叠加复核：**逐个落在灰块中心**
-- 方形 1.80 框距最近墙面 0.052 m（slot 06），相邻货架间隙 1.03 m，黄色引导线通道保持畅通
+- 方形 1.80 框距最近墙面约 0.031 m（slot 11；slot 06 约 0.051 m），相邻货架间隙 1.03 m，黄色引导线通道保持畅通
 
 ### 其余道具（v3.2 更新）
 
@@ -418,6 +430,24 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 | 信息牌 | `info_board` | 1 | `(18.2, -1.3)` 中心高 `0.60 m`，面朝南 | 任务 5 OCR 目标，`(18.2, -3.2)` 正视完整读全 |
 | 锥桶 | `traffic_cone` | 6–7 | `BLOCK_CANDIDATES` 4 条候选主干道随机抽 1 条 | 任务 7 随机封路，不重叠完全封死整条车道 |
 | 动态行人 | `pedestrian_00..09` | 10 | 校园马路边缘、斑马线与楼栋出入口闭环巡逻 | 高 `0.50 m` / `r=0.075 m`（`TrajectoryFollower`，离线无外网依赖），`z=0.195 m` 激光与 `0.23 m` 相机可稳定检测 |
+
+### 校园环境家具（P0 真实感补充，全部带简化碰撞）
+
+模型位于 `worlds/campus_*`。视觉网格由 `tools/blender/build_campus_meshes.py`
+（Blender 4.0 无头）生成，按材质拆成 29 个 OBJ + 同名 MTL（真实低多边形结构与枝干/
+板条/灯笼/叶片/托盘细节，不再用球体和方盒堆叠）；SDF 由 `props/build_campus_props.py`
+依据 `spec.py` 的尺寸与 `CAMPUS_COLORS` 生成，每个材质对应一个 mesh visual，
+全部 `static` 且关闭视觉投影（`<cast_shadows>false</cast_shadows>`）。
+
+| 类别 | 模型 | 数量 | 布置与碰撞 |
+|:---|:---|:---:|:---|
+| 3D 树 | `campus_tree_round` / `campus_tree_tall` | 53 | 弯曲树干/根部/枝杈 + 多簇分面树冠；按贴图树位；树干圆柱碰撞 `r=0.08 m` |
+| 灌木 | `campus_shrub` | 16 | 多球分面枝叶簇；树旁/绿地；圆柱碰撞 `r=0.14 m` |
+| 长椅 | `campus_bench` | 6 | 5 条座板 + 3 条靠背板 + 铸铁腿/扶手/横撑；湖滨 4 + 体育场 2；整体包围盒碰撞，正面朝本地 `-Y` |
+| 垃圾桶 | `campus_trash_bin` | 3 | 竖肋桶身 + 箍带 + 深色顶盖/桶口；湖滨长椅旁；圆柱碰撞 `r=0.11 m` |
+| 路灯 | `campus_street_lamp` | 8 | 铸铁底座/灯杆 + 弧形灯臂 + 六角灯笼（发光玻璃）；湖滨 6 + 体育场 2；灯杆圆柱碰撞 `r=0.055 m` |
+| 门头盆栽 | `campus_potted_plant` | 4 | 陶盆/盆土 + 枝茎 + 多片分面叶；A/C 栋南门外两侧；花盆方盒碰撞，不占门洞 0.90 m 净宽 |
+| 仓库家具 | `campus_packing_table` / `campus_stool` / `campus_pallet_stack` | 4 | 木板台面/钢腿/下层搁板/纸箱/胶带/标签；木圆凳面/外撇钢腿/踏杆；托盘板条 + 双纸箱；仓库北墙内侧；简化包围盒/圆柱碰撞 |
 
 ---
 
@@ -428,11 +458,19 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 
 ### 常用维护命令
 
+> 以下维护命令在源码工作空间执行；安装后的 `share/smart_car_description_jazzy` 仅包含运行时 launch/config/worlds/urdf 与说明。
+
 ```bash
 cd src/jazzy/smart_car_description_jazzy
 
 # 从 spec.py 重新生成 41 个道具 SDF 模型（1 货架 + 8 类 × 5 色，幂等覆盖）
 python3 tools/blender/export_sdf.py
+
+# 重新生成 10 个校园环境家具的 OBJ/MTL 视觉网格（Blender 4.0 无头，按材质拆 29 个 OBJ）
+blender -b --factory-startup -P tools/blender/build_campus_meshes.py
+
+# 依据 spec.py 尺寸/颜色重新生成 10 个校园环境家具 SDF（引用上面生成的 OBJ）
+python3 props/build_campus_props.py
 
 # 幂等重排 14 货架 + 112 货物 + 信息牌 + 随机封路锥桶
 # 同时写入两个世界文件：map.sdf（生效）+ map.world（迁移期）
@@ -441,31 +479,31 @@ python3 props/import_props.py --block random
 # 换信息牌文字（换题）
 python3 props/make_board_texture.py
 
-# 从原图重新生成简化版 campus_map.png（注意：当前生效的是 campus_map_v2.png）
-python3 tools/clean_map.py
-
 colcon build --packages-select smart_car_description_jazzy
 ```
 
-### 恢复贴图
+### 更换地面贴图
 
-> 历史贴图（`campus_map.png` 与 `campus_map_original.png`）已从本包清理，如需更换底图请直接替换 `worlds/my_ground_plane/materials/textures/campus_map_v2.png` 后重新 `colcon build`。
+> 历史贴图（`campus_map.png` 与 `campus_map_original.png`）和 `tools/clean_map.py` 已从本包清理；如需更换底图请直接替换 `worlds/my_ground_plane/materials/textures/campus_map_v2.png` 后重新 `colcon build`。
 
 > 切换贴图会改变货架位视觉，但不影响 `SHELF_SLOTS` 坐标；如需同步改布局，
 > 改 `spec.py` 后重跑 `import_props.py`。
 
 ### 建模与验证
 
-Blender 造型源码：`tools/blender/build_cargo.py`（4 类货物）、
-`tools/blender/export_sdf.py`（SDF 生成）。
-全部模型过了网格体检：**0 开边 / 0 非流形边 / 0 孤立点边 / 法线朝外**。
+Blender 造型源码：`tools/blender/build_cargo.py`（8 类货物）、
+`tools/blender/export_sdf.py`（SDF 生成）、`tools/blender/build_campus_meshes.py`
+（校园家具 OBJ 网格生成，Blender 4.0 无头）。原 41 个货物/货架模型过了网格体检：
+**0 开边 / 0 非流形边 / 0 孤立点边 / 法线朝外**；校园家具视觉件为低多边形展示网格
+（含桶箍等开放装饰面），碰撞仍使用封闭的简化圆柱/包围盒。
 
-`worlds/` 下共 **50 个 model.sdf 目录**：
-- 41 个新建（1 货架 + 40 货物模型 = 8 类 × 5 色）
-- 5 个废弃 `cargo_box_*`
-- 4 个基础模型（`info_board`、`traffic_cone`、`my_ground_plane`、`smart_car`）
+`worlds/` 下共 **66 个 model.sdf 目录**：
+- 41 个由 `export_sdf.py` 生成（1 货架 + 40 货物模型 = 8 类 × 5 色）
+- 5 个废弃 `cargo_box_*`（保留但不 include）
+- 10 个基础/道具模型：`my_ground_plane`、`info_board`、`traffic_cone`、`road_hazard_*`（3 个）、`road_sign_*`（4 个）
+- 10 个校园环境家具：`campus_tree_round`、`campus_tree_tall`、`campus_shrub`、`campus_bench`、`campus_trash_bin`、`campus_street_lamp`、`campus_potted_plant`、`campus_packing_table`、`campus_stool`、`campus_pallet_stack`（每个目录下 `meshes/` 含按材质拆分的 OBJ + MTL，共 29 个 OBJ / 29 个 MTL）
 
-其中 41 个新建模型与 5 个废弃模型（共 46 个）全部通过 `gz sdf -k`。
+全部 66 个模型均通过 `gz sdf -k`。
 
 几何对齐：贴图 60×40 m 对应世界 x∈[-30,30]、y∈[-20,20]，映射
 `px=(x+30)/60*W`、`py=(20-y)/40*H`。`tools/wall_geometry.json` 是 109 段真实墙体，
@@ -477,9 +515,8 @@ Blender 造型源码：`tools/blender/build_cargo.py`（4 类货物）、
 
 以下为已被取代的早期设计，保留脉络，不是当前状态。
 
-- **早期简化贴图**：`tools/clean_map.py` 从 `campus_map_original.png` 重绘出
-  `campus_map.png`，去掉了仓储中心的沙发状货架、机械臂、乱码文字，以及足球场分道线、
-  树丛、停车位斜线等。当前已改用用户提供的 `campus_map_v2.png`。
+- **早期简化贴图（已清理）**：早期版本 `campus_map_original.png` / `campus_map.png` 与
+  生成脚本 `tools/clean_map.py` 已移除；当前使用用户提供的 `campus_map_v2.png`。
 - **旧版货物**：5 个纯色方块 `cargo_box_{red,blue,orange,teal,green}` 是任务 3 初版取货目标，
   坐标来自旧贴图、与 v2 灰块错开 1.4–1.8 m。模型文件保留在 `worlds/`，
   **`import_props.py` 不再 include**，已标注废弃。
@@ -505,35 +542,46 @@ smart_car_description_jazzy/
 │   └── smart_car.urdf.xacro         # gz_ros2_control + gpu_lidar + camera
 ├── props/
 │   ├── spec.py                      # ★ 唯一尺寸/坐标来源
-│   ├── import_props.py              # 幂等导入 14 货架 + 28 货物
+│   ├── import_props.py              # 幂等导入全部道具 + 校园家具
+│   ├── build_campus_props.py        # ★ 生成 10 个校园环境家具模型
 │   └── make_board_texture.py        # 信息牌贴图生成
 ├── tools/
 │   ├── wall_geometry.json           # 109 段真实墙体
-│   ├── clean_map.py                 # 早期简化贴图生成器
 │   └── blender/
 │       ├── build_cargo.py           # Blender 造型源码
+│       ├── build_campus_meshes.py   # ★ 校园家具 Blender 网格生成（OBJ/MTL）
 │       └── export_sdf.py            # spec.py → SDF 生成器
 └── worlds/
-    ├── map.sdf                      # ★ 生效的世界（SDF 1.10，含 142 个 include）
+    ├── map.sdf                      # ★ 生效的世界（SDF 1.10，含 236 个 include）
     ├── map.world                    # 迁移期版本（SDF 1.7，含 PROPS 标记块）
-    ├── my_ground_plane/             # 地面模型 + 三份贴图
+    ├── my_ground_plane/             # 地面模型 + campus_map_v2.png
     ├── shelf_2tier/                 # 双层货架
     ├── cargo_<type>_<color>/        # 8 类 × 5 色 = 40 个货物模型
     ├── cargo_box_<color>/           # 旧版方块货物（废弃，保留）
     ├── info_board/                  # 任务 5 信息牌（含牌面贴图）
-    └── traffic_cone/                # 任务 7 锥桶
+    ├── traffic_cone/                # 任务 7 锥桶
+    └── campus_*/                    # 10 个校园家具模型，每个含 meshes/*.obj + *.mtl
 ```
+
+---
+
+## 校园家具验证记录（2026-12-20）
+
+- 新增 10 个 `campus_*` 模型（SDF 1.9，Blender 4.0 无头生成 29 个材质分组 OBJ + MTL；简化碰撞：树干/灯杆/桶身/花盆/桌凳/托盘包围盒；`<cast_shadows>false</cast_shadows>`），`map.sdf` 与 `map.world` 均为 236 个 include
+- `colcon build`、`gz sdf -k`（全部 66 个模型）通过；无头启动后控制器均 `active`，`/scan`、相机、`/imu/data`、`/odom`、`/tf` 正常，信息牌仍完整可读
+- 树碰撞实测：小车从 `(10.14, -0.50)` 朝北驶向 `(10.14, 0.30)` 的树，停在 `y≈-0.015`（预期接触位置约 `-0.005`），确认物理碰撞生效
+- 相机抽检：分面树冠/枝干、板条长椅、带肋垃圾桶、六角灯笼路灯、盆栽叶片、打包台/钢腿/纸箱、四脚凳、托盘堆均正常显示；A/C 门洞、信息牌视野与任务通道无遮挡
+- 性能对比（本机纯软件渲染，不同轮负载有波动）：网格版 94 个校园家具实测 RTF≈0.61–0.68、`/scan`≈6.0–6.7 Hz、相机≈17–19 Hz；同机 142 include 基线≈0.52 / 5.2 Hz / 14.5 Hz（同量级，网格版未引入额外明显开销）
 
 ---
 
 ## 已知限制
 
-- 本机**纯软件渲染**（无 GPU），142 个道具 include + 10 名动态行人使实时因子约 **0.48**，
-  因此 `/scan` 实测 ≈9.0 Hz、相机 ≈26 Hz（配置目标 10 / 30 Hz）。
-  瓶颈是整体负载，有 GPU 的机器可恢复满速。
+- 本机**纯软件渲染**（无 GPU），加入 94 个校园家具（Blender OBJ 网格）后的默认场景
+  实测 RTF ≈0.61–0.68、`/scan` ≈6.0–6.7 Hz、相机 ≈17–19 Hz（同机基线约 0.52 / 5.2 Hz / 14.5 Hz，
+  主机负载有波动）；瓶颈是整体负载，有 GPU 的机器可恢复满速。
 - 货物已改为 `static`（见上文「货物为 static」）。若将来需要货物可被推动，
   把 `spec.py` 的 `CARGO_STATIC` 改回 `False` 后重跑生成脚本，
   但要预期实时因子掉到约 0.28、`/scan` 掉到约 2.8 Hz。
 - 请先通过 `apt` 安装 `ros-jazzy-ros2-controllers` 与 `ros-jazzy-ackermann-steering-controller`。
-- 早期简化贴图 `campus_map.png` 里中央湖上残留两座小桥、东侧楼群旁有少量细线；
-  当前生效的 `campus_map_v2.png` 由用户提供，未做该清理。
+- 当前唯一生效贴图 `campus_map_v2.png` 由用户提供；旧简化贴图及其生成工具已清理。

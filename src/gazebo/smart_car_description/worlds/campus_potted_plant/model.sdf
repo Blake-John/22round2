@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 门头盆栽（Blender 网格：陶盆/盆土/枝茎/分面叶片；花盆方盒碰撞） -->
+  <model name="campus_potted_plant">
+    <static>true</static>
+    <link name="link">
+        <collision name="pot_collision">
+          <pose>0.0000 0.0000 0.1100 0 0 0</pose>
+          <geometry><box><size>0.2400 0.2400 0.2200</size></box></geometry>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name="pot">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_potted_plant/meshes/pot.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.580 0.310 0.200 1</ambient>
+            <diffuse>0.580 0.310 0.200 1</diffuse>
+            <specular>0.06 0.06 0.06 1</specular>
+          </material>
+        </visual>
+        <visual name="soil">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_potted_plant/meshes/soil.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.140 0.100 0.070 1</ambient>
+            <diffuse>0.140 0.100 0.070 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="leaves_mid">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_potted_plant/meshes/leaf_mid.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.160 0.400 0.170 1</ambient>
+            <diffuse>0.160 0.400 0.170 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="leaves_light">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_potted_plant/meshes/leaf_light.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.270 0.510 0.210 1</ambient>
+            <diffuse>0.270 0.510 0.210 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+    </link>
+  </model>
+</sdf>

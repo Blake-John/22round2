@@ -39,7 +39,7 @@
           <specular>0 0 0 1</specular>
           <pbr>
             <metal>
-              <albedo_map>model://my_ground_plane/materials/textures/campus_map.png</albedo_map>
+              <albedo_map>model://my_ground_plane/materials/textures/campus_map_v2.png</albedo_map>
               <roughness>0.9</roughness>
               <metalness>0.0</metalness>
             </metal>

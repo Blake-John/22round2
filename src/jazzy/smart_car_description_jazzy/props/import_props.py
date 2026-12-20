@@ -8,6 +8,8 @@
   - 112 件货物（14 货架 × 2 层 × 2×2 件），8 类日用品 × 5 色，
     一个货架只放同一类、同一层 4 件完全相同
   - 信息牌（任务 5，中心 z=0.60 m）、锥桶随机封路（任务 7，4 条候选道路抽 1 条）
+  - 校园环境家具（P0）：53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯
+    + 4 门头盆栽 + 4 仓库家具（打包台/凳子/托盘）；Blender OBJ 网格 + 简化碰撞
   - 旧版 5 个 cargo_box_*（纯色方块）不再 include，模型文件保留但标注废弃
 
 **两个世界文件都会写**：
@@ -39,7 +41,7 @@ END = "  <!-- ===== PROPS:END ===== -->"
 
 # 道具模型的目录名模式：用于在无标记的世界文件里定位"道具区"
 PROPS_URI_RE = re.compile(
-    r'<uri>[^<]*(?:shelf_2tier|info_board|traffic_cone|road_hazard_[a-z_]+|road_sign_[a-z_]+|cargo_(?!box_)[a-z_]+)</uri>'
+    r'<uri>[^<]*(?:shelf_2tier|info_board|traffic_cone|road_hazard_[a-z_]+|road_sign_[a-z_]+|cargo_(?!box_)[a-z_]+|campus_[a-z_]+)</uri>'
 )
 
 
@@ -275,6 +277,74 @@ def road_visual_block():
     return "\n".join(lines)
 
 
+def campus_furniture_block():
+    """生成校园环境家具（P0 真实感补充；全部 static，模型自带简化碰撞）。"""
+    lines = [
+        f"    <!-- ===== 校园环境家具（{len(S.CAMPUS_TREES)} 棵树 + "
+        f"{len(S.CAMPUS_SHRUBS)} 灌木 + {len(S.CAMPUS_BENCHES)} 长椅 + "
+        f"{len(S.CAMPUS_TRASH_BINS)} 垃圾桶 + {len(S.CAMPUS_STREET_LAMPS)} 路灯 + "
+        f"{len(S.CAMPUS_POTTED_PLANTS)} 门头盆栽 + "
+        f"{len(S.CAMPUS_WAREHOUSE_PROPS)} 仓库家具；均带简化碰撞）===== -->",
+        "    <!-- 树/灌木/长椅/垃圾桶/路灯分布在湖滨、体育场南侧、B/C 栋周边绿地；"
+        "门头盆栽在 A/C 南门外侧；仓库家具在仓库北墙内侧 -->",
+    ]
+    for i, (x, y) in enumerate(S.CAMPUS_TREES):
+        mdir = S.CAMPUS_TREE_MODELS[i % len(S.CAMPUS_TREE_MODELS)]
+        yaw = math.radians((i * 47) % 360)
+        lines.append(f"""    <include>
+      <uri>model://{mdir}</uri>
+      <name>campus_tree_{i:03d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose>
+    </include>""")
+
+    for i, (x, y) in enumerate(S.CAMPUS_SHRUBS):
+        yaw = math.radians((i * 61) % 360)
+        lines.append(f"""    <include>
+      <uri>model://{S.CAMPUS_SHRUB_MODEL}</uri>
+      <name>campus_shrub_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose>
+    </include>""")
+
+    for i, (x, y, yaw_deg) in enumerate(S.CAMPUS_BENCHES):
+        yaw = math.radians(yaw_deg)
+        lines.append(f"""    <include>
+      <uri>model://{S.CAMPUS_BENCH_MODEL}</uri>
+      <name>campus_bench_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose>
+    </include>""")
+
+    for i, (x, y) in enumerate(S.CAMPUS_TRASH_BINS):
+        lines.append(f"""    <include>
+      <uri>model://{S.CAMPUS_TRASH_BIN_MODEL}</uri>
+      <name>campus_trash_bin_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 0</pose>
+    </include>""")
+
+    for i, (x, y, yaw_deg) in enumerate(S.CAMPUS_STREET_LAMPS):
+        yaw = math.radians(yaw_deg)
+        lines.append(f"""    <include>
+      <uri>model://{S.CAMPUS_STREET_LAMP_MODEL}</uri>
+      <name>campus_street_lamp_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose>
+    </include>""")
+
+    for i, (x, y) in enumerate(S.CAMPUS_POTTED_PLANTS):
+        lines.append(f"""    <include>
+      <uri>model://{S.CAMPUS_POTTED_PLANT_MODEL}</uri>
+      <name>campus_potted_plant_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 0</pose>
+    </include>""")
+
+    for i, (model, x, y, yaw_deg) in enumerate(S.CAMPUS_WAREHOUSE_PROPS):
+        yaw = math.radians(yaw_deg)
+        lines.append(f"""    <include>
+      <uri>model://{model}</uri>
+      <name>{model}_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose>
+    </include>""")
+    return "\n".join(lines)
+
+
 def build_block(block_id=None):
     cones_xml, bid, cfg = cone_block(block_id)
     xml = "\n".join([
@@ -284,6 +354,7 @@ def build_block(block_id=None):
         board_block(),
         cones_xml,
         road_visual_block(),
+        campus_furniture_block(),
         pedestrian_block(),
         END,
     ])
@@ -372,6 +443,10 @@ def main():
     print(f"  锥桶 {cfg['cone_count']} 个  任务 7 随机封路={bid} {cfg['center']} ({cfg['desc']})")
     print(f"  动态行人 {len(S.PEDESTRIANS)} 个  TrajectoryFollower 往返巡逻")
     print(f"  行进视觉目标 {len(S.ROAD_HAZARDS)} 个低矮路面目标 + {len(S.ROAD_SIGNS)} 个路口标志牌")
+    print(f"  校园环境家具 {len(S.CAMPUS_TREES)} 棵树 + {len(S.CAMPUS_SHRUBS)} 灌木 + "
+          f"{len(S.CAMPUS_BENCHES)} 长椅 + {len(S.CAMPUS_TRASH_BINS)} 垃圾桶 + "
+          f"{len(S.CAMPUS_STREET_LAMPS)} 路灯 + {len(S.CAMPUS_POTTED_PLANTS)} 盆栽 + "
+          f"{len(S.CAMPUS_WAREHOUSE_PROPS)} 仓库家具（均带简化碰撞）")
     print(f"  旧 cargo_box_* 5 个模型保留在 worlds/ 但不再 include")
 
     if args.write_inventory:

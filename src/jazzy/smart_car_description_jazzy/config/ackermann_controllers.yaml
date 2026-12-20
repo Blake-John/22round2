@@ -58,8 +58,8 @@ ackermann_steering_controller:
     #   x/y 位置：轮速积分可靠但会漂，给 0.02 / 0.02
     #   z / roll / pitch：地面车不受轮速约束，给大值表示"基本不信任"
     #   yaw：由阿克曼运动学推算，比 x/y 略差，给 0.03
-    pose_covariance_diagonal: [0.02, 0.02, 1.0e6, 1.0e6, 1.0e6, 0.03]
-    twist_covariance_diagonal: [0.02, 0.02, 1.0e6, 1.0e6, 1.0e6, 0.02]
+    pose_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.03]
+    twist_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.02]
 
     # 指令超时（原 cmd_vel_timeout）
     reference_timeout: 0.5

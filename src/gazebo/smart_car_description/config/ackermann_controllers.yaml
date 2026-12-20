@@ -25,19 +25,16 @@ ackermann_steering_controller:
     front_wheels_radius: 0.05
     rear_wheels_radius: 0.05
 
-    # 阿克曼几何参数（Humble 仅保留前/后轮距与半径字段）
+    # 阿克曼几何参数
     wheelbase: 0.28
 
-    # 转向限位
-    steering_limit_lower: -0.5236
-    steering_limit_upper: 0.5236
-
-    # 速度限制
-    linear_velocity_limit: 1.0
-    angular_velocity_limit: 2.0
-
     # 里程计
-    publish_rate: 50.0
+    # 当前 Humble ros2_controllers 2.54.1 已不读取 publish_rate / steering_limit_* /
+    # linear_velocity_limit / angular_velocity_limit；转向限位由 URDF 关节 limit 与
+    # Gazebo 物理限位承担，速度限幅需由上游控制节点负责。
+    position_feedback: false
+    open_loop: false
+    velocity_rolling_window_size: 10
     enable_odom_tf: true
     base_frame_id: base_footprint
     odom_frame_id: odom
@@ -47,6 +44,16 @@ ackermann_steering_controller:
     pose_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.03]
     twist_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.02]
 
-    cmd_vel_timeout: 0.5
-
+    # 参考指令超时（2.54.1 真正生效的是 reference_timeout；旧名 cmd_vel_timeout 不生效）
+    reference_timeout: 0.5
     use_stamped_vel: true
+
+# 当前 Humble 2.54.1 的 steering_controllers_library 有一处上游 bug：
+# on_configure 把 pose_covariance_diagonal 也写进了 twist.covariance，
+# 导致 /odom 的 pose.covariance 全为 0。此处由中继节点从 /odom_raw 补正后发 /odom。
+odom_covariance_relay:
+  ros__parameters:
+    input_topic: /odom_raw
+    output_topic: /odom
+    pose_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.03]
+    twist_covariance_diagonal: [0.02, 0.02, 1000000.0, 1000000.0, 1000000.0, 0.02]

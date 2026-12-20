@@ -331,8 +331,10 @@
               <!-- 把控制器的 TF 输出接到全局 /tf -->
       <remapping>ackermann_steering_controller/tf_odometry:=/tf</remapping>
         <remapping>ackermann_steering_controller/reference:=cmd_vel</remapping>
-        <!-- 可选：同时重映射里程计话题，方便 RViz 显示 -->
-        <remapping>ackermann_steering_controller/odometry:=odom</remapping>
+        <!-- 控制器先输出 /odom_raw；Humble 2.54.1 的 steering_controllers_library
+             会把 pose_covariance_diagonal 误写进 twist.covariance，导致 pose 协方差
+             全为 0。由 scripts/odom_covariance_relay.py 补正后发布标准 /odom。 -->
+        <remapping>ackermann_steering_controller/odometry:=odom_raw</remapping>
       </ros>
       <parameters>$(find smart_car_description)/config/ackermann_controllers.yaml</parameters>
     </plugin>

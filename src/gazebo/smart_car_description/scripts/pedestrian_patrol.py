@@ -10,6 +10,7 @@ import os
 import sys
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from gazebo_msgs.srv import SetEntityState
 from rclpy.node import Node
 
@@ -89,7 +90,12 @@ class PedestrianPatrolNode(Node):
             req.state.pose.orientation.w = math.cos(yaw * 0.5)
             future = self._client.call_async(req)
             self._inflight[name] = future
-            future.add_done_callback(lambda _fut, n=name: self._inflight.pop(n, None))
+
+            def _clear_done(_fut, n=name, sent=future):
+                if self._inflight.get(n) is sent:
+                    self._inflight.pop(n, None)
+
+            future.add_done_callback(_clear_done)
 
 
 def main(args=None):
@@ -97,7 +103,7 @@ def main(args=None):
     node = PedestrianPatrolNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

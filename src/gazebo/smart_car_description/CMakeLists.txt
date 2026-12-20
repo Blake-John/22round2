@@ -24,12 +24,14 @@ if(BUILD_TESTING)
 endif()
 
 install(
-  DIRECTORY launch config worlds urdf props tools
+  DIRECTORY launch config worlds urdf props tools docs
   DESTINATION share/${PROJECT_NAME}
 )
 
 install(
-  PROGRAMS scripts/pedestrian_patrol.py
+  PROGRAMS
+    scripts/pedestrian_patrol.py
+    scripts/odom_covariance_relay.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

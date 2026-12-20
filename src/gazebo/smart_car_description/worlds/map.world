@@ -5166,653 +5166,6 @@
       <elevation>0</elevation>
       <heading_deg>0</heading_deg>
     </spherical_coordinates>
-    <state world_name='map'>
-      <sim_time>182 701000000</sim_time>
-      <real_time>186 847392042</real_time>
-      <wall_time>1789401499 860801572</wall_time>
-      <iterations>182701</iterations>
-      <model name='my_ground_plane'>
-        <pose>0 0 0 0 -0 0</pose>
-        <scale>1 1 1</scale>
-        <link name='link'>
-          <pose>0 0 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-      </model>
-      <model name='sc_world'>
-        <pose>-1.4033 0.378958 0 0 -0 0</pose>
-        <scale>1 1 1</scale>
-        <link name='Wall_0'>
-          <pose>-25.6745 -6.8564 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_1'>
-          <pose>-25.2745 -12.9742 0 0 0 -1.0472</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_100'>
-          <pose>1.07215 13.423 0 0 0 -1.19074</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_101'>
-          <pose>0.220066 11.5648 0 0 0 -2.75682</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_103'>
-          <pose>7.9834 14.82 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_105'>
-          <pose>7.1834 13.645 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_106'>
-          <pose>7.9834 12.47 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_107'>
-          <pose>8.7834 11.67 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_108'>
-          <pose>12.0834 10.87 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_109'>
-          <pose>15.3834 10.3199 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_110'>
-          <pose>15.2144 9.81523 0 0 -0 2.87979</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_111'>
-          <pose>15.0453 8.18552 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_113'>
-          <pose>15.2203 6.51052 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_114'>
-          <pose>15.3953 5.46052 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_115'>
-          <pose>14.4703 4.41052 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_117'>
-          <pose>13.5453 2.36052 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_118'>
-          <pose>18.2203 0.310516 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_119'>
-          <pose>22.8953 2.73552 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_12'>
-          <pose>-13.948 -15.2751 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_120'>
-          <pose>20.2203 5.16052 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_121'>
-          <pose>17.5453 5.83552 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_122'>
-          <pose>20.2203 6.51052 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_123'>
-          <pose>22.8953 8.43552 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_124'>
-          <pose>20.2203 10.3605 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_125'>
-          <pose>17.5453 11.0356 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_126'>
-          <pose>18.0953 11.7106 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_128'>
-          <pose>18.6453 13.8856 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_129'>
-          <pose>15.8453 16.0606 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_13'>
-          <pose>-9.97296 -15.2751 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_130'>
-          <pose>13.0453 15.3856 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_131'>
-          <pose>11.8703 14.7106 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_132'>
-          <pose>10.6953 15.2606 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_133'>
-          <pose>9.7703 15.8106 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_134'>
-          <pose>8.8144 15.3153 0 0 0 -1.63323</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_14'>
-          <pose>-9.53815 -15.1251 0 0 -0 0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_15'>
-          <pose>-9.06621 -14.763 0 0 -0 0.785398</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_16'>
-          <pose>-8.70408 -14.291 0 0 -0 1.0472</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_17'>
-          <pose>-8.50879 -13.8622 0 0 -0 1.309</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_18'>
-          <pose>-8.4635 -10.1432 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_19'>
-          <pose>-8.4635 -5.41819 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_2'>
-          <pose>-24.4856 -14.0559 0 0 0 -0.785398</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_20'>
-          <pose>-9.426 -2.5761 0 0 -0 2.0944</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_21'>
-          <pose>-10.7774 -0.52009 0 0 -0 2.35619</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_22'>
-          <pose>-17.5913 -0.131181 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_27'>
-          <pose>-24.3061 -0.208827 0 0 0 -2.87979</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_28'>
-          <pose>-24.8557 -0.436472 0 0 0 -2.61799</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_29'>
-          <pose>-25.3276 -0.798602 0 0 0 -2.35619</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_3'>
-          <pose>-23.5121 -14.7823 0 0 0 -0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_30'>
-          <pose>-25.6071 -1.22107 0 0 0 -1.88073</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_33'>
-          <pose>-3.42274 -12.8689 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_37'>
-          <pose>-2.59831 -14.5238 0 0 -0 0.024392</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_38'>
-          <pose>-1.75377 -13.7238 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_4'>
-          <pose>-22.6377 -15.1975 0 0 0 -0.261799</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_42'>
-          <pose>-2.62274 -11.1939 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_43'>
-          <pose>-1.82275 -11.4939 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_44'>
-          <pose>-1.52275 -11.7939 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_45'>
-          <pose>-1.22275 -10.8689 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_46'>
-          <pose>0.452256 -9.94394 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_47'>
-          <pose>2.12726 -10.2439 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_48'>
-          <pose>4.42726 -10.5439 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_49'>
-          <pose>6.72726 -10.1189 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_5'>
-          <pose>-20.048 -15.2751 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_50'>
-          <pose>8.40226 -9.69394 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_51'>
-          <pose>10.0773 -12.2439 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_52'>
-          <pose>4.40226 -14.7939 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_53'>
-          <pose>-1.27275 -13.8689 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_54'>
-          <pose>-1.51326 -12.9338 0 0 -0 3.0998</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_57'>
-          <pose>-12.5778 3.77812 0 0 0 -1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_58'>
-          <pose>-11.5278 3.47812 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_59'>
-          <pose>-10.4778 3.77812 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_60'>
-          <pose>-11.5278 4.07812 0 0 -0 3.14159</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_64'>
-          <pose>-1.13476 -6.74451 0 0 -0 2.61799</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_65'>
-          <pose>-1.80334 -6.23149 0 0 -0 2.35619</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_66'>
-          <pose>-2.40438 -5.63045 0 0 -0 2.35619</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_67'>
-          <pose>-2.8149 -4.91941 0 0 -0 1.8326</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_70'>
-          <pose>-2.97019 -4.33985 0 0 -0 1.8326</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_71'>
-          <pose>-3.01548 -3.99581 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_72'>
-          <pose>-3.01548 -3.52081 0 0 -0 1.5708</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_73'>
-          <pose>-2.97019 -3.05178 0 0 -0 1.309</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_74'>
-          <pose>-2.84725 -2.59296 0 0 -0 1.309</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_75'>
-          <pose>-2.61961 -2.04338 0 0 -0 1.0472</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_76'>
-          <pose>-2.25748 -1.57144 0 0 -0 0.785398</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_77'>
-          <pose>-1.83322 -1.14717 0 0 -0 0.785398</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_78'>
-          <pose>-1.46953 -0.847542 0 0 -0 0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_79'>
-          <pose>-1.05817 -0.610043 0 0 -0 0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_80'>
-          <pose>-0.508581 -0.382397 0 0 -0 0.261799</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_81'>
-          <pose>0.206196 -0.304751 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_82'>
-          <pose>0.931196 -0.304751 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_83'>
-          <pose>1.52098 -0.382397 0 0 0 -0.261799</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_84'>
-          <pose>2.07056 -0.610043 0 0 0 -0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_85'>
-          <pose>2.5425 -0.972172 0 0 0 -0.785398</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_86'>
-          <pose>2.96677 -1.39644 0 0 0 -0.785398</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_87'>
-          <pose>3.3914 -1.97663 0 0 0 -1.0472</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_88'>
-          <pose>3.7139 -2.75521 0 0 0 -1.309</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_89'>
-          <pose>3.90154 -3.4555 0 0 0 -1.309</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_90'>
-          <pose>3.83684 -4.27654 0 0 0 -1.8326</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_91'>
-          <pose>3.54449 -5.06761 0 0 0 -2.0944</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_92'>
-          <pose>3.18199 -5.69548 0 0 0 -2.0944</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_93'>
-          <pose>2.75736 -6.27567 0 0 0 -2.35619</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_94'>
-          <pose>2.06891 -6.7628 0 0 0 -2.61799</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_96'>
-          <pose>-1.35939 11.7817 0 0 -0 1.8326</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_97'>
-          <pose>-1.41489 12.642 0 0 -0 0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_98'>
-          <pose>-1.37334 13.14 0 0 -0 1.8326</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-        <link name='Wall_99'>
-          <pose>-0.465754 14.138 0 0 -0 0.523599</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-      </model>
-      <light name='sun'>
-        <pose>0 0 10 0 -0 0</pose>
-      </light>
-    </state>
     <gui fullscreen='0'>
       <camera name='user_camera'>
         <pose>52.1582 2.87173 46.8282 0 0.801799 3.00415</pose>
@@ -6545,12 +5898,488 @@
       <name>road_sign_03</name>
       <pose>25.600 13.300 0 0 0 2.5307</pose>
     </include>
-    <!-- ===== 动态行人（10 个，高 0.5 m，Classic 由 pedestrian_patrol.py 驱动）===== -->
+    <!-- ===== 校园环境家具（53 棵树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 门头盆栽 + 4 仓库家具；均带简化碰撞）===== -->
+    <!-- 树/灌木/长椅/垃圾桶/路灯分布在湖滨、体育场南侧、B/C 栋周边绿地；门头盆栽在 A/C 南门外侧；仓库家具在仓库北墙内侧 -->
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_000</name>
+      <pose>-1.440 14.720 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_001</name>
+      <pose>-0.120 15.360 0 0 0 0.8203</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_002</name>
+      <pose>0.840 15.370 0 0 0 1.6406</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_003</name>
+      <pose>1.790 15.370 0 0 0 2.4609</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_004</name>
+      <pose>2.680 15.370 0 0 0 3.2812</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_005</name>
+      <pose>3.560 15.360 0 0 0 4.1015</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_006</name>
+      <pose>-2.040 12.720 0 0 0 4.9218</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_007</name>
+      <pose>-6.790 -0.470 0 0 0 5.7421</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_008</name>
+      <pose>-6.190 -1.630 0 0 0 0.2793</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_009</name>
+      <pose>-5.440 -2.730 0 0 0 1.0996</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_010</name>
+      <pose>-4.650 -3.160 0 0 0 1.9199</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_011</name>
+      <pose>7.290 -1.720 0 0 0 2.7402</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_012</name>
+      <pose>10.140 0.300 0 0 0 3.5605</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_013</name>
+      <pose>10.330 4.530 0 0 0 4.3808</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_014</name>
+      <pose>8.610 10.050 0 0 0 5.2011</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_015</name>
+      <pose>11.270 7.990 0 0 0 6.0214</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_016</name>
+      <pose>-24.350 2.400 0 0 0 0.5585</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_017</name>
+      <pose>-23.340 2.420 0 0 0 1.3788</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_018</name>
+      <pose>-22.350 2.410 0 0 0 2.1991</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_019</name>
+      <pose>-21.380 2.390 0 0 0 3.0194</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_020</name>
+      <pose>-19.450 2.400 0 0 0 3.8397</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_021</name>
+      <pose>-18.460 2.400 0 0 0 4.6600</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_022</name>
+      <pose>-17.480 2.430 0 0 0 5.4803</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_023</name>
+      <pose>-16.500 2.400 0 0 0 0.0175</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_024</name>
+      <pose>-15.480 2.420 0 0 0 0.8378</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_025</name>
+      <pose>20.500 15.370 0 0 0 1.6581</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_026</name>
+      <pose>22.300 15.150 0 0 0 2.4784</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_027</name>
+      <pose>24.440 13.580 0 0 0 3.2987</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_028</name>
+      <pose>25.440 10.600 0 0 0 4.1190</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_029</name>
+      <pose>25.420 8.730 0 0 0 4.9393</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_030</name>
+      <pose>25.430 5.190 0 0 0 5.7596</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_031</name>
+      <pose>25.440 3.410 0 0 0 0.2967</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_032</name>
+      <pose>25.240 0.910 0 0 0 1.1170</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_033</name>
+      <pose>13.750 5.350 0 0 0 1.9373</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_034</name>
+      <pose>13.740 6.930 0 0 0 2.7576</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_035</name>
+      <pose>16.200 -5.140 0 0 0 3.5779</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_036</name>
+      <pose>17.990 -5.140 0 0 0 4.3982</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_037</name>
+      <pose>19.980 -5.130 0 0 0 5.2185</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_038</name>
+      <pose>20.850 -5.130 0 0 0 6.0388</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_039</name>
+      <pose>23.570 -1.270 0 0 0 0.5760</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_040</name>
+      <pose>-4.710 -12.500 0 0 0 1.3963</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_041</name>
+      <pose>-4.690 -13.630 0 0 0 2.2166</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_042</name>
+      <pose>-4.660 -14.570 0 0 0 3.0369</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_043</name>
+      <pose>-3.490 -15.590 0 0 0 3.8572</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_044</name>
+      <pose>-1.740 -15.610 0 0 0 4.6775</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_045</name>
+      <pose>0.370 -15.610 0 0 0 5.4978</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_046</name>
+      <pose>1.180 -15.620 0 0 0 0.0349</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_047</name>
+      <pose>7.140 -15.600 0 0 0 0.8552</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_048</name>
+      <pose>8.950 -15.610 0 0 0 1.6755</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_049</name>
+      <pose>10.660 -15.600 0 0 0 2.4958</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_050</name>
+      <pose>15.220 -12.980 0 0 0 3.3161</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_tall</uri>
+      <name>campus_tree_051</name>
+      <pose>15.220 -13.700 0 0 0 4.1364</pose>
+    </include>
+    <include>
+      <uri>model://campus_tree_round</uri>
+      <name>campus_tree_052</name>
+      <pose>15.210 -15.040 0 0 0 4.9567</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_00</name>
+      <pose>0.360 15.630 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_01</name>
+      <pose>-0.670 15.360 0 0 0 1.0647</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_02</name>
+      <pose>1.790 15.920 0 0 0 2.1293</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_03</name>
+      <pose>2.140 14.760 0 0 0 3.1940</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_04</name>
+      <pose>-6.310 -0.200 0 0 0 4.2586</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_05</name>
+      <pose>-4.960 -2.460 0 0 0 5.3233</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_06</name>
+      <pose>10.690 0.300 0 0 0 0.1047</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_07</name>
+      <pose>9.870 -0.180 0 0 0 1.1694</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_08</name>
+      <pose>14.300 5.350 0 0 0 2.2340</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_09</name>
+      <pose>14.030 5.830 0 0 0 3.2987</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_10</name>
+      <pose>-4.230 -12.220 0 0 0 4.3633</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_11</name>
+      <pose>-4.230 -12.780 0 0 0 5.4280</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_12</name>
+      <pose>-0.110 -15.330 0 0 0 0.2094</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_13</name>
+      <pose>-0.110 -15.880 0 0 0 1.2741</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_14</name>
+      <pose>-24.900 2.400 0 0 0 2.3387</pose>
+    </include>
+    <include>
+      <uri>model://campus_shrub</uri>
+      <name>campus_shrub_15</name>
+      <pose>-17.960 2.160 0 0 0 3.4034</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_00</name>
+      <pose>-5.500 1.750 0 0 0 2.0071</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_01</name>
+      <pose>6.250 -0.500 0 0 0 -1.4835</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_02</name>
+      <pose>2.250 10.000 0 0 0 0.4363</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_03</name>
+      <pose>6.750 8.250 0 0 0 -1.2566</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_04</name>
+      <pose>-21.500 4.200 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_bench</uri>
+      <name>campus_bench_05</name>
+      <pose>-16.500 4.200 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_trash_bin</uri>
+      <name>campus_trash_bin_00</name>
+      <pose>-5.600 0.750 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_trash_bin</uri>
+      <name>campus_trash_bin_01</name>
+      <pose>6.350 -1.500 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_trash_bin</uri>
+      <name>campus_trash_bin_02</name>
+      <pose>1.750 9.200 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_00</name>
+      <pose>-6.000 3.000 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_01</name>
+      <pose>5.000 9.750 0 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_02</name>
+      <pose>7.250 6.750 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_03</name>
+      <pose>8.000 2.750 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_04</name>
+      <pose>7.000 -3.750 0 0 0 2.6180</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_05</name>
+      <pose>-3.750 -4.750 0 0 0 0.7854</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_06</name>
+      <pose>-21.000 3.300 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_street_lamp</uri>
+      <name>campus_street_lamp_07</name>
+      <pose>-11.000 4.800 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_00</name>
+      <pose>10.050 10.250 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_01</name>
+      <pose>12.050 10.250 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_02</name>
+      <pose>15.720 -0.150 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_potted_plant</uri>
+      <name>campus_potted_plant_03</name>
+      <pose>17.180 -0.150 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://campus_packing_table</uri>
+      <name>campus_packing_table_00</name>
+      <pose>-18.500 -0.850 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_stool</uri>
+      <name>campus_stool_01</name>
+      <pose>-17.650 -0.850 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_pallet_stack</uri>
+      <name>campus_pallet_stack_02</name>
+      <pose>-14.700 -0.750 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_pallet_stack</uri>
+      <name>campus_pallet_stack_03</name>
+      <pose>-13.800 -0.750 0 0 0 0.0000</pose>
+    </include>
+    <!-- ===== 动态行人（10 个，高 0.5 m，Classic kinematic + pedestrian_patrol.py 驱动）===== -->
     <model name="pedestrian_00">
       <!-- A栋南门 ↔ 环湖东路边缘过马路 -->
-      <static>true</static>
       <pose>11.400 10.600 0 0 0 -2.4228</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6595,13 +6424,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_01">
       <!-- C栋南门 ↔ C栋南路边缘过马路 -->
-      <static>true</static>
       <pose>14.000 -0.800 0 0 0 -2.3562</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6646,13 +6480,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_02">
       <!-- C栋东停车场 ↔ 东南人行横道过马路 -->
-      <static>true</static>
       <pose>20.600 -2.200 0 0 0 -1.5708</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6697,13 +6536,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_03">
       <!-- A栋东北口 ↔ 北外环东人行横道过马路 -->
-      <static>true</static>
       <pose>20.200 16.700 0 0 0 1.5708</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6748,13 +6592,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_04">
       <!-- 中央北路口 ↔ 北外环中人行横道过马路 -->
-      <static>true</static>
       <pose>-1.600 16.600 0 0 0 0.0000</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6799,13 +6648,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_05">
       <!-- 运动场南沿 ↔ 仓储北侧路边缘过马路 -->
-      <static>true</static>
       <pose>-20.500 1.400 0 0 0 0.0000</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6850,13 +6704,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_06">
       <!-- 仓储南门外沿 ↔ 南外环西人行横道过马路 -->
-      <static>true</static>
       <pose>-22.200 -16.500 0 0 0 0.0000</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6901,13 +6760,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_07">
       <!-- 南侧B栋门口路边 ↔ 南外环东段过马路 -->
-      <static>true</static>
       <pose>1.000 -16.500 0 0 0 0.0000</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -6952,13 +6816,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_08">
       <!-- 仓储西侧路边 ↔ 西外环人行横道过马路 -->
-      <static>true</static>
       <pose>-26.500 -4.200 0 0 0 1.5708</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -7003,13 +6872,18 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
     <model name="pedestrian_09">
       <!-- 仓储东门外 ↔ 过马路至南侧B栋北庭院 -->
-      <static>true</static>
       <pose>-7.700 -11.000 0 0 0 1.1071</pose>
       <link name="link">
+        <inertial>
+          <pose>0 0 0.250 0 0 0</pose>
+          <mass>1.0</mass>
+          <inertia><ixx>0.0222</ixx><iyy>0.0222</iyy><izz>0.0028</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
         <collision name="collision">
           <pose>0 0 0.250 0 0 0</pose>
           <geometry><cylinder><radius>0.075</radius><length>0.50</length></cylinder></geometry>
@@ -7054,6 +6928,7 @@
           <geometry><cylinder><radius>0.044</radius><length>0.022</length></cylinder></geometry>
           <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
         </visual>
+        <kinematic>true</kinematic>
       </link>
     </model>
   <!-- ===== PROPS:END ===== -->

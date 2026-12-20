@@ -37,7 +37,10 @@ sudo apt install -y \
   ros-jazzy-gz-ros2-control \
   ros-jazzy-ros-gz-sim \
   ros-jazzy-ros-gz-bridge \
-  ros-jazzy-ros-gz-image
+  ros-jazzy-ros-gz-image \
+  ros-jazzy-robot-state-publisher \
+  ros-jazzy-joint-state-publisher \
+  ros-jazzy-xacro
 
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select smart_car_description_jazzy
@@ -67,6 +70,8 @@ source install/setup.bash
 
 ros2 launch smart_car_description spawn_car.launch.py
 ```
+
+> 也可以在仓库根统一补齐 ROS 依赖：`rosdep install --from-paths src --ignore-src -r -y`。
 
 ---
 
