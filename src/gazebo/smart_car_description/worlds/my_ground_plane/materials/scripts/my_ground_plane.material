@@ -9,7 +9,7 @@ material MyGroundPlane/Image
       specular 0.0 0.0 0.0 1.0 0.5
       texture_unit
       {
-        texture campus_map.png
+        texture campus_map_v3.png
         filtering trilinear
         scale 1.0 1.0
       }

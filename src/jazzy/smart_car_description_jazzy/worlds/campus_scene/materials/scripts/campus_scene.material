@@ -1,0 +1,18 @@
+material CampusScene/Atlas
+{
+  technique
+  {
+    pass
+    {
+      ambient 1.0 1.0 1.0 1.0
+      diffuse 1.0 1.0 1.0 1.0
+      specular 0.03 0.03 0.03 1.0 0.5
+      texture_unit
+      {
+        texture campus_scene_atlas.png
+        filtering trilinear
+        scale 1.0 1.0
+      }
+    }
+  }
+}

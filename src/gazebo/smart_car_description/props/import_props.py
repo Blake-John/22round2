@@ -5,7 +5,7 @@
     Jazzy 侧会同时写 map.sdf(1.10) 与 map.world，这里没有 map.sdf。
   - 道具模型已做 Classic 适配：SDF 版本降到 1.7、移除 <pbr>、信息牌改用
     OGRE .material script（见 worlds/info_board/materials/scripts/）。
-  - 地面贴图已换为 campus_map_v2.png（14 货架位对齐）。
+  - 地面底图为 campus_map.png（v2），生效贴图为 build_campus_scene.py 生成的 campus_map_v3.png。
 
 用法：
     python3 props/import_props.py [--block <id|random>] [--seed <int>]
@@ -19,6 +19,7 @@
   - 10 个动态行人模型（由 scripts/pedestrian_patrol.py 沿路边与斑马线闭环巡逻）
   - 校园环境家具（P0）：53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯
     + 4 门头盆栽 + 4 仓库家具（打包台/凳子/托盘）；Blender OBJ 网格 + 简化碰撞
+  - 校园视觉增强（P1）：1 个 campus_scene include（建筑立面/门窗标识/远景树线，纯视觉无碰撞）
   - 旧版 5 个 cargo_box_*（纯色方块）不再 include，模型文件保留但标注废弃
 
 坐标、尺寸、摆放规则全部来自 props/spec.py，不许各自定义常量。
@@ -335,6 +336,16 @@ def campus_furniture_block():
     return "\n".join(lines)
 
 
+def campus_scene_block():
+    """建筑立面/门窗标识/远景树线视觉增强模型（纯视觉、无碰撞）。"""
+    return """    <!-- ===== 校园视觉增强：建筑立面/门窗标识/远景树线（纯视觉无碰撞） ===== -->
+    <include>
+      <uri>model://campus_scene</uri>
+      <name>campus_scene</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>"""
+
+
 def build_block(block_id=None):
     cones_xml, bid, cfg = cone_block(block_id)
     xml = "\n".join([
@@ -345,6 +356,7 @@ def build_block(block_id=None):
         cones_xml,
         road_visual_block(),
         campus_furniture_block(),
+        campus_scene_block(),
         pedestrian_block(),
         END,
     ])
@@ -430,8 +442,9 @@ def main():
     print(f"  行进视觉目标 {len(S.ROAD_HAZARDS)} 个低矮路面目标 + {len(S.ROAD_SIGNS)} 个路口标志牌")
     print(f"  校园环境家具 {len(S.CAMPUS_TREES)} 棵树 + {len(S.CAMPUS_SHRUBS)} 灌木 + "
           f"{len(S.CAMPUS_BENCHES)} 长椅 + {len(S.CAMPUS_TRASH_BINS)} 垃圾桶 + "
-          f"{len(S.CAMPUS_STREET_LAMPS)} 路灯 + {len(S.CAMPUS_POTTED_PLANTS)} 盆栽 + "
-          f"{len(S.CAMPUS_WAREHOUSE_PROPS)} 仓库家具（均带简化碰撞）")
+           f"{len(S.CAMPUS_STREET_LAMPS)} 路灯 + {len(S.CAMPUS_POTTED_PLANTS)} 盆栽 + "
+           f"{len(S.CAMPUS_WAREHOUSE_PROPS)} 仓库家具（均带简化碰撞）")
+    print("  校园视觉增强 1 个模型（立面/门窗标识/远景树线，纯视觉无碰撞）")
     print(f"  旧 cargo_box_* 5 个模型保留在 worlds/ 但不再 include")
 
     if args.write_inventory:
