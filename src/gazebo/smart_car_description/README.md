@@ -80,10 +80,17 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
   「暂存区」警示贴片，手动托盘车与木箱堆集中停放在暂存区内/旁，南墙上方保留壁挂灭火器柜；
   C 栋门厅内靠南墙新增自动售货机、看台长椅/遮阳棚旁新增双分类垃圾桶；运动场新增 1–4 道次号。
   图集新增 `vending` / `books` / `fire_cab` / `floor_hatch` / `track_lanes` 贴片（另保留 `floor_line` 备用）
-- **简化碰撞（452 个 box）**：三批新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
+- **后续视觉细节增强**：A 栋墙挂投影幕/挂钟/绿植与会议桌笔记本；B 栋公告栏/挂钟/饮水机与
+  显示器/键盘/主机；C 栋实验室安全板/挂钟/显示器/显微镜/试管架与废液桶；B2 白板/挂钟/
+  演讲台/绿植；仓库打包台纸箱、2 只钢桶、2 根装卸门防撞柱与警示门槛、墙挂安全板；
+  C 栋西侧草坪 3 根旗杆彩旗；东岸栈桥旁低模小木船。图集新增 `slide_screen` / `whiteboard` /
+  `notice_board` / `safety_board` / `monitor_ui` / `clock_face` / `flag_a–c` / `hazard_post`
+- **简化碰撞（488 个 box）**：三批及后续新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
   檐口写入 `campus_scene/model.sdf` 的 `<collision>`（简化 box）；第二批道旗、限位器、
   角旗、记分牌、遮阳棚、栈桥、救生圈挂板、2 根岸桩、睡莲与指路牌同样带简化碰撞；
   第三批桌椅、书架、柜、托盘车、木箱堆、灭火器柜、售货机与垃圾桶同样带简化碰撞；
+  后续墙面板、桌面设备、绿植、饮水机、演讲台、钢桶、防撞柱、纸箱、旗杆与木船等新增
+  36 个简化碰撞；
   三角面/碰撞盒门洞净空断言均通过；平面门垫/编号/地面标识/导引线贴片、窗玻璃、壁面标识及薄装饰线脚不单独加碰撞
 - **地面细节**（`campus_map_v3.png`）：草地草叶/小花/割草条纹、沥青颗粒/裂缝/井盖、
   仓库地坪伸缩缝、铺装砖缝、湖岸湿边/浪花/荷叶/卵石/涟漪、94 个家具烘焙软阴影
@@ -319,3 +326,9 @@ python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
   - Classic 回归：全链路 `pass=true`（forward odom≈0.787、turn yaw≈0.699）；校园碰撞/性能 `pass=true`（树/看台/厢式车碰撞均通过）；撞室内售货机停在 `x=18.1518, y=1.1300`（理论≈1.13）；性能实测 RTF≈0.836、`/scan`≈8.4 Hz、相机≈15.0 Hz；`map.world` 仍 266 include、全部 79 个模型 `gz sdf -k` 通过
   - Jazzy 同步回归：全链路与校园碰撞/性能 `pass=true`（RTF≈0.417、`/scan`≈4.2 Hz、相机≈12.1 Hz）；撞室内售货机停在 `x=18.15, y=1.13`
   - 截图：`humble_scene_batch3_vending.png`（室内门厅）、`humble_scene_batch2_lifebuoy.png`（栈桥挂板）、`humble_scene_batch2_parking.png`（无充电桩）、`humble_scene_batch2_wayfind_lake.png`、`humble_scene_batch2_wayfind_south.png`、`humble_scene_batch3_bin.png`（看台长椅旁）、`humble_scene_batch3_warehouse_staging.png`（装卸门西侧暂存区）及 `humble_scene_batch3_a_room/b_office/b_cabinet/c_lab/c_cabinet/b2_room/b2_cabinet/warehouse_fire/warehouse_hatch/warehouse_crates/track_lanes.png`
+- **后续视觉细节增强实测（2026-12-21 后续）**：
+  - 细节：A 栋墙挂投影幕/挂钟/绿植与会议桌笔记本；B 栋公告栏/挂钟/饮水机与桌面显示器/键盘/鼠标/主机/文件；C 栋实验室安全板/挂钟/显示器/显微镜/试管架与废液桶；B2 白板/挂钟/演讲台/绿植；仓库打包台纸箱 2 个、钢桶 2 只、装卸门防撞柱 2 根与警示门槛、墙挂安全板；C 西侧草坪 3 根旗杆彩旗；东岸栈桥旁小木船；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，总三角形 28,382，图集新增 10 个贴片；Classic 图集材质显示正常（无 PBR 混入）
+  - 碰撞：新增 36 个简化碰撞（452→**488 个 box**），新增碰撞与既有及彼此两两无重叠；`door_clearance=pass`、门洞净空断言通过
+  - Classic 回归：全链路 `pass=true`（forward odom≈0.816、turn yaw≈0.732）；校园碰撞 `pass=true`；性能实测 RTF≈0.887、`/scan`≈8.7 Hz、相机≈19.6 Hz；撞室内售货机停 `(18.1489,1.1301)`；撞仓库防撞柱停 `y=-13.9322`；`map.world` 仍 266 include、79 个模型 `gz sdf -k` 通过
+  - Jazzy 同步回归：全链路与校园碰撞/性能 `pass=true`（RTF≈0.344、`/scan`≈3.5 Hz、相机≈9.9 Hz）；撞售货机 `(18.15,1.13)`、撞防撞柱 `y=-13.93`
+  - 截图：`humble_scene_batch4_a_screen/a_table/a_plant.png`、`b_desk/b_cabinet.png`、`c_equip.png`、`b2_front/b2_corner.png`、`wh_packing/wh_drums/wh_dock/wh_safety.png`、`flags/boat.png`；`humble_scene_batch3_a_room/b_office/c_lab/b2_room.png` 等同步重拍

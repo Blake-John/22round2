@@ -68,6 +68,16 @@ TILE_RECTS = {
     "floor_hatch":   (1024, 428, 128, 80),
     "track_lanes":   (1024, 512, 128, 128),
     "floor_line":    (1024, 704, 32, 16),
+    "slide_screen":  (896, 0, 128, 64),
+    "whiteboard":    (896, 72, 128, 64),
+    "notice_board":  (896, 144, 128, 64),
+    "safety_board":  (896, 216, 128, 64),
+    "monitor_ui":    (896, 288, 96, 64),
+    "clock_face":    (896, 360, 64, 64),
+    "flag_a":        (1424, 960, 96, 64),
+    "flag_b":        (1528, 960, 96, 64),
+    "flag_c":        (1632, 960, 96, 64),
+    "hazard_post":   (1736, 960, 64, 64),
 }
 for _fi, _fn in enumerate(("floor_a", "floor_b", "floor_c", "floor_wh", "floor_b2")):
     TILE_RECTS[_fn] = (1504 + _fi * 104, 880, 104, 72)
@@ -559,6 +569,179 @@ def build_atlas():
         d.line([(0, h - 3), (w - 1, h - 3)], fill=(232, 200, 86), width=2)
 
     make_tile("floor_line", floor_line)
+
+    def slide_screen(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(21, 31, 42))
+        d.rectangle([2, 2, w - 3, h - 3], outline=(8, 12, 16), width=2)
+        d.rectangle([6, 6, w - 7, 17], fill=(38, 112, 126))
+        d.rectangle([11, 10, 62, 13], fill=(238, 240, 232))
+        d.rectangle([w - 30, 10, w - 13, 13], fill=(214, 190, 90))
+        d.rectangle([10, 24, 60, 28], fill=(226, 230, 224))
+        d.rectangle([10, 34, 54, 37], fill=(152, 184, 194))
+        d.rectangle([10, 43, 61, 45], fill=(112, 142, 152))
+        d.rectangle([10, 50, 46, 52], fill=(112, 142, 152))
+        for k, bh in enumerate((10, 17, 25, 31, 21)):
+            x0 = 72 + k * 10
+            d.rectangle([x0, h - 9 - bh, x0 + 7, h - 9],
+                        fill=((70, 142, 152), (204, 164, 68),
+                              (92, 164, 116), (176, 102, 88),
+                              (108, 126, 172))[k])
+        d.line([(72, h - 22), (96, h - 30), (120, h - 21)],
+               fill=(232, 234, 224), width=2)
+
+    make_tile("slide_screen", slide_screen)
+
+    def whiteboard(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(150, 154, 148))
+        d.rectangle([4, 4, w - 5, h - 5], fill=(244, 244, 238))
+        d.rectangle([10, 10, 34, 20], outline=(176, 70, 62), width=2)
+        d.rectangle([40, 10, 76, 20], outline=(64, 112, 160), width=2)
+        d.rectangle([82, 10, 106, 20], outline=(76, 132, 88), width=2)
+        d.line([(10, 30), (112, 30)], fill=(104, 112, 116), width=1)
+        for k, (x0, y0, x1, y1, c) in enumerate((
+                (10, 36, 42, 36, (72, 100, 142)),
+                (10, 43, 36, 43, (144, 80, 72)),
+                (10, 50, 48, 50, (72, 126, 88)),
+                (58, 36, 90, 36, (108, 112, 116)),
+                (58, 43, 84, 43, (108, 112, 116)))):
+            d.line([(x0, y0), (x1, y1)], fill=c, width=2)
+        d.rectangle([96, 32, 118, 54], fill=(236, 214, 128))
+        d.line([(99, 38), (115, 38)], fill=(144, 112, 54), width=1)
+        d.line([(99, 43), (112, 43)], fill=(144, 112, 54), width=1)
+        d.line([(99, 48), (114, 48)], fill=(144, 112, 54), width=1)
+
+    make_tile("whiteboard", whiteboard)
+
+    def notice_board(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(76, 52, 32))
+        d.rectangle([5, 5, w - 6, h - 6], fill=(154, 116, 74))
+        rnd = random.Random(8401)
+        for _ in range(90):
+            x = rnd.randint(7, w - 8)
+            y = rnd.randint(7, h - 8)
+            c = rnd.randint(124, 166)
+            d.point((x, y), fill=(c, c - 26, c - 58))
+        papers = (
+            (10, 10, 36, 48, (236, 230, 212)),
+            (32, 9, 60, 42, (198, 216, 226)),
+            (56, 11, 86, 50, (232, 192, 188)),
+            (82, 8, 118, 44, (238, 220, 158)),
+            (22, 28, 48, 58, (236, 232, 216)),
+            (60, 26, 92, 58, (206, 224, 198)))
+        for x0, y0, x1, y1, col in papers:
+            d.rectangle([x0, y0, x1, y1], fill=col)
+            d.rectangle([x0 + 8, y0 + 9, x1 - 8, y0 + 11],
+                        fill=(92, 96, 96))
+            for k in range(2):
+                yy = y0 + 15 + k * 7
+                if yy < y1 - 4:
+                    d.line([(x0 + 7, yy), (x1 - 8 - (k % 2) * 8, yy)],
+                           fill=(142, 146, 144), width=1)
+            d.ellipse([(x0 + x1) // 2 - 3, y0 - 3,
+                       (x0 + x1) // 2 + 2, y0 + 2],
+                      fill=(168, 62, 54))
+
+    make_tile("notice_board", notice_board)
+
+    def safety_board(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(38, 46, 50))
+        d.rectangle([4, 4, w - 5, h - 5], fill=(238, 236, 222))
+        d.rectangle([4, 4, w - 5, 20], fill=(224, 176, 46))
+        for x in range(-6, w + 8, 18):
+            d.polygon([(x, 20), (x + 7, 20), (x + 15, 4), (x + 8, 4)],
+                      fill=(40, 44, 44))
+        f = cjk_font(15)
+        d.text((w // 2, 12), "SAFETY", font=f, fill=(30, 34, 34),
+               anchor="mm")
+        d.rectangle([10, 27, 38, 55], fill=(56, 126, 92))
+        d.polygon([(16, 44), (26, 34), (26, 40), (34, 40),
+                   (34, 48), (26, 48), (26, 54)], fill=(244, 242, 230))
+        d.rectangle([46, 27, 70, 55], fill=(158, 52, 44))
+        d.rectangle([53, 33, 63, 48], fill=(244, 238, 226))
+        d.rectangle([51, 36, 65, 40], fill=(244, 238, 226))
+        d.rectangle([55, 30, 61, 34], fill=(244, 238, 226))
+        d.rectangle([78, 27, 118, 55], fill=(52, 86, 118))
+        d.rectangle([93, 32, 103, 50], fill=(242, 242, 232))
+        d.rectangle([85, 38, 111, 44], fill=(242, 242, 232))
+        for k, ln in enumerate((30, 24, 28)):
+            d.rectangle([10, 58 + k * 2, 10 + ln, 59 + k * 2],
+                        fill=(108, 114, 112))
+
+    make_tile("safety_board", safety_board)
+
+    def monitor_ui(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(20, 24, 28))
+        d.rectangle([4, 4, w - 5, h - 9], fill=(34, 68, 92))
+        d.rectangle([4, 4, w - 5, 28], fill=(28, 58, 82))
+        d.rectangle([10, 10, 54, 14], fill=(216, 228, 232))
+        d.rectangle([10, 18, 40, 20], fill=(132, 162, 176))
+        d.rectangle([62, 10, w - 10, 48], fill=(236, 238, 232))
+        d.rectangle([66, 14, w - 14, 17], fill=(74, 100, 116))
+        for k in range(4):
+            yy = 22 + k * 6
+            d.line([(66, yy), (w - 18 - (k % 2) * 10, yy)],
+                   fill=(150, 154, 152), width=1)
+        d.rectangle([10, 26, 54, 48], fill=(48, 86, 108))
+        d.line([(12, 42), (24, 34), (34, 38), (50, 28)],
+               fill=(224, 196, 92), width=2)
+        d.rectangle([4, h - 8, w - 5, h - 4], fill=(24, 30, 34))
+        for k in range(4):
+            d.rectangle([10 + k * 18, h - 7, 22 + k * 18, h - 5],
+                        fill=(158, 168, 172))
+
+    make_tile("monitor_ui", monitor_ui)
+
+    def clock_face(tile, d):
+        w, h = tile.size
+        c = w // 2
+        d.rectangle([0, 0, w - 1, h - 1], fill=(44, 46, 44))
+        d.ellipse([3, 3, w - 4, h - 4], fill=(236, 234, 224))
+        d.ellipse([3, 3, w - 4, h - 4], outline=(56, 62, 64), width=3)
+        for k in range(12):
+            a = math.pi * 2 * k / 12.0
+            r0 = 21 if k % 3 == 0 else 23
+            r1 = 26
+            d.line([(c + r0 * math.sin(a), c - r0 * math.cos(a)),
+                    (c + r1 * math.sin(a), c - r1 * math.cos(a))],
+                   fill=(56, 60, 60), width=2 if k % 3 == 0 else 1)
+        d.line([(c, c), (c + 11, c - 8)], fill=(40, 44, 46), width=3)
+        d.line([(c, c), (c - 4, c - 15)], fill=(40, 44, 46), width=2)
+        d.ellipse([c - 3, c - 3, c + 3, c + 3], fill=(160, 58, 48))
+
+    make_tile("clock_face", clock_face)
+
+    def flag_tile(tile, d, base, stripe, emblem):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=base)
+        d.rectangle([0, 0, w - 1, 7], fill=stripe)
+        d.rectangle([0, h - 8, w - 1, h - 1], fill=stripe)
+        d.rectangle([0, 23, w - 1, 29], fill=stripe)
+        cx, cy = w // 2, h // 2
+        d.ellipse([cx - 12, cy - 12, cx + 12, cy + 12],
+                  outline=emblem, width=3)
+        d.polygon([(cx, cy - 9), (cx + 4, cy), (cx, cy + 9),
+                   (cx - 4, cy)], fill=emblem)
+
+    make_tile("flag_a", lambda tile, d: flag_tile(
+        tile, d, (174, 56, 50), (228, 188, 88), (246, 238, 214)))
+    make_tile("flag_b", lambda tile, d: flag_tile(
+        tile, d, (38, 92, 136), (226, 232, 232), (226, 232, 232)))
+    make_tile("flag_c", lambda tile, d: flag_tile(
+        tile, d, (44, 108, 92), (232, 220, 172), (232, 220, 172)))
+
+    def hazard_post(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(226, 182, 54))
+        for x in range(-h, w + h, 24):
+            d.polygon([(x, h), (x + 12, h), (x + 12 + h, 0), (x + h, 0)],
+                      fill=(30, 32, 32))
+
+    make_tile("hazard_post", hazard_post)
 
     d = ImageDraw.Draw(im)
     for name, text, bg, fg, accent in SIGNS:
@@ -2511,6 +2694,393 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
     return stats
 
 
+def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
+                       b_trunk, b_dark, b_mid):
+    """第四批视觉细节增强：室内墙面板/桌面设备/绿植/演讲台、仓储 drums/防撞柱、
+    室外旗帜与湖面小船；新增立体实体带简化碰撞。"""
+    stats = {
+        "projector_screens": 0, "whiteboards": 0, "notice_boards": 0,
+        "safety_boards": 0, "wall_clocks": 0, "indoor_plants": 0,
+        "water_dispensers": 0, "laptops": 0, "monitors": 0, "keyboards": 0,
+        "pc_towers": 0, "microscopes": 0, "tube_racks": 0, "podiums": 0,
+        "indoor_bins": 0, "warehouse_drums": 0, "safety_bollards": 0,
+        "packing_cartons": 0, "dock_stripes": 0, "flagpoles": 0,
+        "rowboats": 0,
+    }
+    walls_by_id = {w["id"]: w for w in segments}
+
+    def get_wall(wid):
+        w = walls_by_id.get(wid)
+        if w is None:
+            raise RuntimeError(f"batch4 wall missing: {wid}")
+        return w
+
+    def wall_tc(w, wx, wy):
+        return (wx - w["x"]) * w["u"][0] + (wy - w["y"]) * w["u"][1]
+
+    def add_wall_panel(wid, s, wx, wy, width, z0, z1, tile, frame_b,
+                       stat_key, kind, frame_margin=0.035, thick=0.032):
+        w = get_wall(wid)
+        tc = wall_tc(w, wx, wy)
+        add_wall_box(frame_b, w, s, tc - width / 2.0 - frame_margin,
+                     tc + width / 2.0 + frame_margin, 0.078, 0.078 + thick,
+                     z0 - frame_margin, z1 + frame_margin,
+                     collide=True, col_kind=kind)
+        add_wall_quad(b_details, w, s, tc, width, z0, z1, 0.081 + thick,
+                      tile=tile_uv(TILE_RECTS[tile]))
+        stats[stat_key] += 1
+        return w, tc
+
+    # 1) 室内墙面：A 投影幕与挂钟、B 公告栏与挂钟、C 实验室安全板与挂钟、
+    #    B2 白板与挂钟、仓库安全板
+    add_wall_panel("Wall_128_0", 1, 18.65, 14.72, 1.55, 1.00, 1.82,
+                   "slide_screen", b_base, "projector_screens",
+                   "projector_screen", frame_margin=0.04, thick=0.036)
+    w_a = get_wall("Wall_128_0")
+    tc_a = wall_tc(w_a, 18.65, 14.72)
+    add_wall_box(b_trim, w_a, 1, tc_a - 0.81, tc_a + 0.81,
+                 0.080, 0.132, 1.82, 1.87)
+    add_wall_panel("Wall_128_0", 1, 18.65, 12.25, 0.38, 1.42, 1.80,
+                   "clock_face", b_base, "wall_clocks", "wall_clock",
+                   frame_margin=0.025, thick=0.026)
+    add_wall_panel("Wall_124_0", 1, 19.35, 10.36, 1.50, 1.05, 1.80,
+                   "notice_board", b_trunk, "notice_boards", "notice_board")
+    add_wall_panel("Wall_124_0", 1, 22.05, 10.36, 0.38, 1.42, 1.80,
+                   "clock_face", b_base, "wall_clocks", "wall_clock",
+                   frame_margin=0.025, thick=0.026)
+    add_wall_panel("Wall_120_0", 1, 20.50, 5.16, 1.30, 1.15, 1.80,
+                   "safety_board", b_base, "safety_boards", "safety_board")
+    add_wall_panel("Wall_119_0", 1, 22.90, 3.80, 0.38, 1.42, 1.80,
+                   "clock_face", b_base, "wall_clocks", "wall_clock",
+                   frame_margin=0.025, thick=0.026)
+    add_wall_panel("Wall_51_0", -1, 10.08, -12.25, 1.60, 1.05, 1.85,
+                   "whiteboard", b_base, "whiteboards", "whiteboard")
+    add_wall_panel("Wall_51_0", -1, 10.08, -10.85, 0.38, 1.42, 1.80,
+                   "clock_face", b_base, "wall_clocks", "wall_clock",
+                   frame_margin=0.025, thick=0.026)
+    add_wall_panel("Wall_12_1", 1, -14.40, -15.28, 1.30, 1.05, 1.70,
+                   "safety_board", b_base, "safety_boards", "safety_board")
+
+    # 2) 室内绿植、饮水机、演讲台、实验/办公桌面设备
+    def add_indoor_plant(cx, cy, seed=9101):
+        add_prism(b_trunk, cx, cy, 0.0, 0.28, 0.12, 0.17, 10)
+        add_prism(b_trim, cx, cy, 0.26, 0.31, 0.18, 0.18, 10)
+        add_prism(b_base, cx, cy, 0.30, 0.325, 0.155, 0.155, 10)
+        add_prism(b_trunk, cx, cy, 0.31, 0.62, 0.022, 0.018, 6)
+        add_ico(b_mid, cx, cy, 0.72, 0.20, 0.18, 0.20, seed, jitter=0.10)
+        add_ico(b_dark, cx + 0.07, cy - 0.04, 0.88, 0.15, 0.14, 0.16,
+                seed + 1, jitter=0.10)
+        add_ico(b_mid, cx - 0.07, cy + 0.05, 0.62, 0.14, 0.13, 0.14,
+                seed + 2, jitter=0.10)
+        register_local_collision(cx, cy, 0.0, -0.21, 0.21, -0.21, 0.21,
+                                 0.0, 1.04, "indoor_plant")
+        stats["indoor_plants"] += 1
+
+    add_indoor_plant(17.20, 11.80, 9101)
+    add_indoor_plant(9.60, -14.42, 9111)
+
+    wd_x, wd_y, wd_yaw = 17.10, 10.06, 0.0
+    add_campus_box(b_trim, wd_x, wd_y, wd_yaw, -0.19, 0.19, -0.19, 0.19,
+                   0.0, 0.92)
+    add_campus_box(b_trim, wd_x, wd_y, wd_yaw, -0.20, 0.20, -0.20, 0.20,
+                   0.92, 0.97)
+    add_campus_box(b_base, wd_x, wd_y, wd_yaw, -0.17, 0.17, -0.198, -0.185,
+                   0.12, 0.88)
+    add_campus_box(b_accent, wd_x, wd_y, wd_yaw, -0.12, 0.12, -0.203, -0.192,
+                   0.64, 0.80)
+    for tx in (-0.075, 0.075):
+        add_campus_box(b_base, wd_x, wd_y, wd_yaw, tx - 0.025, tx + 0.025,
+                       -0.225, -0.195, 0.45, 0.50)
+    add_campus_box(b_base, wd_x, wd_y, wd_yaw, -0.13, 0.13, -0.238, -0.19,
+                   0.26, 0.29)
+    add_prism(b_accent, wd_x, wd_y, 0.97, 1.22, 0.11, 0.135, 10)
+    add_prism(b_accent, wd_x, wd_y, 1.22, 1.34, 0.135, 0.08, 10)
+    add_prism(b_trim, wd_x, wd_y, 0.97, 1.005, 0.145, 0.145, 10)
+    add_prism(b_base, wd_x, wd_y, 1.34, 1.36, 0.055, 0.055, 8)
+    register_local_collision(wd_x, wd_y, wd_yaw, -0.21, 0.21, -0.21, 0.21,
+                             0.0, 1.36, "water_dispenser")
+    stats["water_dispensers"] += 1
+
+    pd_x, pd_y, pd_yaw = 8.85, -12.25, -math.pi / 2.0
+    add_campus_box(b_base, pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.26, 0.26,
+                   0.0, 0.08)
+    add_campus_box(b_trunk, pd_x, pd_y, pd_yaw, -0.30, 0.30, -0.22, 0.22,
+                   0.08, 0.98)
+    add_campus_box(b_trim, pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.27, 0.24,
+                   0.98, 1.05)
+    add_campus_box(b_accent, pd_x, pd_y, pd_yaw, -0.22, 0.22, -0.226, -0.219,
+                   0.55, 0.78)
+    register_local_collision(pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.27, 0.27,
+                             0.0, 1.05, "podium")
+    stats["podiums"] += 1
+
+    # A 会议室桌面：笔记本电脑、笔记本/文件与笔
+    ax, ay, az = 15.30, 13.35, 0.62
+    add_campus_box(b_base, ax, ay, 0.0, 0.02, 0.36, -0.11, 0.11,
+                   az, az + 0.022)
+    add_campus_box(b_base, ax, ay, 0.0, 0.03, 0.35, 0.085, 0.105,
+                   az + 0.022, az + 0.25)
+    add_campus_quad_plane(b_details, ax, ay, 0.0,
+                          ((0.04, 0.083, az + 0.04),
+                           (0.34, 0.083, az + 0.04),
+                           (0.34, 0.083, az + 0.23),
+                           (0.04, 0.083, az + 0.23)),
+                          (0.0, -1.0, 0.0), "monitor_ui")
+    register_local_collision(ax, ay, 0.0, 0.02, 0.36, -0.12, 0.12,
+                             az, az + 0.25, "laptop")
+    stats["laptops"] += 1
+    add_campus_box(b_accent, ax, ay, 0.0, -0.46, -0.20, 0.01, 0.19,
+                   az, az + 0.012)
+    add_campus_box(b_trim, ax, ay, 0.0, -0.45, -0.21, 0.02, 0.18,
+                   az + 0.012, az + 0.020)
+    add_campus_box(b_base, ax, ay, 0.0, -0.40, -0.15, 0.06, 0.10,
+                   az + 0.020, az + 0.030)
+
+    def add_desk_monitor(cx, cy, yaw, lx, ly, z, w, h, kind):
+        add_campus_box(b_base, cx, cy, yaw, lx - w * 0.40, lx + w * 0.40,
+                       ly - 0.055, ly + 0.055, z, z + 0.02)
+        add_campus_box(b_base, cx, cy, yaw, lx - 0.035, lx + 0.035,
+                       ly - 0.01, ly + 0.035, z + 0.02, z + 0.075)
+        add_campus_box(b_base, cx, cy, yaw, lx - w * 0.5, lx + w * 0.5,
+                       ly - 0.02, ly + 0.03, z + 0.065, z + 0.065 + h)
+        add_campus_quad_plane(
+            b_details, cx, cy, yaw,
+            ((lx - w / 2.0 + 0.02, ly - 0.022, z + 0.078),
+             (lx + w / 2.0 - 0.02, ly - 0.022, z + 0.078),
+             (lx + w / 2.0 - 0.02, ly - 0.022, z + 0.047 + h),
+             (lx - w / 2.0 + 0.02, ly - 0.022, z + 0.047 + h)),
+            (0.0, -1.0, 0.0), "monitor_ui")
+        register_local_collision(cx, cy, yaw, lx - w * 0.5, lx + w * 0.5,
+                                 ly - 0.055, ly + 0.055, z, z + 0.065 + h,
+                                 kind)
+        stats["monitors"] += 1
+
+    # B 办公室桌面：显示器、键盘、鼠标、文件与主机
+    bx, by, bz = 20.90, 9.97, 0.62
+    add_desk_monitor(bx, by, 0.0, -0.25, 0.13, bz, 0.36, 0.25,
+                     "office_monitor")
+    add_campus_box(b_base, bx, by, 0.0, -0.47, -0.07, -0.075, 0.02,
+                   bz, bz + 0.018)
+    for row in range(3):
+        yy = -0.066 + row * 0.027
+        add_campus_box(b_trim, bx, by, 0.0, -0.455, -0.085,
+                       yy, yy + 0.018, bz + 0.018, bz + 0.022)
+    register_local_collision(bx, by, 0.0, -0.47, -0.07, -0.075, 0.02,
+                             bz, bz + 0.025, "keyboard")
+    stats["keyboards"] += 1
+    add_campus_box(b_base, bx, by, 0.0, -0.04, 0.02, -0.06, 0.01,
+                   bz, bz + 0.022)
+    add_campus_box(b_accent, bx, by, 0.0, 0.05, 0.23, -0.16, 0.10,
+                   bz, bz + 0.012)
+    add_campus_box(b_trim, bx, by, 0.0, 0.06, 0.22, -0.15, 0.09,
+                   bz + 0.012, bz + 0.020)
+    add_campus_box(b_base, bx, by, 0.0, 0.09, 0.19, -0.12, 0.06,
+                   bz + 0.020, bz + 0.028)
+    add_campus_box(b_base, bx, by, 0.0, 0.30, 0.46, -0.10, 0.20,
+                   bz, bz + 0.40)
+    add_campus_box(b_accent, bx, by, 0.0, 0.33, 0.38, -0.108, -0.10,
+                   bz + 0.27, bz + 0.33)
+    add_campus_box(b_trim, bx, by, 0.0, 0.39, 0.41, -0.109, -0.10,
+                   bz + 0.05, bz + 0.08)
+    register_local_collision(bx, by, 0.0, 0.30, 0.46, -0.10, 0.20,
+                             bz, bz + 0.40, "pc_tower")
+    stats["pc_towers"] += 1
+
+    # C 实验室操作台：显示器、显微镜、试管架
+    lx0, ly0, lz0 = 20.50, 2.95, 0.62
+    add_desk_monitor(lx0, ly0, 0.0, -0.38, 0.12, lz0, 0.34, 0.24,
+                     "lab_monitor")
+    mx, my = 0.29, 0.05
+    add_campus_box(b_base, lx0, ly0, 0.0, mx - 0.13, mx + 0.13,
+                   my - 0.11, my + 0.10, lz0, lz0 + 0.03)
+    add_campus_box(b_base, lx0, ly0, 0.0, mx + 0.07, mx + 0.12,
+                   my - 0.02, my + 0.09, lz0 + 0.03, lz0 + 0.26)
+    add_campus_box(b_base, lx0, ly0, 0.0, mx - 0.09, mx + 0.02,
+                   my - 0.03, my + 0.06, lz0 + 0.09, lz0 + 0.12)
+    add_campus_box(b_trim, lx0, ly0, 0.0, mx - 0.07, mx + 0.01,
+                   my - 0.02, my + 0.05, lz0 + 0.12, lz0 + 0.128)
+    add_campus_box(b_base, lx0, ly0, 0.0, mx - 0.06, mx, my - 0.01,
+                   my + 0.035, lz0 + 0.15, lz0 + 0.30)
+    add_campus_box(b_trim, lx0, ly0, 0.0, mx - 0.066, mx + 0.006,
+                   my - 0.016, my + 0.041, lz0 + 0.21, lz0 + 0.235)
+    add_campus_box(b_accent, lx0, ly0, 0.0, mx - 0.045, mx - 0.015,
+                   my - 0.005, my + 0.025, lz0 + 0.135, lz0 + 0.155)
+    register_local_collision(lx0, ly0, 0.0, mx - 0.14, mx + 0.14,
+                             my - 0.12, my + 0.11, lz0, lz0 + 0.31,
+                             "microscope")
+    stats["microscopes"] += 1
+    rx, ry = -0.02, -0.08
+    add_campus_box(b_trunk, lx0, ly0, 0.0, rx - 0.15, rx + 0.13,
+                   ry - 0.11, ry + 0.03, lz0, lz0 + 0.02)
+    add_campus_box(b_trim, lx0, ly0, 0.0, rx - 0.15, rx + 0.13,
+                   ry - 0.105, ry + 0.025, lz0 + 0.02, lz0 + 0.032)
+    for rail_y in (ry - 0.085, ry + 0.005):
+        add_campus_box(b_trunk, lx0, ly0, 0.0, rx - 0.14, rx + 0.12,
+                       rail_y - 0.012, rail_y + 0.012,
+                       lz0 + 0.14, lz0 + 0.168)
+    for k, tb in enumerate((b_accent, b_trim, b_accent, b_base)):
+        tx = rx - 0.11 + k * 0.07
+        add_campus_box(tb, lx0, ly0, 0.0, tx - 0.012, tx + 0.012,
+                       ry - 0.065, ry - 0.041, lz0 + 0.032, lz0 + 0.185)
+    register_local_collision(lx0, ly0, 0.0, rx - 0.16, rx + 0.14,
+                             ry - 0.12, ry + 0.04, lz0, lz0 + 0.19,
+                             "lab_rack")
+    stats["tube_racks"] += 1
+
+    # C 实验室废液/耗材桶
+    cb_x, cb_y = 21.55, 2.90
+    add_prism(b_base, cb_x, cb_y, 0.0, 0.42, 0.13, 0.16, 10)
+    add_prism(b_accent, cb_x, cb_y, 0.42, 0.48, 0.168, 0.168, 10)
+    add_prism(b_base, cb_x, cb_y, 0.48, 0.50, 0.13, 0.13, 10)
+    add_campus_box(b_trim, cb_x, cb_y, 0.0, -0.10, -0.03, -0.162, -0.154,
+                   0.18, 0.34)
+    register_local_collision(cb_x, cb_y, 0.0, -0.18, 0.18, -0.18, 0.18,
+                             0.0, 0.50, "lab_waste_bin")
+    stats["indoor_bins"] += 1
+
+    # 3) 仓库：打包台纸箱、钢桶、装卸门防撞柱、门内警示门槛
+    pk_x, pk_y = -18.50, -0.85
+
+    def add_packing_carton(lx, ly, w, d, h, z):
+        add_campus_box(b_trunk, pk_x, pk_y, 0.0, lx - w / 2.0, lx + w / 2.0,
+                       ly - d / 2.0, ly + d / 2.0, z, z + h)
+        add_campus_box(b_trim, pk_x, pk_y, 0.0, lx - w / 2.0, lx + w / 2.0,
+                       ly - 0.016, ly + 0.016, z + h, z + h + 0.007)
+        add_campus_box(b_trim, pk_x, pk_y, 0.0, lx - 0.016, lx + 0.016,
+                       ly - d / 2.0, ly + d / 2.0, z + h, z + h + 0.008)
+        add_campus_box(b_trim, pk_x, pk_y, 0.0, lx - 0.10, lx - 0.04,
+                       ly - d / 2.0 - 0.004, ly - d / 2.0 + 0.002,
+                       z + h * 0.42, z + h * 0.72)
+        register_local_collision(pk_x, pk_y, 0.0, lx - w / 2.0,
+                                 lx + w / 2.0, ly - d / 2.0, ly + d / 2.0,
+                                 z, z + h, "packing_carton")
+        stats["packing_cartons"] += 1
+
+    add_packing_carton(-0.18, 0.02, 0.34, 0.30, 0.24, 0.44)
+    add_packing_carton(0.20, -0.03, 0.28, 0.30, 0.20, 0.44)
+
+    for dx, dy, body in ((-23.00, -14.45, b_accent),
+                         (-22.35, -14.55, b_base)):
+        add_prism(body, dx, dy, 0.0, 0.68, 0.22, 0.22, 12)
+        add_prism(b_trim, dx, dy, 0.04, 0.085, 0.23, 0.23, 12)
+        add_prism(b_trim, dx, dy, 0.26, 0.31, 0.23, 0.23, 12)
+        add_prism(b_trim, dx, dy, 0.50, 0.55, 0.23, 0.23, 12)
+        add_prism(b_trim, dx, dy, 0.68, 0.72, 0.225, 0.225, 12)
+        add_prism(b_base if body is not b_base else b_trim, dx, dy,
+                  0.72, 0.74, 0.18, 0.18, 12)
+        register_local_collision(dx, dy, 0.0, -0.24, 0.24, -0.24, 0.24,
+                                 0.0, 0.74, "warehouse_drum")
+        stats["warehouse_drums"] += 1
+
+    def add_safety_bollard(cx, cy):
+        add_campus_box(b_base, cx, cy, 0.0, -0.13, 0.13, -0.13, 0.13,
+                       0.0, 0.035)
+        add_campus_box(b_base, cx, cy, 0.0, -0.058, 0.058, -0.058, 0.058,
+                       0.035, 0.68)
+        z0, z1 = 0.08, 0.64
+        for p0, p1, p2, p3, want in (
+                ((-0.06, -0.061, z0), (0.06, -0.061, z0),
+                 (0.06, -0.061, z1), (-0.06, -0.061, z1), (0.0, -1.0, 0.0)),
+                ((-0.06, 0.061, z0), (0.06, 0.061, z0),
+                 (0.06, 0.061, z1), (-0.06, 0.061, z1), (0.0, 1.0, 0.0)),
+                ((0.061, -0.06, z0), (0.061, 0.06, z0),
+                 (0.061, 0.06, z1), (0.061, -0.06, z1), (1.0, 0.0, 0.0)),
+                ((-0.061, -0.06, z0), (-0.061, 0.06, z0),
+                 (-0.061, 0.06, z1), (-0.061, -0.06, z1), (-1.0, 0.0, 0.0))):
+            add_campus_quad_plane(b_details, cx, cy, 0.0,
+                                  (p0, p1, p2, p3), want, "hazard_post")
+        add_campus_box(b_trim, cx, cy, 0.0, -0.075, 0.075, -0.075, 0.075,
+                       0.68, 0.72)
+        register_local_collision(cx, cy, 0.0, -0.13, 0.13, -0.13, 0.13,
+                                 0.0, 0.035, "safety_bollard_base")
+        register_local_collision(cx, cy, 0.0, -0.062, 0.062, -0.062, 0.062,
+                                 0.035, 0.72, "safety_bollard")
+        stats["safety_bollards"] += 1
+
+    add_safety_bollard(-18.00, -14.25)
+    add_safety_bollard(-15.15, -14.25)
+    add_campus_quad_h(b_details, -16.59, -14.55, 0.0, -0.90, 0.90,
+                      -0.15, 0.15, 0.005, "hazard")
+    stats["dock_stripes"] += 1
+
+    # 4) 室外：C 楼西侧草坪三根旗杆与旗帜、东岸栈桥旁小木船
+    for i, (fx, fy, tile) in enumerate((
+            (10.35, 1.55, "flag_a"), (10.35, 2.60, "flag_b"),
+            (10.35, 3.65, "flag_c"))):
+        add_prism(b_trim, fx, fy, 0.0, 0.12, 0.18, 0.15, 8)
+        add_prism(b_base, fx, fy, 0.12, 0.18, 0.065, 0.065, 8)
+        add_prism(b_trim, fx, fy, 0.18, 2.42, 0.035, 0.026, 8)
+        add_ico(b_trim, fx, fy, 2.44, 0.045, 0.045, 0.045, 9200 + i,
+                jitter=0.05)
+        register_local_collision(fx, fy, 0.0, -0.18, 0.18, -0.18, 0.18,
+                                 0.0, 0.12, "flagpole_base")
+        register_local_collision(fx, fy, 0.0, -0.05, 0.05, -0.05, 0.05,
+                                 0.12, 2.47, "flagpole")
+        rect = TILE_RECTS[tile]
+        sw = rect[2] // 3
+        xs = (0.04, 0.23, 0.42, 0.61)
+        ys = (0.0, 0.05, -0.012, 0.055)
+        ztop, zbot = 2.33, 1.99
+        for j in range(3):
+            pzt0 = (fx + xs[j], fy + ys[j], ztop)
+            pzt1 = (fx + xs[j + 1], fy + ys[j + 1], ztop)
+            pzb0 = (fx + xs[j], fy + ys[j], zbot)
+            pzb1 = (fx + xs[j + 1], fy + ys[j + 1], zbot)
+            sub = (rect[0] + j * sw, rect[1], sw, rect[3])
+            add_uv_quad_rect(b_details, (pzt0, pzt1, pzb1, pzb0),
+                             (0.0, -1.0, 0.0), sub)
+            add_uv_quad_rect(b_details, (pzt0, pzt1, pzb1, pzb0),
+                             (0.0, 1.0, 0.0), sub)
+        stats["flagpoles"] += 1
+
+    bx, by = 5.85, 3.15
+    top = ((0.78, 0.0), (0.42, 0.27), (-0.42, 0.27), (-0.72, 0.16),
+           (-0.78, 0.0), (-0.72, -0.16), (-0.42, -0.27), (0.42, -0.27))
+    bot = tuple((x * 0.78, y * 0.62) for x, y in top)
+    hz0, hz1 = 0.025, 0.21
+
+    def bp(lx, ly, z):
+        return (bx + lx, by + ly, z)
+
+    for i in range(len(top)):
+        j = (i + 1) % len(top)
+        mx = (top[i][0] + top[j][0]) / 2.0
+        my = (top[i][1] + top[j][1]) / 2.0
+        ln = math.hypot(mx, my) or 1.0
+        add_quad_oriented(
+            b_trunk,
+            (bp(top[i][0], top[i][1], hz1),
+             bp(top[j][0], top[j][1], hz1),
+             bp(bot[j][0], bot[j][1], hz0),
+             bp(bot[i][0], bot[i][1], hz0)),
+            (mx / ln, my / ln, 0.0))
+        t0 = (top[i][0] * 1.015, top[i][1] * 1.015)
+        t1 = (top[j][0] * 1.015, top[j][1] * 1.015)
+        add_quad_oriented(
+            b_trim,
+            (bp(t0[0], t0[1], hz1), bp(t1[0], t1[1], hz1),
+             bp(t1[0], t1[1], hz1 + 0.045),
+             bp(t0[0], t0[1], hz1 + 0.045)),
+            (mx / ln, my / ln, 0.0))
+        add_quad_oriented(
+            b_trunk,
+            (bp(0.0, 0.0, hz0), bp(bot[i][0], bot[i][1], hz0),
+             bp(bot[j][0], bot[j][1], hz0)),
+            (0.0, 0.0, -1.0))
+    add_campus_box(b_trunk, bx, by, 0.0, -0.47, 0.47, -0.17, 0.17,
+                   0.055, 0.075)
+    for sx0, sx1 in ((-0.38, -0.26), (-0.04, 0.08), (0.28, 0.40)):
+        add_campus_box(b_trim, bx, by, 0.0, sx0, sx1, -0.215, 0.215,
+                       0.14, 0.18)
+    for oy in (-0.19, 0.19):
+        add_campus_box(b_trunk, bx, by, 0.0, -0.48, 0.48, oy - 0.022,
+                       oy + 0.022, 0.215, 0.25)
+    register_local_collision(bx, by, 0.0, -0.78, 0.78, -0.29, 0.29,
+                             0.0, 0.27, "rowboat")
+    stats["rowboats"] += 1
+    return stats
+
+
 def _tri_box_overlap(v0, v1, v2, lo, hi):
     """SAT: 三角形与轴对齐盒（door 局部坐标）。"""
     c = [(lo[i] + hi[i]) * 0.5 for i in range(3)]
@@ -2806,6 +3376,8 @@ def write_scene(walls, base_img, atlas):
         b_details, b_trim, b_base, b_accent, b_trunk)
     batch3_stats = add_batch3_details(
         segments, base_np, W, H, b_details, b_trim, b_base, b_accent, b_trunk)
+    batch4_stats = add_batch4_details(
+        segments, b_details, b_trim, b_base, b_accent, b_trunk, b_dark, b_mid)
     n_doors = validate_door_clearance(
         doors, [b_plaster, b_concrete, b_trim, b_base, b_accent, b_details])
     n_cols = validate_collision_door_clearance(doors)
@@ -2935,6 +3507,7 @@ def write_scene(walls, base_img, atlas):
           f"win_details={win_stats} wh_details={wh_stats} "
           f"batch2={batch2_stats} "
           f"batch3={batch3_stats} "
+          f"batch4={batch4_stats} "
           f"far_trees={n_far} windows/signs={len(b_details.f)}")
 
 

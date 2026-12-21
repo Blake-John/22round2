@@ -84,7 +84,7 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 > 配置目标 `/scan` 10 Hz、相机 30 Hz、IMU 100 Hz。本机**纯软件渲染**（无 GPU、
 > 主机负载波动明显）下：P0 家具网格版实测 RTF ≈0.61–0.68、`/scan` ≈6.0–6.7 Hz、
 > 相机 ≈17–19 Hz；加入 `campus_scene` 视觉增强包（开放屋顶、9 个共享材质静态视觉件、
-> 三批新增立体细节 452 个简化碰撞 box、无投影）后 RTF ≈0.33–0.51；再加 P2 校园地标
+> 三批及后续视觉细节 488 个简化碰撞 box、无投影）后 RTF ≈0.33–0.51；再加 P2 校园地标
 > （+13 个带碰撞共享网格模型）与 P3 湖岸/停车细节（+16 个带碰撞共享网格模型）后
 > 实测 RTF ≈0.39–0.51、`/scan` ≈4.0–5.1 Hz、相机 ≈10.5–14.7 Hz。
 > IMU 不走渲染管线，实测仍约 100 Hz；有 GPU 的机器可恢复满速。
@@ -488,10 +488,18 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
   「暂存区」警示贴片，手动托盘车与木箱堆集中停放在暂存区内/旁，南墙上方保留壁挂灭火器柜；
   C 栋门厅内靠南墙新增自动售货机、看台长椅/遮阳棚旁新增双分类垃圾桶；运动场新增 1–4 道次号。
   图集新增 `vending` / `books` / `fire_cab` / `floor_hatch` / `track_lanes` 贴片（另保留 `floor_line` 备用）
-- **简化碰撞（452 个 box）**：三批新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
+- **后续视觉细节增强**：A 栋新增墙挂投影幕、挂钟、角落绿植与会议桌笔记本/文件；B 栋新增
+  北墙公告栏、挂钟、饮水机及桌面显示器/键盘/鼠标/主机/文件；C 栋新增实验室安全板、挂钟、
+  操作台显示器/显微镜/试管架与废液桶；B2 新增白板、挂钟、演讲台与角落绿植；仓库新增
+  打包台纸箱、2 只钢桶、装卸门内侧 2 根黄黑防撞柱与警示门槛、墙挂安全板；C 栋西侧草坪
+  新增 3 根旗杆与彩旗；东岸栈桥旁水面新增低模小木船。图集新增 `slide_screen` / `whiteboard` /
+  `notice_board` / `safety_board` / `monitor_ui` / `clock_face` / `flag_a–c` / `hazard_post` 贴片
+- **简化碰撞（488 个 box）**：三批及后续新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
   檐口均写入 `campus_scene/model.sdf` 的 `<collision>`（简化 box）；第二批中道旗、限位器、
   角旗、记分牌、遮阳棚、栈桥、救生圈挂板、2 根岸桩、睡莲与指路牌同样带简化碰撞；
   第三批桌椅、书架、柜、托盘车、木箱堆、灭火器柜、售货机与垃圾桶同样带简化碰撞；
+  后续墙面板、桌面设备、绿植、饮水机、演讲台、钢桶、防撞柱、纸箱、旗杆与木船等新增
+  36 个简化碰撞；
   生成期同时通过 5 个门洞净空三角面断言与碰撞盒不侵入断言；平面门垫/编号/地面标识/导引线贴片、
   窗玻璃、壁面标识及薄装饰线脚不单独加碰撞
 - **地面细节**（`campus_map_v3.png`）：草地草叶/小花/割草条纹、沥青颗粒/裂缝/井盖、
@@ -602,7 +610,7 @@ Blender 造型源码：`tools/blender/build_cargo.py`（8 类货物）、
 - 5 个废弃 `cargo_box_*`（保留但不 include）
 - 10 个基础/道具模型：`my_ground_plane`、`info_board`、`traffic_cone`、`road_hazard_*`（3 个）、`road_sign_*`（4 个）
 - 10 个校园环境家具：`campus_tree_round`、`campus_tree_tall`、`campus_shrub`、`campus_bench`、`campus_trash_bin`、`campus_street_lamp`、`campus_potted_plant`、`campus_packing_table`、`campus_stool`、`campus_pallet_stack`（每个目录下 `meshes/` 含按材质拆分的 OBJ + MTL，共 29 个 OBJ / 29 个 MTL）
-- 1 个校园视觉增强场景：`campus_scene`（`meshes/` 9 个 OBJ + 材质图集 `campus_scene_atlas.png`；开放屋顶，含三批细节与 452 个简化碰撞 box）
+- 1 个校园视觉增强场景：`campus_scene`（`meshes/` 9 个 OBJ + 材质图集 `campus_scene_atlas.png`；开放屋顶，含三批及后续视觉细节与 488 个简化碰撞 box）
 - 7 个校园地标：`campus_soccer_goal`、`campus_bleacher`、`campus_stadium_light`、`campus_lake_gazebo`、`campus_picnic_table`、`campus_bike_rack`、`campus_planter_box`（每个目录 `meshes/` 含按材质拆分 OBJ + MTL，带简化碰撞）
 - 5 个湖岸与停车细节：`campus_shore_rock`、`campus_shore_reeds`、`campus_water_lily`、`campus_parked_car`、`campus_parked_van`（同样按材质拆分 OBJ + MTL，带简化碰撞）
 
@@ -722,6 +730,13 @@ smart_car_description_jazzy/
   - Humble 回归：全链路 `pass=true`（forward odom≈0.787、turn yaw≈0.699）；校园碰撞 `pass=true`（树/看台/厢式车碰撞终点均在预期范围）；撞室内售货机停在 `x=18.1518, y=1.1300`；性能实测 RTF≈0.836、`/scan`≈8.4 Hz、相机≈15.0 Hz
   - 静态/一致性：两包各 79 个模型 `gz sdf -k` 全部通过，三份世界仍 266 include，Classic 无 PBR 泄漏；脚本/图集/地面贴图字节一致，9 个 OBJ 行数一致（坐标差≤1e-4）
   - 截图：`scene_batch3_a_room.png`、`scene_batch3_b_office.png`、`scene_batch3_b_cabinet.png`、`scene_batch3_c_lab.png`、`scene_batch3_c_cabinet.png`、`scene_batch3_b2_room.png`、`scene_batch3_b2_cabinet.png`、`scene_batch3_warehouse_staging.png`、`scene_batch3_warehouse_fire.png`、`scene_batch3_warehouse_hatch.png`、`scene_batch3_warehouse_crates.png`、`scene_batch3_track_lanes.png`、`scene_batch3_vending.png`、`scene_batch3_bin.png`、`scene_batch2_lifebuoy.png`、`scene_batch2_parking.png`、`scene_batch2_wayfind.png`、`scene_batch2_wayfind_lake.png`、`scene_batch2_wayfind_south.png`；Humble 同名 `humble_scene_*.png`
+- **后续视觉细节增强实测（2026-12-21 后续）**：
+  - 细节：A 栋新增墙挂投影幕、挂钟、角落绿植与会议桌笔记本/文件；B 栋新增公告栏、挂钟、饮水机及桌面显示器/键盘/鼠标/主机/文件；C 栋新增实验室安全板、挂钟、操作台显示器/显微镜/试管架与废液桶；B2 新增白板、挂钟、演讲台与角落绿植；仓库新增打包台纸箱 2 个、钢桶 2 只、装卸门内侧黄黑防撞柱 2 根与警示门槛、墙挂安全板；C 栋西侧草坪新增 3 根旗杆彩旗；东岸栈桥旁水面新增低模小木船；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，总三角形 28,382（+1,958），图集仍 1 张 2048×1024（新增 10 个贴片），开放屋顶指标不变（`max_z=2.57`、高空遮挡≈216.6 m²）
+  - 布置/碰撞：新增 36 个简化碰撞（452→**488 个 box**）；新增碰撞与既有 452 个及彼此两两无重叠；`door_clearance=pass` 与碰撞盒门洞净空断言通过；室内设备/绿植靠墙或置于桌面，避开门洞/地面标识/窗；仓库钢桶与防撞柱置于西南侧墙边与装卸门两侧，避开货架、货位与装卸通道；旗杆位于 C 栋西侧草坪并避开道路/树木/行人路径；小木船位于栈桥旁水面并避让栈桥/睡莲/岸桩
+  - Jazzy 回归：全链路 `pass=true`（forward odom≈0.464、turn yaw≈0.497）；校园碰撞/性能 `pass=true`（RTF≈0.344、`/scan`≈3.5 Hz、相机≈9.9 Hz；树/看台/厢式车碰撞均通过）；撞室内售货机停 `(18.15,1.13)`；撞仓库防撞柱停 `y=-13.93`（预期≈-13.96）
+  - Humble 回归：全链路 `pass=true`（forward odom≈0.816、turn yaw≈0.732）；校园碰撞 `pass=true`；性能实测 RTF≈0.887、`/scan`≈8.7 Hz、相机≈19.6 Hz；撞室内售货机停 `(18.1489,1.1301)`；撞仓库防撞柱停 `y=-13.9322`
+  - 静态/一致性：两包各 79 个模型 `gz sdf -k` 全通过，三份世界仍 266 include，Classic 无 PBR 泄漏；脚本/图集/地面贴图字节一致，9 个 OBJ 行数一致（坐标差≤1e-4）
+  - 截图：`scene_batch4_a_screen.png`、`scene_batch4_a_table.png`、`scene_batch4_a_plant.png`、`scene_batch4_b_desk.png`、`scene_batch4_b_cabinet.png`、`scene_batch4_c_equip.png`、`scene_batch4_b2_front.png`、`scene_batch4_b2_corner.png`、`scene_batch4_wh_packing.png`、`scene_batch4_wh_drums.png`、`scene_batch4_wh_dock.png`、`scene_batch4_wh_safety.png`、`scene_batch4_flags.png`、`scene_batch4_boat.png`；`scene_batch3_a_room/b_office/c_lab/b2_room.png` 等同步重拍；Humble 同名 `humble_scene_batch4_*.png`
 
 ---
 
