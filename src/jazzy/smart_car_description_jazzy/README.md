@@ -83,10 +83,10 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 
 > 配置目标 `/scan` 10 Hz、相机 30 Hz、IMU 100 Hz。本机**纯软件渲染**（无 GPU、
 > 主机负载波动明显）下：P0 家具网格版实测 RTF ≈0.61–0.68、`/scan` ≈6.0–6.7 Hz、
-> 相机 ≈17–19 Hz；加入 `campus_scene` 视觉增强包（+9 个共享材质静态视觉件、无碰撞、
-> 无投影）后 RTF ≈0.40–0.47；再加 P2 校园地标（+13 个带碰撞共享网格模型）与
-> P3 湖岸/停车细节（+16 个带碰撞共享网格模型）后 RTF ≈0.36–0.39、
-> `/scan` ≈3.6–3.9 Hz、相机 ≈9.6–10.1 Hz。
+> 相机 ≈17–19 Hz；加入 `campus_scene` 视觉增强包（开放屋顶、9 个共享材质静态视觉件、
+> 两批新增立体细节 433 个简化碰撞 box、无投影）后 RTF ≈0.33–0.51；再加 P2 校园地标
+> （+13 个带碰撞共享网格模型）与 P3 湖岸/停车细节（+16 个带碰撞共享网格模型）后
+> 实测 RTF ≈0.39–0.51、`/scan` ≈4.0–5.1 Hz、相机 ≈10.5–14.7 Hz。
 > IMU 不走渲染管线，实测仍约 100 Hz；有 GPU 的机器可恢复满速。
 
 ### IMU 传感器
@@ -457,8 +457,8 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 ### 校园视觉增强包（P1：建筑立面 / 地面 / 远景）
 
 由 `props/build_campus_scene.py` 生成，模型目录 `worlds/campus_scene/`，
-在 `map.sdf` / `map.world` 中以 1 个 include 存在；**纯视觉、无碰撞、全静态、关闭投影**，
-不改变 109 段墙体碰撞、门洞净宽与行人/路径语义：
+在 `map.sdf` / `map.world` 中以 1 个 include 存在；**开放屋顶、含两批新增立体细节简化碰撞、全静态、关闭投影**，
+不改变 `sc_world` 墙体碰撞、门洞净宽与行人/路径语义：
 
 - **墙体与门洞正确解析**：逐 link 读取 `sc_world` 全部 114 个 collision box
   （109 段全高墙 + 5 段门过梁），应用 model/link/child 位姿与 yaw；门洞按相邻墙段真实净开口
@@ -468,8 +468,25 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
   每扇窗带窗台/窗楣/侧边窗套；5 个门洞加门框、门楣、门槛石、蓝色雨棚与雨棚牛腿；
   A/B/C/仓储/下层 B 共 8 块中英标识牌（A/B/C/仓储下层/仓储东门牌位于门头雨棚前缘，
   仓储/下层 B 副牌位于实墙）；160 扇窗与 8 块牌共用 1 张 2048×1024 图集
-- **屋顶与设备**：按墙体闭合轮廓 flood-fill 生成平屋顶板（4 个建筑内部区域、带约 0.5 m 挑檐）
-  与女儿墙压顶；屋顶 4 台空调/通风机组；外墙 14 根落水管与 5 台壁挂空调外机（纯视觉）
+- **开放屋顶（方案 A）**：移除全部平屋面板与屋顶空调/通风机组（`roof_rects=0`、`roof_units=0`），
+  保留女儿墙压顶（z=2.50–2.57 m），并在外墙顶部增加约 0.20 m 外挑檐口/排水沟环（z=2.42–2.50 m），
+  落水管顶部接入檐沟；建筑内部向俯视完全敞开，生成期校验 `max_z=2.57`、
+  高空水平遮挡面积≈216.6 m²（仅檐口/压顶，无整片屋顶）
+- **第一批建筑细节**：A/B/C 门洞双扇开启门扇 + 门垫 + 雨棚下双灯；仓储下层/东门卷帘箱、
+  导轨、黄黑警示带、防撞垫；12 个遮阳篷、10 个窗下花箱、10 组窗侧百叶/窗扇、
+  8 根窗间竖向装饰条、15 根建筑转角隅柱、3 个海报框、4 盏仓库外墙灯、2 组线管/接线盒、
+  3 个百叶通风口；图集新增 `hazard` / `flowerbox` / `vent` / `poster_a/b` / `lamp_lens` 贴片
+- **第二批校园细节**：8 盏既有路灯道旗；停车位 3 个限位器、01/02/03 地面编号与 2 个充电桩
+  （含屏幕/枪座）；运动场 4 个角旗、北侧记分牌与看台间既有长椅遮阳棚；东岸木栈桥
+  （伸入湖面约 1.85 m，桥板/6 根桩柱/三面栏杆）、救生圈架、3 根岸桩、8 株粉/白立体睡莲；
+  3 个三向指路立牌；A/B/C/仓储/B2 五个低对比度地面区域色块标识（z=0.006 m 平面贴片）。
+  图集新增 `banner_a/b` / `wayfind_a/b` / `scoreboard` / `bay_1–3` / `floor_ids` /
+  `ev_screen` / `lily_pink/white` 及花瓣子区贴片
+- **简化碰撞（433 个 box）**：两批新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
+  檐口均写入 `campus_scene/model.sdf` 的 `<collision>`（简化 box）；第二批中道旗、限位器、
+  充电桩、角旗、记分牌、遮阳棚、栈桥、救生圈架、岸桩、睡莲与指路牌同样带简化碰撞；
+  生成期同时通过 5 个门洞净空三角面断言与碰撞盒不侵入断言；平面门垫/编号/地面标识贴片、
+  窗玻璃、壁面标识及薄装饰线脚不单独加碰撞
 - **地面细节**（`campus_map_v3.png`）：草地草叶/小花/割草条纹、沥青颗粒/裂缝/井盖、
   仓库地坪伸缩缝、铺装砖缝、湖岸湿边/浅水浪花/荷叶/卵石/涟漪，以及 94 个校园家具的
   烘焙接触软阴影（零 draw call）
@@ -578,7 +595,7 @@ Blender 造型源码：`tools/blender/build_cargo.py`（8 类货物）、
 - 5 个废弃 `cargo_box_*`（保留但不 include）
 - 10 个基础/道具模型：`my_ground_plane`、`info_board`、`traffic_cone`、`road_hazard_*`（3 个）、`road_sign_*`（4 个）
 - 10 个校园环境家具：`campus_tree_round`、`campus_tree_tall`、`campus_shrub`、`campus_bench`、`campus_trash_bin`、`campus_street_lamp`、`campus_potted_plant`、`campus_packing_table`、`campus_stool`、`campus_pallet_stack`（每个目录下 `meshes/` 含按材质拆分的 OBJ + MTL，共 29 个 OBJ / 29 个 MTL）
-- 1 个校园视觉增强场景：`campus_scene`（`meshes/` 9 个 OBJ + 材质图集 `campus_scene_atlas.png`；无碰撞）
+- 1 个校园视觉增强场景：`campus_scene`（`meshes/` 9 个 OBJ + 材质图集 `campus_scene_atlas.png`；开放屋顶，含两批细节与 433 个简化碰撞 box）
 - 7 个校园地标：`campus_soccer_goal`、`campus_bleacher`、`campus_stadium_light`、`campus_lake_gazebo`、`campus_picnic_table`、`campus_bike_rack`、`campus_planter_box`（每个目录 `meshes/` 含按材质拆分 OBJ + MTL，带简化碰撞）
 - 5 个湖岸与停车细节：`campus_shore_rock`、`campus_shore_reeds`、`campus_water_lily`、`campus_parked_car`、`campus_parked_van`（同样按材质拆分 OBJ + MTL，带简化碰撞）
 
@@ -643,7 +660,7 @@ smart_car_description_jazzy/
     ├── info_board/                  # 任务 5 信息牌（含牌面贴图）
     ├── traffic_cone/                # 任务 7 锥桶
     ├── campus_*/                    # 10 个校园家具模型，每个含 meshes/*.obj + *.mtl
-    ├── campus_scene/                # 校园视觉增强：立面/门窗/标识/远景树线（无碰撞）
+    ├── campus_scene/                # 校园视觉增强：开放屋顶/两批建筑、停车、运动场、湖岸、指路与地面标识细节（含简化碰撞）/远景树线
     └── campus_soccer_goal/ 等 12 个 # 校园地标 + 湖岸礁石/芦苇/睡莲 + 停放小车/厢式车
 ```
 
@@ -669,17 +686,29 @@ smart_car_description_jazzy/
 - **建筑外壳与球门对齐重建实测（2026-12-21）**：
   - 球门与贴图涂装对齐：球门网格包围盒 0.46×1.08×0.75 m；左门世界范围 x≈`[-21.47, -21.01]`、y≈`[9.79, 10.87]`，右门 x≈`[-10.34, -9.88]`、y≈`[9.79, 10.87]`，与底图涂装框（宽约 1.03–1.05 m、深约 0.45 m）对齐；三份世界 include pose 同步更新，include 数仍为 266
   - 门洞遮蔽修复：A/B/C/仓储下层/仓储东门 5 个净空盒全部 `door_clearance=pass`；A/B/C 0.90 m 门洞视觉完全贯通，门框/雨棚/门头牌均位于洞口外；原遮挡门洞的 A/C 实墙牌已改挂门头雨棚，其余副牌仍在实墙
-  - 建筑外壳：生成 109 段全高墙 + 5 段过梁、160 扇窗、8 块标识牌、168 个屋顶矩形/挑檐、4 台屋顶机组、5 台壁挂外机、14 根落水管、5 套门框/雨棚/门槛；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，共约 20.2k 三角形，无碰撞、无投影
+  - 建筑外壳：生成 109 段全高墙 + 5 段过梁、160 扇窗、8 块标识牌、168 个屋顶矩形/挑檐、4 台屋顶机组、5 台壁挂外机、14 根落水管、5 套门框/雨棚/门槛；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，共约 20.2k 三角形，无碰撞、无投影（该轮屋顶现已被下一轮方案 A 开放屋顶替代）
   - 双环境验证：Jazzy 全链路 `pass=true`；Jazzy 校园碰撞/性能 `pass=true`（RTF≈0.39–0.50、`/scan`≈4.0–5.0 Hz、相机≈10.5–14.7 Hz）；Humble 全链路 `pass=true`；Humble 校园碰撞 `pass=true`（RTF≈0.960、`/scan`≈9.7 Hz、相机≈19.7 Hz）；树/看台/厢式车碰撞实测不变
   - 截图：`log/verify/scene_door_a.png`、`scene_door_b.png`、`scene_door_c.png`、`scene_goal_aligned.png`、`scene_goal_field.png`、`scene_warehouse_west.png`、`scene_warehouse_east.png`、`scene_b_east.png` 均已按新场景重拍
+- **开放屋顶（方案 A）与第一批建筑细节实测（2026-12-21）**：
+  - 屋顶隐藏：`roof_rects=0`、`roof_units=0`，`max_z=2.57 m`，高空水平遮挡面积≈216.6 m²（仅檐口/女儿墙压顶）；`scene_warehouse_west.png` / `scene_warehouse_east.png` / `humble_scene_warehouse.png` 可见仓库内部与开放天空，俯视不再被屋面板遮挡
+  - 第一批细节：12 遮阳篷、10 花箱、10 组百叶/窗扇、3 海报框、8 窗间装饰条、15 转角隅柱、4 仓库壁灯、2 线管+接线盒、3 百叶通风口、5 套门垫/雨棚灯、6 扇开启门扇、2 套仓库卷帘（卷帘箱/导轨/警示带/防撞垫）；新增图集贴片 6 类；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，约 22.7k 三角形（开放屋顶减少约 2.2k，新增细节净增约 2.4k）
+  - 碰撞：`campus_scene/model.sdf` 生成 359 个简化 `<collision>` box；三角面门洞净空断言与碰撞盒门洞净空断言均通过；Jazzy 撞 A 栋右门扇停在 `y=10.088`（门扇外沿 10.41 + 车半长 0.225 ≈ 10.185），Humble 停在 `y=10.174`；A 栋 0.90 m 门洞通行实测 Jazzy 终点 `y=11.266` / Humble `y=11.406`（C 栋 Jazzy `y=0.574`）
+  - 双环境回归：Jazzy 全链路 `pass=true`、校园碰撞/性能 `pass=true`（RTF≈0.514、`/scan`≈5.1 Hz、相机≈14.0 Hz）；Humble 全链路 `pass=true`、校园碰撞 `pass=true`（RTF≈0.960、`/scan`≈9.6 Hz、相机≈17.1 Hz）；两包 79 个模型 `gz sdf -k` 全通过，三份世界仍 266 include
+  - 截图：`scene_door_a/b/c.png`、`scene_loading_dock.png`、`scene_warehouse_east_door.png`、`scene_lower_b_north.png`、`scene_c_east_awning.png`、`scene_warehouse_west/east.png` 及 Humble 对应 `humble_scene_*.png`
+- **第二批校园细节实测（2026-12-21）**：
+  - 细节：8 路灯道旗、3 车位限位器、3 个车位编号贴片、2 个充电桩、4 球场角旗、1 记分牌、1 看台长椅遮阳棚、东岸木栈桥 1 座、救生圈架 1 个、岸桩 3 根、粉/白睡莲 8 株、三向指路立牌 3 个、A/B/C/仓储/B2 地面区域标识 5 处；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，约 24.7k 三角形（+约 2.1k），图集仍 1 张 2048×1024；开放屋顶指标不变（`max_z=2.57`、高空遮挡≈216.6 m²）
+  - 布置校核：全部新增落点经地图分区与既有家具/墙体/门洞/行人/信息牌净空检查；3 个指路牌位于 C 广场、湖西步道、南侧步道空地，2 个充电桩位于东侧停车位绿带、限位器落在 3 个已占用车位内侧，木栈桥伸入东岸湖面、栈桥/救生圈架/岸桩均不占步道；5 处地面区域标识四角均落在对应建筑室内掩膜内（仓储标识置于货架间空档，避让 14 个货架）
+  - 碰撞：`campus_scene/model.sdf` 简化碰撞增至 **433 个 box**（+74）；生成期 `door_clearance=pass` 与碰撞盒门洞净空断言通过；实测 Jazzy 小车沿空车位撞充电桩停在 `x=24.96`（理论≈24.96）、撞 C 广场指路牌停在 `y=-1.671`（理论≈-1.685）；Humble 对应为 `x=24.9599`、`y=-1.6713`；平面车位编号与地面区域标识（z=0.004/0.006 m）不加碰撞
+  - 双环境回归：Jazzy 全链路 `pass=true`、校园碰撞/性能 `pass=true`；Humble 全链路 `pass=true`、校园碰撞 `pass=true`（RTF≈0.898、`/scan`≈9.0 Hz、相机≈24.2 Hz）；两包 79 个模型 `gz sdf -k` 全部通过，三份世界仍 266 include；脚本/图集/地面贴图一致，OBJ 行数一致（坐标差 ≤1e-4）
+  - 截图：`scene_batch2_lamp_banner.png`、`scene_batch2_parking.png`、`scene_batch2_ev_charger.png`、`scene_batch2_scoreboard.png`、`scene_batch2_field_flag.png`、`scene_batch2_bench_canopy.png`、`scene_batch2_lake_pier.png`、`scene_batch2_lifebuoy.png`、`scene_batch2_wayfind.png`、`scene_batch2_lily.png`；Humble 同名 `humble_scene_batch2_*.png`；地面标识俯视核验 `batch2_floor_overlay.png`
 
 ---
 
 ## 已知限制
 
 - 本机**纯软件渲染**（无 GPU、负载波动明显）：P0 家具网格版约 RTF 0.61–0.68；
-  加视觉增强包（`campus_scene`）后约 RTF 0.40–0.47；再加 P2 校园地标、P3 湖岸/
-  停车细节与建筑外壳重建后实测 RTF ≈0.39–0.50、`/scan` ≈4.0–5.0 Hz、相机 ≈10.5–14.7 Hz；
+  加视觉增强包（`campus_scene`）后约 RTF 0.33–0.51；再加 P2 校园地标、P3 湖岸/
+  停车细节、开放屋顶与两批建筑细节后实测 RTF ≈0.33–0.51、`/scan` ≈3.2–5.1 Hz、相机 ≈8.9–14.7 Hz；
   瓶颈是整体负载，有 GPU 的机器可恢复满速。
 - 货物已改为 `static`（见上文「货物为 static」）。若将来需要货物可被推动，
   把 `spec.py` 的 `CARGO_STATIC` 改回 `False` 后重跑生成脚本，

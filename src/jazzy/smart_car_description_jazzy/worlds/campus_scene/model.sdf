@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
-  <!-- 校园视觉增强：地面细节贴图、建筑立面（墙面/墙裙/压顶/壁柱/外窗/标识）
-       与边界远景树线。纯视觉、无碰撞、全静态、关闭投影。 -->
+  <!-- 校园视觉增强：开放屋顶（仅女儿墙/檐口排水沟）、建筑立面与两批建筑/停车/
+       运动场/湖岸/指路/室内地面标识细节、地面贴图、远景树线。新增立体实体带简化碰撞、全静态、关闭投影。 -->
   <model name="campus_scene">
     <static>true</static>
     <link name="link">
@@ -102,6 +102,1739 @@
             <specular>0.02 0.02 0.02 1</specular>
           </material>
         </visual>
+
+        <collision name="solid_000">
+          <pose>-25.8495 -6.8564 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>11.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_001">
+          <pose>-25.4261 -13.0617 2.4600 0 0 -1.0472</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_002">
+          <pose>1.2347 13.4879 2.4600 0 0 -1.1907</pose>
+          <geometry><box><size>2.9752 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_003">
+          <pose>0.9096 13.3580 2.4600 0 0 -1.1907</pose>
+          <geometry><box><size>2.9752 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_004">
+          <pose>0.2858 11.4026 2.4600 0 0 -2.7568</pose>
+          <geometry><box><size>3.1313 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_005">
+          <pose>0.1544 11.7270 2.4600 0 0 -2.7568</pose>
+          <geometry><box><size>3.1313 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_006">
+          <pose>7.9834 14.6450 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_007">
+          <pose>7.9834 14.9950 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_008">
+          <pose>7.3584 13.6450 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>2.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_009">
+          <pose>7.0084 13.6450 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>2.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_010">
+          <pose>7.9834 12.6450 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_011">
+          <pose>7.9834 12.2950 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_012">
+          <pose>8.6084 11.6700 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_013">
+          <pose>9.7656 10.6950 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>2.1345 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_014">
+          <pose>13.5906 10.6950 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>3.7555 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_015">
+          <pose>15.2084 10.3199 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_016">
+          <pose>15.2597 9.9843 2.4600 0 0 2.8798</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_017">
+          <pose>14.8703 9.1201 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>1.6508 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_018">
+          <pose>14.8703 6.9201 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>0.9892 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_019">
+          <pose>15.2203 5.4605 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>2.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_020">
+          <pose>14.4703 4.5855 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>2.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_021">
+          <pose>13.3703 2.3605 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>4.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_022">
+          <pose>14.7369 0.4855 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>2.5532 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_023">
+          <pose>14.7369 0.1355 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>2.5532 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_024">
+          <pose>23.0703 2.7355 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>5.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_025">
+          <pose>-17.7716 -15.4501 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.1228 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_026">
+          <pose>-12.7929 -15.4501 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>5.4598 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_027">
+          <pose>20.2203 5.3355 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>5.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_028">
+          <pose>17.7203 5.8355 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_029">
+          <pose>23.0703 8.4355 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>4.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_030">
+          <pose>20.2203 10.5355 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>5.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_031">
+          <pose>17.3703 11.0356 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_032">
+          <pose>17.7203 11.0356 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_033">
+          <pose>18.8203 13.8856 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>4.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_034">
+          <pose>-9.9730 -15.4501 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_035">
+          <pose>12.8703 15.3856 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>1.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_036">
+          <pose>9.7703 15.9856 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>2.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_037">
+          <pose>8.6397 15.3262 2.4600 0 0 -1.6332</pose>
+          <geometry><box><size>1.1625 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_038">
+          <pose>-9.4506 -15.2767 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_039">
+          <pose>-8.9425 -14.8868 2.4600 0 0 0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_040">
+          <pose>-8.5525 -14.3785 2.4600 0 0 1.0472</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_041">
+          <pose>-8.3398 -13.9075 2.4600 0 0 1.3090</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_042">
+          <pose>-8.2885 -12.6653 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>2.2258 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_043">
+          <pose>-8.6385 -8.4093 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>3.8021 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_044">
+          <pose>-8.2885 -8.4093 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>3.8021 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_045">
+          <pose>-8.6385 -5.4182 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>2.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_046">
+          <pose>-8.2885 -5.4182 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>2.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_047">
+          <pose>-24.6093 -14.1797 2.4600 0 0 -0.7854</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_048">
+          <pose>-9.2744 -2.4886 2.4600 0 0 2.0944</pose>
+          <geometry><box><size>4.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_049">
+          <pose>-10.6537 -0.3963 2.4600 0 0 2.3562</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_050">
+          <pose>-17.5913 0.0438 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>13.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_051">
+          <pose>-24.3514 -0.0398 2.4600 0 0 -2.8798</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_052">
+          <pose>-24.9432 -0.2849 2.4600 0 0 -2.6180</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_053">
+          <pose>-25.4513 -0.6749 2.4600 0 0 -2.3562</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_054">
+          <pose>-23.5996 -14.9339 2.4600 0 0 -0.5236</pose>
+          <geometry><box><size>1.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_055">
+          <pose>-25.7738 -1.1677 2.4600 0 0 -1.8807</pose>
+          <geometry><box><size>0.6117 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_056">
+          <pose>-3.2477 -12.8689 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>3.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_057">
+          <pose>-3.5977 -12.8689 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>3.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_058">
+          <pose>-2.6026 -14.3489 2.4600 0 0 0.0244</pose>
+          <geometry><box><size>1.8194 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_059">
+          <pose>-2.5940 -14.6988 2.4600 0 0 0.0244</pose>
+          <geometry><box><size>1.8194 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_060">
+          <pose>-1.9288 -13.7238 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_061">
+          <pose>-1.5788 -13.7238 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_062">
+          <pose>-22.6830 -15.3666 2.4600 0 0 -0.2618</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_063">
+          <pose>-2.6227 -11.0189 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_064">
+          <pose>-2.6227 -11.3689 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_065">
+          <pose>-1.6477 -11.4939 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_066">
+          <pose>-1.9977 -11.4939 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_067">
+          <pose>-1.5227 -11.6189 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_068">
+          <pose>-1.5227 -11.9689 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_069">
+          <pose>-1.3977 -10.8689 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>2.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_070">
+          <pose>0.4523 -9.7689 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>3.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_071">
+          <pose>2.3023 -10.2439 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_072">
+          <pose>4.4273 -10.3689 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>4.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_073">
+          <pose>6.5523 -10.1189 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_074">
+          <pose>-20.0480 -15.4501 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>4.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_075">
+          <pose>8.4023 -9.5189 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>3.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_076">
+          <pose>10.2523 -12.2439 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>5.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_077">
+          <pose>4.4023 -14.9689 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>11.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_078">
+          <pose>-1.4477 -13.8689 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>2.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_079">
+          <pose>-1.5206 -13.1087 2.4600 0 0 3.0998</pose>
+          <geometry><box><size>0.6514 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_080">
+          <pose>-1.5059 -12.7590 2.4600 0 0 3.0998</pose>
+          <geometry><box><size>0.6514 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_081">
+          <pose>-12.7528 3.7781 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_082">
+          <pose>-11.5278 3.6531 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>2.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_083">
+          <pose>-10.3028 3.7781 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_084">
+          <pose>-11.5278 4.2531 2.4600 0 0 3.1416</pose>
+          <geometry><box><size>2.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_085">
+          <pose>-1.2223 -6.8961 2.4600 0 0 2.6180</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_086">
+          <pose>-1.0473 -6.5930 2.4600 0 0 2.6180</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_087">
+          <pose>-1.9271 -6.3552 2.4600 0 0 2.3562</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_088">
+          <pose>-1.6796 -6.1077 2.4600 0 0 2.3562</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_089">
+          <pose>-2.5281 -5.7542 2.4600 0 0 2.3562</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_090">
+          <pose>-2.2806 -5.5067 2.4600 0 0 2.3562</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_091">
+          <pose>-2.9839 -4.9647 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_092">
+          <pose>-2.6459 -4.8741 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_093">
+          <pose>-3.1392 -4.3851 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_094">
+          <pose>-2.8012 -4.2946 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_095">
+          <pose>-3.1905 -3.9958 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_096">
+          <pose>-2.8405 -3.9958 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_097">
+          <pose>-3.1905 -3.5208 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_098">
+          <pose>-2.8405 -3.5208 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_099">
+          <pose>-3.1392 -3.0065 2.4600 0 0 1.3090</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_100">
+          <pose>-2.8012 -3.0971 2.4600 0 0 1.3090</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_101">
+          <pose>-3.0163 -2.5477 2.4600 0 0 1.3090</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_102">
+          <pose>-2.6782 -2.6383 2.4600 0 0 1.3090</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_103">
+          <pose>-2.7712 -1.9559 2.4600 0 0 1.0472</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_104">
+          <pose>-2.4681 -2.1309 2.4600 0 0 1.0472</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_105">
+          <pose>-2.3812 -1.4477 2.4600 0 0 0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_106">
+          <pose>-2.1337 -1.6952 2.4600 0 0 0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_107">
+          <pose>-1.9570 -1.0234 2.4600 0 0 0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_108">
+          <pose>-1.7095 -1.2709 2.4600 0 0 0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_109">
+          <pose>-1.5570 -0.6960 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_110">
+          <pose>-1.3820 -0.9991 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_111">
+          <pose>-1.1457 -0.4585 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_112">
+          <pose>-0.9707 -0.7616 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_113">
+          <pose>-0.5539 -0.2134 2.4600 0 0 0.2618</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_114">
+          <pose>-0.4633 -0.5514 2.4600 0 0 0.2618</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_115">
+          <pose>0.2062 -0.1298 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_116">
+          <pose>0.2062 -0.4798 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_117">
+          <pose>0.9312 -0.1298 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_118">
+          <pose>0.9312 -0.4798 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_119">
+          <pose>1.5663 -0.2134 2.4600 0 0 -0.2618</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_120">
+          <pose>1.4757 -0.5514 2.4600 0 0 -0.2618</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_121">
+          <pose>2.1581 -0.4585 2.4600 0 0 -0.5236</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_122">
+          <pose>1.9831 -0.7616 2.4600 0 0 -0.5236</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_123">
+          <pose>2.6662 -0.8484 2.4600 0 0 -0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_124">
+          <pose>2.4188 -1.0959 2.4600 0 0 -0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_125">
+          <pose>3.0905 -1.2727 2.4600 0 0 -0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_126">
+          <pose>2.8430 -1.5202 2.4600 0 0 -0.7854</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_127">
+          <pose>3.5430 -1.8891 2.4600 0 0 -1.0472</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_128">
+          <pose>3.2398 -2.0641 2.4600 0 0 -1.0472</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_129">
+          <pose>3.8829 -2.7099 2.4600 0 0 -1.3090</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_130">
+          <pose>3.5449 -2.8005 2.4600 0 0 -1.3090</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_131">
+          <pose>4.0706 -3.4102 2.4600 0 0 -1.3090</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_132">
+          <pose>3.7325 -3.5008 2.4600 0 0 -1.3090</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_133">
+          <pose>4.0059 -4.3218 2.4600 0 0 -1.8326</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_134">
+          <pose>3.6678 -4.2312 2.4600 0 0 -1.8326</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_135">
+          <pose>3.6960 -5.1551 2.4600 0 0 -2.0944</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_136">
+          <pose>3.3929 -4.9801 2.4600 0 0 -2.0944</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_137">
+          <pose>3.3335 -5.7830 2.4600 0 0 -2.0944</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_138">
+          <pose>3.0304 -5.6080 2.4600 0 0 -2.0944</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_139">
+          <pose>2.8811 -6.3994 2.4600 0 0 -2.3562</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_140">
+          <pose>2.6336 -6.1519 2.4600 0 0 -2.3562</pose>
+          <geometry><box><size>0.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_141">
+          <pose>2.1564 -6.9144 2.4600 0 0 -2.6180</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_142">
+          <pose>1.9814 -6.6112 2.4600 0 0 -2.6180</pose>
+          <geometry><box><size>1.2700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_143">
+          <pose>-1.5284 11.7364 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_144">
+          <pose>-1.1904 11.8270 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>1.7700 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_145">
+          <pose>-1.5024 12.7935 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_146">
+          <pose>-1.3274 12.4904 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>0.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_147">
+          <pose>-1.5424 13.0947 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_148">
+          <pose>-1.2043 13.1853 2.4600 0 0 1.8326</pose>
+          <geometry><box><size>1.0200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_149">
+          <pose>-0.5533 14.2895 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>2.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_150">
+          <pose>-0.3782 13.9864 2.4600 0 0 0.5236</pose>
+          <geometry><box><size>2.5200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_151">
+          <pose>11.2729 10.6950 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.9200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_152">
+          <pose>14.8703 7.8547 2.4600 0 0 -1.5708</pose>
+          <geometry><box><size>0.9200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_153">
+          <pose>16.4534 0.4855 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.9200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_154">
+          <pose>16.4534 0.1355 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>0.9200 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_155">
+          <pose>-16.6165 -15.4501 2.4600 0 0 0.0000</pose>
+          <geometry><box><size>2.2274 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_156">
+          <pose>-8.2885 -10.9314 2.4600 0 0 1.5708</pose>
+          <geometry><box><size>1.2820 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_157">
+          <pose>10.7579 10.7565 1.0300 0 0 0.0000</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_158">
+          <pose>11.7879 10.7565 1.0300 0 0 0.0000</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_159">
+          <pose>11.2729 10.7565 2.0300 0 0 0.0000</pose>
+          <geometry><box><size>1.1300 0.0830 0.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_160">
+          <pose>11.2729 10.5840 2.0950 0 0 0.0000</pose>
+          <geometry><box><size>1.5000 0.4280 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_161">
+          <pose>11.2729 10.3625 2.0950 0 0 0.0000</pose>
+          <geometry><box><size>1.5300 0.0350 0.0860</size></box></geometry>
+        </collision>
+        <collision name="solid_162">
+          <pose>10.6429 10.6840 1.9950 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_163">
+          <pose>11.9029 10.6840 1.9950 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_164">
+          <pose>11.2729 10.3520 2.1487 0 0 0.0000</pose>
+          <geometry><box><size>1.4600 0.0360 0.2275</size></box></geometry>
+        </collision>
+        <collision name="solid_165">
+          <pose>14.9318 8.3697 1.0300 0 0 -1.5708</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_166">
+          <pose>14.9318 7.3397 1.0300 0 0 -1.5708</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_167">
+          <pose>14.9318 7.8547 2.0300 0 0 -1.5708</pose>
+          <geometry><box><size>1.1300 0.0830 0.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_168">
+          <pose>14.7593 7.8547 2.0950 0 0 -1.5708</pose>
+          <geometry><box><size>1.5000 0.4280 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_169">
+          <pose>14.5378 7.8547 2.0950 0 0 -1.5708</pose>
+          <geometry><box><size>1.5300 0.0350 0.0860</size></box></geometry>
+        </collision>
+        <collision name="solid_170">
+          <pose>14.8593 8.4847 1.9950 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_171">
+          <pose>14.8593 7.2247 1.9950 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_172">
+          <pose>14.5273 7.8547 2.1487 0 0 -1.5708</pose>
+          <geometry><box><size>1.4600 0.0360 0.2275</size></box></geometry>
+        </collision>
+        <collision name="solid_173">
+          <pose>15.9384 0.1970 1.0300 0 0 0.0000</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_174">
+          <pose>16.9684 0.1970 1.0300 0 0 0.0000</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_175">
+          <pose>16.4534 0.1970 2.0300 0 0 0.0000</pose>
+          <geometry><box><size>1.1300 0.0830 0.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_176">
+          <pose>16.4534 0.0245 2.0950 0 0 0.0000</pose>
+          <geometry><box><size>1.5000 0.4280 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_177">
+          <pose>16.4534 -0.1970 2.0950 0 0 0.0000</pose>
+          <geometry><box><size>1.5300 0.0350 0.0860</size></box></geometry>
+        </collision>
+        <collision name="solid_178">
+          <pose>15.8234 0.1245 1.9950 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_179">
+          <pose>17.0834 0.1245 1.9950 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_180">
+          <pose>16.4534 -0.2075 2.1487 0 0 0.0000</pose>
+          <geometry><box><size>1.4600 0.0360 0.2275</size></box></geometry>
+        </collision>
+        <collision name="solid_181">
+          <pose>-17.7380 -15.3886 1.0300 0 0 0.0000</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_182">
+          <pose>-15.4478 -15.3886 1.0300 0 0 0.0000</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_183">
+          <pose>-16.5929 -15.3886 2.0300 0 0 0.0000</pose>
+          <geometry><box><size>2.3902 0.0830 0.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_184">
+          <pose>-16.5929 -15.5611 2.0950 0 0 0.0000</pose>
+          <geometry><box><size>2.7602 0.4280 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_185">
+          <pose>-16.5929 -15.7826 2.0950 0 0 0.0000</pose>
+          <geometry><box><size>2.7902 0.0350 0.0860</size></box></geometry>
+        </collision>
+        <collision name="solid_186">
+          <pose>-17.8530 -15.4611 1.9950 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_187">
+          <pose>-15.3328 -15.4611 1.9950 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_188">
+          <pose>-16.5929 -15.7931 2.1750 0 0 0.0000</pose>
+          <geometry><box><size>1.8800 0.0360 0.2800</size></box></geometry>
+        </collision>
+        <collision name="solid_189">
+          <pose>-8.3500 -11.6274 1.0300 0 0 1.5708</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_190">
+          <pose>-8.3500 -10.2354 1.0300 0 0 1.5708</pose>
+          <geometry><box><size>0.1000 0.0830 2.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_191">
+          <pose>-8.3500 -10.9314 2.0300 0 0 1.5708</pose>
+          <geometry><box><size>1.4920 0.0830 0.0600</size></box></geometry>
+        </collision>
+        <collision name="solid_192">
+          <pose>-8.1775 -10.9314 2.0950 0 0 1.5708</pose>
+          <geometry><box><size>1.8620 0.4280 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_193">
+          <pose>-7.9560 -10.9314 2.0950 0 0 1.5708</pose>
+          <geometry><box><size>1.8920 0.0350 0.0860</size></box></geometry>
+        </collision>
+        <collision name="solid_194">
+          <pose>-8.2775 -11.7424 1.9950 0 0 1.5708</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_195">
+          <pose>-8.2775 -10.1204 1.9950 0 0 1.5708</pose>
+          <geometry><box><size>0.0700 0.2280 0.1300</size></box></geometry>
+        </collision>
+        <collision name="solid_196">
+          <pose>-7.9455 -10.9314 2.1375 0 0 1.5708</pose>
+          <geometry><box><size>1.2800 0.0360 0.2050</size></box></geometry>
+        </collision>
+        <collision name="solid_197">
+          <pose>-25.7870 -12.2564 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_198">
+          <pose>-25.8045 -12.2564 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_199">
+          <pose>-24.1313 -14.5548 1.3400 0 0 -0.5236</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_200">
+          <pose>-24.1400 -14.5699 2.4700 0 0 -0.5236</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_201">
+          <pose>-11.1913 -0.0187 1.3400 0 0 3.1416</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_202">
+          <pose>-11.1913 -0.0012 2.4700 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_203">
+          <pose>-10.1730 -15.3876 1.3400 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_204">
+          <pose>-10.1730 -15.4051 2.4700 0 0 0.0000</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_205">
+          <pose>-3.3102 -14.5189 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_206">
+          <pose>-3.2927 -14.5189 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_207">
+          <pose>-1.8663 -14.4988 1.3400 0 0 1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_208">
+          <pose>-1.8838 -14.4988 2.4700 0 0 1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_209">
+          <pose>-1.2477 -14.9064 1.3400 0 0 3.1416</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_210">
+          <pose>-1.2477 -14.9239 2.4700 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_211">
+          <pose>0.4739 14.8104 1.3400 0 0 0.5236</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_212">
+          <pose>0.4652 14.8255 2.4700 0 0 0.5236</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_213">
+          <pose>2.1523 -10.4314 1.3400 0 0 0.0000</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_214">
+          <pose>2.1523 -10.4139 2.4700 0 0 0.0000</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_215">
+          <pose>7.2959 12.4950 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_216">
+          <pose>7.3134 12.4950 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_217">
+          <pose>8.6709 10.8950 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_218">
+          <pose>8.6534 10.8950 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_219">
+          <pose>10.1898 -14.7689 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_220">
+          <pose>10.2073 -14.7689 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_221">
+          <pose>13.4328 4.3855 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_222">
+          <pose>13.4153 4.3855 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_223">
+          <pose>15.2709 9.7949 1.3400 0 0 -1.5708</pose>
+          <geometry><box><size>0.0700 0.0550 2.3200</size></box></geometry>
+        </collision>
+        <collision name="solid_224">
+          <pose>15.2534 9.7949 2.4700 0 0 -1.5708</pose>
+          <geometry><box><size>0.1100 0.0900 0.1000</size></box></geometry>
+        </collision>
+        <collision name="solid_225">
+          <pose>-25.8435 -11.8064 2.1200 0 0 -1.5708</pose>
+          <geometry><box><size>0.4600 0.1820 0.3600</size></box></geometry>
+        </collision>
+        <collision name="solid_226">
+          <pose>-25.9410 -11.8064 2.1200 0 0 -1.5708</pose>
+          <geometry><box><size>0.3800 0.0170 0.2800</size></box></geometry>
+        </collision>
+        <collision name="solid_227">
+          <pose>-25.8310 -11.8064 1.9250 0 0 -1.5708</pose>
+          <geometry><box><size>0.4600 0.1570 0.0300</size></box></geometry>
+        </collision>
+        <collision name="solid_228">
+          <pose>-10.6230 -15.4441 2.1200 0 0 0.0000</pose>
+          <geometry><box><size>0.4600 0.1820 0.3600</size></box></geometry>
+        </collision>
+        <collision name="solid_229">
+          <pose>-10.6230 -15.5416 2.1200 0 0 0.0000</pose>
+          <geometry><box><size>0.3800 0.0170 0.2800</size></box></geometry>
+        </collision>
+        <collision name="solid_230">
+          <pose>-10.6230 -15.4316 1.9250 0 0 0.0000</pose>
+          <geometry><box><size>0.4600 0.1570 0.0300</size></box></geometry>
+        </collision>
+        <collision name="solid_231">
+          <pose>-1.1565 13.9343 2.1200 0 0 0.5236</pose>
+          <geometry><box><size>0.4600 0.1820 0.3600</size></box></geometry>
+        </collision>
+        <collision name="solid_232">
+          <pose>-1.2052 14.0188 2.1200 0 0 0.5236</pose>
+          <geometry><box><size>0.3800 0.0170 0.2800</size></box></geometry>
+        </collision>
+        <collision name="solid_233">
+          <pose>-1.1502 13.9235 1.9250 0 0 0.5236</pose>
+          <geometry><box><size>0.4600 0.1570 0.0300</size></box></geometry>
+        </collision>
+        <collision name="solid_234">
+          <pose>7.3524 12.9450 2.1200 0 0 -1.5708</pose>
+          <geometry><box><size>0.4600 0.1820 0.3600</size></box></geometry>
+        </collision>
+        <collision name="solid_235">
+          <pose>7.4499 12.9450 2.1200 0 0 -1.5708</pose>
+          <geometry><box><size>0.3800 0.0170 0.2800</size></box></geometry>
+        </collision>
+        <collision name="solid_236">
+          <pose>7.3399 12.9450 1.9250 0 0 -1.5708</pose>
+          <geometry><box><size>0.4600 0.1570 0.0300</size></box></geometry>
+        </collision>
+        <collision name="solid_237">
+          <pose>14.9084 10.7010 2.1200 0 0 0.0000</pose>
+          <geometry><box><size>0.4600 0.1820 0.3600</size></box></geometry>
+        </collision>
+        <collision name="solid_238">
+          <pose>14.9084 10.6035 2.1200 0 0 0.0000</pose>
+          <geometry><box><size>0.3800 0.0170 0.2800</size></box></geometry>
+        </collision>
+        <collision name="solid_239">
+          <pose>14.9084 10.7135 1.9250 0 0 0.0000</pose>
+          <geometry><box><size>0.4600 0.1570 0.0300</size></box></geometry>
+        </collision>
+        <collision name="solid_240">
+          <pose>11.0569 10.4650 2.0425 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_241">
+          <pose>11.4889 10.4650 2.0425 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_242">
+          <pose>10.7281 10.5900 1.0000 0 0 0.0000</pose>
+          <geometry><box><size>0.0845 0.3600 1.9200</size></box></geometry>
+        </collision>
+        <collision name="solid_243">
+          <pose>11.8176 10.5900 1.0000 0 0 0.0000</pose>
+          <geometry><box><size>0.0845 0.3600 1.9200</size></box></geometry>
+        </collision>
+        <collision name="solid_244">
+          <pose>14.6403 8.0707 2.0425 0 0 -1.5708</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_245">
+          <pose>14.6403 7.6387 2.0425 0 0 -1.5708</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_246">
+          <pose>14.7653 8.3995 1.0000 0 0 -1.5708</pose>
+          <geometry><box><size>0.0845 0.3600 1.9200</size></box></geometry>
+        </collision>
+        <collision name="solid_247">
+          <pose>14.7653 7.3100 1.0000 0 0 -1.5708</pose>
+          <geometry><box><size>0.0845 0.3600 1.9200</size></box></geometry>
+        </collision>
+        <collision name="solid_248">
+          <pose>16.2374 -0.0945 2.0425 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_249">
+          <pose>16.6694 -0.0945 2.0425 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_250">
+          <pose>15.9087 0.0305 1.0000 0 0 0.0000</pose>
+          <geometry><box><size>0.0845 0.3600 1.9200</size></box></geometry>
+        </collision>
+        <collision name="solid_251">
+          <pose>16.9982 0.0305 1.0000 0 0 0.0000</pose>
+          <geometry><box><size>0.0845 0.3600 1.9200</size></box></geometry>
+        </collision>
+        <collision name="solid_252">
+          <pose>-17.1114 -15.6801 2.0425 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_253">
+          <pose>-16.0745 -15.6801 2.0425 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_254">
+          <pose>-16.5929 -15.4366 2.3500 0 0 0.0000</pose>
+          <geometry><box><size>2.5602 0.1670 0.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_255">
+          <pose>-17.8830 -15.4416 2.3450 0 0 0.0000</pose>
+          <geometry><box><size>0.0360 0.1770 0.1400</size></box></geometry>
+        </collision>
+        <collision name="solid_256">
+          <pose>-15.3028 -15.4416 2.3450 0 0 0.0000</pose>
+          <geometry><box><size>0.0360 0.1770 0.1400</size></box></geometry>
+        </collision>
+        <collision name="solid_257">
+          <pose>-17.8280 -15.3866 1.0000 0 0 0.0000</pose>
+          <geometry><box><size>0.0500 0.0670 2.0000</size></box></geometry>
+        </collision>
+        <collision name="solid_258">
+          <pose>-15.3578 -15.3866 1.0000 0 0 0.0000</pose>
+          <geometry><box><size>0.0500 0.0670 2.0000</size></box></geometry>
+        </collision>
+        <collision name="solid_259">
+          <pose>-18.0330 -15.4266 0.4900 0 0 0.0000</pose>
+          <geometry><box><size>0.2400 0.1470 0.3800</size></box></geometry>
+        </collision>
+        <collision name="solid_260">
+          <pose>-18.0330 -15.4316 0.6800 0 0 0.0000</pose>
+          <geometry><box><size>0.2600 0.1570 0.0400</size></box></geometry>
+        </collision>
+        <collision name="solid_261">
+          <pose>-15.1528 -15.4266 0.4900 0 0 0.0000</pose>
+          <geometry><box><size>0.2400 0.1470 0.3800</size></box></geometry>
+        </collision>
+        <collision name="solid_262">
+          <pose>-15.1528 -15.4316 0.6800 0 0 0.0000</pose>
+          <geometry><box><size>0.2600 0.1570 0.0400</size></box></geometry>
+        </collision>
+        <collision name="solid_263">
+          <pose>-8.0585 -11.2343 2.0425 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_264">
+          <pose>-8.0585 -10.6285 2.0425 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.1100 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_265">
+          <pose>-8.3020 -10.9314 2.3500 0 0 1.5708</pose>
+          <geometry><box><size>1.6620 0.1670 0.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_266">
+          <pose>-8.2970 -11.7724 2.3450 0 0 1.5708</pose>
+          <geometry><box><size>0.0360 0.1770 0.1400</size></box></geometry>
+        </collision>
+        <collision name="solid_267">
+          <pose>-8.2970 -10.0904 2.3450 0 0 1.5708</pose>
+          <geometry><box><size>0.0360 0.1770 0.1400</size></box></geometry>
+        </collision>
+        <collision name="solid_268">
+          <pose>-8.3520 -11.7174 1.0000 0 0 1.5708</pose>
+          <geometry><box><size>0.0500 0.0670 2.0000</size></box></geometry>
+        </collision>
+        <collision name="solid_269">
+          <pose>-8.3520 -10.1454 1.0000 0 0 1.5708</pose>
+          <geometry><box><size>0.0500 0.0670 2.0000</size></box></geometry>
+        </collision>
+        <collision name="solid_270">
+          <pose>-8.3120 -11.9224 0.4900 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.1470 0.3800</size></box></geometry>
+        </collision>
+        <collision name="solid_271">
+          <pose>-8.3070 -11.9224 0.6800 0 0 1.5708</pose>
+          <geometry><box><size>0.2000 0.1570 0.0400</size></box></geometry>
+        </collision>
+        <collision name="solid_272">
+          <pose>-8.3120 -9.9404 0.4900 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.1470 0.3800</size></box></geometry>
+        </collision>
+        <collision name="solid_273">
+          <pose>-8.3070 -9.9404 0.6800 0 0 1.5708</pose>
+          <geometry><box><size>0.2000 0.1570 0.0400</size></box></geometry>
+        </collision>
+        <collision name="solid_274">
+          <pose>1.2839 13.5075 1.5050 0 0 -1.1907</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_275">
+          <pose>7.9834 14.5920 1.5050 0 0 3.1416</pose>
+          <geometry><box><size>1.0700 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_276">
+          <pose>9.7656 10.6420 1.5050 0 0 0.0000</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_277">
+          <pose>13.3173 3.2930 1.5050 0 0 -1.5708</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_278">
+          <pose>23.1233 4.2289 1.5050 0 0 1.5708</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_279">
+          <pose>20.2203 10.5885 1.5050 0 0 3.1416</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_280">
+          <pose>9.7703 16.0386 1.5050 0 0 3.1416</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_281">
+          <pose>-2.5927 -14.7518 1.5050 0 0 0.0244</pose>
+          <geometry><box><size>1.1194 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_282">
+          <pose>-0.2927 -9.7159 1.5050 0 0 0.0000</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_283">
+          <pose>10.3053 -13.8206 1.5050 0 0 -1.5708</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_284">
+          <pose>-1.5007 -13.8689 1.5050 0 0 1.5708</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_285">
+          <pose>-0.3517 13.9405 1.5050 0 0 0.5236</pose>
+          <geometry><box><size>1.2200 0.3000 0.2100</size></box></geometry>
+        </collision>
+        <collision name="solid_286">
+          <pose>0.9315 13.3668 0.4375 0 0 -1.1907</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_287">
+          <pose>7.0319 13.6450 0.4375 0 0 -1.5708</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_288">
+          <pose>15.2438 5.4605 0.4375 0 0 -1.5708</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_289">
+          <pose>23.0468 2.7355 0.4375 0 0 1.5708</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_290">
+          <pose>21.8803 10.5120 0.4375 0 0 3.1416</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_291">
+          <pose>-3.2712 -12.1239 0.4375 0 0 -1.5708</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_292">
+          <pose>-2.6227 -11.0424 0.4375 0 0 0.0000</pose>
+          <geometry><box><size>0.9700 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_293">
+          <pose>7.6573 -9.5424 0.4375 0 0 0.0000</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_294">
+          <pose>3.4873 -14.9454 0.4375 0 0 3.1416</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_295">
+          <pose>-0.5415 14.2692 0.4375 0 0 0.5236</pose>
+          <geometry><box><size>1.1200 0.1470 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_296">
+          <pose>1.3929 11.9340 1.0100 0 0 -2.7568</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_297">
+          <pose>0.3217 11.5002 1.0100 0 0 -2.7568</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_298">
+          <pose>7.4384 12.5680 1.0100 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_299">
+          <pose>8.5284 12.5680 1.0100 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_300">
+          <pose>14.9473 9.6055 1.0100 0 0 -1.5708</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_301">
+          <pose>14.9473 8.6347 1.0100 0 0 -1.5708</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_302">
+          <pose>22.5003 5.2585 1.0100 0 0 3.1416</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_303">
+          <pose>21.2603 5.2585 1.0100 0 0 3.1416</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_304">
+          <pose>19.1803 10.4585 1.0100 0 0 3.1416</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_305">
+          <pose>17.9403 10.4585 1.0100 0 0 3.1416</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_306">
+          <pose>12.9473 15.8056 1.0100 0 0 -1.5708</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_307">
+          <pose>12.9473 14.9656 1.0100 0 0 -1.5708</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_308">
+          <pose>-1.6558 -14.2688 1.0100 0 0 1.5708</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_309">
+          <pose>-1.6558 -13.1788 1.0100 0 0 1.5708</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_310">
+          <pose>8.5273 -9.5959 1.0100 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_311">
+          <pose>9.7673 -9.5959 1.0100 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_312">
+          <pose>5.9373 -14.8919 1.0100 0 0 3.1416</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_313">
+          <pose>4.6973 -14.8919 1.0100 0 0 3.1416</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_314">
+          <pose>-1.1237 11.2806 1.0100 0 0 1.8326</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_315">
+          <pose>-1.4058 12.3335 1.0100 0 0 1.8326</pose>
+          <geometry><box><size>0.1400 0.0400 0.9400</size></box></geometry>
+        </collision>
+        <collision name="solid_316">
+          <pose>4.4273 -10.4424 1.4100 0 0 0.0000</pose>
+          <geometry><box><size>0.5200 0.0470 0.7800</size></box></geometry>
+        </collision>
+        <collision name="solid_317">
+          <pose>18.7468 13.8856 1.4100 0 0 1.5708</pose>
+          <geometry><box><size>0.5200 0.0470 0.7800</size></box></geometry>
+        </collision>
+        <collision name="solid_318">
+          <pose>0.6259 14.2664 1.4082 0 0 -1.1907</pose>
+          <geometry><box><size>0.5176 0.0470 0.7764</size></box></geometry>
+        </collision>
+        <collision name="solid_319">
+          <pose>0.8237 14.3454 1.2600 0 0 -1.1907</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_320">
+          <pose>1.3206 12.5005 1.2600 0 0 -1.1907</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_321">
+          <pose>13.8936 0.4220 1.2600 0 0 0.0000</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_322">
+          <pose>13.8936 0.1990 1.2600 0 0 0.0000</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_323">
+          <pose>2.5010 -10.4324 1.2600 0 0 0.0000</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_324">
+          <pose>8.0623 -14.9055 1.2600 0 0 3.1416</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_325">
+          <pose>4.4023 -14.9054 1.2600 0 0 3.1416</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_326">
+          <pose>0.7423 -14.9054 1.2600 0 0 3.1416</pose>
+          <geometry><box><size>0.1300 0.0670 2.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_327">
+          <pose>0.6753 14.7371 1.2900 0 0 -1.1907</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_328">
+          <pose>8.7484 14.7010 1.2900 0 0 3.1416</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_329">
+          <pose>7.2184 12.5890 1.2900 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_330">
+          <pose>15.3484 10.7510 1.2900 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_331">
+          <pose>13.5803 4.5295 1.2900 0 0 3.1416</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_332">
+          <pose>17.6643 5.1955 1.2900 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_333">
+          <pose>8.6669 14.8623 1.2900 0 0 -1.6332</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_334">
+          <pose>-1.8060 -14.6235 1.2900 0 0 0.0244</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_335">
+          <pose>-3.3877 -11.3129 1.2900 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_336">
+          <pose>-1.7877 -11.9129 1.2900 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_337">
+          <pose>10.0423 -14.9130 1.2900 0 0 3.1416</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_338">
+          <pose>-12.6968 4.0431 1.2900 0 0 -1.5708</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_339">
+          <pose>-12.5428 4.1971 1.2900 0 0 3.1416</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_340">
+          <pose>-1.2341 12.6089 1.2900 0 0 0.5236</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_341">
+          <pose>0.5810 14.6049 1.2900 0 0 0.5236</pose>
+          <geometry><box><size>0.1800 0.0820 2.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_342">
+          <pose>-25.7735 -6.8564 2.2000 0 0 -1.5708</pose>
+          <geometry><box><size>0.1400 0.0420 0.2000</size></box></geometry>
+        </collision>
+        <collision name="solid_343">
+          <pose>-25.8520 -6.8564 2.2400 0 0 -1.5708</pose>
+          <geometry><box><size>0.1800 0.1150 0.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_344">
+          <pose>-8.5625 -8.4093 2.2000 0 0 1.5708</pose>
+          <geometry><box><size>0.1400 0.0420 0.2000</size></box></geometry>
+        </collision>
+        <collision name="solid_345">
+          <pose>-8.6410 -8.4093 2.2400 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.1150 0.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_346">
+          <pose>-8.5625 -5.4182 2.2000 0 0 1.5708</pose>
+          <geometry><box><size>0.1400 0.0420 0.2000</size></box></geometry>
+        </collision>
+        <collision name="solid_347">
+          <pose>-8.6410 -5.4182 2.2400 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.1150 0.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_348">
+          <pose>-20.0480 -15.3741 2.2000 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.0420 0.2000</size></box></geometry>
+        </collision>
+        <collision name="solid_349">
+          <pose>-20.0480 -15.4526 2.2400 0 0 0.0000</pose>
+          <geometry><box><size>0.1800 0.1150 0.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_350">
+          <pose>-8.3655 -8.4093 2.0750 0 0 1.5708</pose>
+          <geometry><box><size>3.1821 0.0400 0.0500</size></box></geometry>
+        </collision>
+        <collision name="solid_351">
+          <pose>-8.3545 -8.9821 2.0700 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.0620 0.1800</size></box></geometry>
+        </collision>
+        <collision name="solid_352">
+          <pose>-8.3545 -7.8365 2.0700 0 0 1.5708</pose>
+          <geometry><box><size>0.1800 0.0620 0.1800</size></box></geometry>
+        </collision>
+        <collision name="solid_353">
+          <pose>-17.5913 -0.0332 2.0750 0 0 3.1416</pose>
+          <geometry><box><size>12.4000 0.0400 0.0500</size></box></geometry>
+        </collision>
+        <collision name="solid_354">
+          <pose>-15.3593 -0.0222 2.0700 0 0 3.1416</pose>
+          <geometry><box><size>0.1800 0.0620 0.1800</size></box></geometry>
+        </collision>
+        <collision name="solid_355">
+          <pose>-19.8233 -0.0222 2.0700 0 0 3.1416</pose>
+          <geometry><box><size>0.1800 0.0620 0.1800</size></box></geometry>
+        </collision>
+        <collision name="solid_356">
+          <pose>-12.7929 -15.3766 1.6100 0 0 0.0000</pose>
+          <geometry><box><size>0.7200 0.0470 0.4000</size></box></geometry>
+        </collision>
+        <collision name="solid_357">
+          <pose>-8.3620 -9.5848 1.6100 0 0 1.5708</pose>
+          <geometry><box><size>0.7200 0.0470 0.4000</size></box></geometry>
+        </collision>
+        <collision name="solid_358">
+          <pose>-8.5650 -9.5848 1.6100 0 0 1.5708</pose>
+          <geometry><box><size>0.7200 0.0470 0.4000</size></box></geometry>
+        </collision>
+        <collision name="solid_359">
+          <pose>-5.7675 3.0000 0.7550 0 0 0.0000</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_360">
+          <pose>5.0000 9.5175 0.7550 0 0 -1.5708</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_361">
+          <pose>7.0175 6.7500 0.7550 0 0 3.1416</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_362">
+          <pose>7.7675 2.7500 0.7550 0 0 3.1416</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_363">
+          <pose>6.7986 -3.6338 0.7550 0 0 2.6180</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_364">
+          <pose>-3.5856 -4.5856 0.7550 0 0 0.7854</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_365">
+          <pose>-21.0000 3.5325 0.7550 0 0 1.5708</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_366">
+          <pose>-11.0000 5.0325 0.7550 0 0 1.5708</pose>
+          <geometry><box><size>0.3750 0.0400 0.4400</size></box></geometry>
+        </collision>
+        <collision name="solid_367">
+          <pose>23.9600 2.3600 0.0375 0 0 0.0000</pose>
+          <geometry><box><size>0.1120 0.4800 0.0750</size></box></geometry>
+        </collision>
+        <collision name="solid_368">
+          <pose>23.9000 6.2600 0.0375 0 0 0.0000</pose>
+          <geometry><box><size>0.1120 0.4800 0.0750</size></box></geometry>
+        </collision>
+        <collision name="solid_369">
+          <pose>23.9600 7.5000 0.0375 0 0 0.0000</pose>
+          <geometry><box><size>0.1120 0.4800 0.0750</size></box></geometry>
+        </collision>
+        <collision name="solid_370">
+          <pose>25.3000 4.3000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.2300 0.2800 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_371">
+          <pose>25.3000 4.3000 0.4500 0 0 0.0000</pose>
+          <geometry><box><size>0.1500 0.2300 0.7400</size></box></geometry>
+        </collision>
+        <collision name="solid_372">
+          <pose>25.3000 6.9500 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.2300 0.2800 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_373">
+          <pose>25.3000 6.9500 0.4500 0 0 0.0000</pose>
+          <geometry><box><size>0.1500 0.2300 0.7400</size></box></geometry>
+        </collision>
+        <collision name="solid_374">
+          <pose>-20.6500 7.2000 0.0175 0 0 0.0000</pose>
+          <geometry><box><size>0.1200 0.1200 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_375">
+          <pose>-20.6500 7.2000 0.4925 0 0 0.0000</pose>
+          <geometry><box><size>0.0600 0.0600 0.9150</size></box></geometry>
+        </collision>
+        <collision name="solid_376">
+          <pose>-20.5150 7.2000 0.8200 0 0 0.0000</pose>
+          <geometry><box><size>0.2700 0.0240 0.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_377">
+          <pose>-10.7500 7.2000 0.0175 0 0 0.0000</pose>
+          <geometry><box><size>0.1200 0.1200 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_378">
+          <pose>-10.7500 7.2000 0.4925 0 0 0.0000</pose>
+          <geometry><box><size>0.0600 0.0600 0.9150</size></box></geometry>
+        </collision>
+        <collision name="solid_379">
+          <pose>-10.8850 7.2000 0.8200 0 0 3.1416</pose>
+          <geometry><box><size>0.2700 0.0240 0.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_380">
+          <pose>-20.6500 13.4000 0.0175 0 0 0.0000</pose>
+          <geometry><box><size>0.1200 0.1200 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_381">
+          <pose>-20.6500 13.4000 0.4925 0 0 0.0000</pose>
+          <geometry><box><size>0.0600 0.0600 0.9150</size></box></geometry>
+        </collision>
+        <collision name="solid_382">
+          <pose>-20.5150 13.4000 0.8200 0 0 0.0000</pose>
+          <geometry><box><size>0.2700 0.0240 0.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_383">
+          <pose>-10.7500 13.4000 0.0175 0 0 0.0000</pose>
+          <geometry><box><size>0.1200 0.1200 0.0350</size></box></geometry>
+        </collision>
+        <collision name="solid_384">
+          <pose>-10.7500 13.4000 0.4925 0 0 0.0000</pose>
+          <geometry><box><size>0.0600 0.0600 0.9150</size></box></geometry>
+        </collision>
+        <collision name="solid_385">
+          <pose>-10.8850 13.4000 0.8200 0 0 3.1416</pose>
+          <geometry><box><size>0.2700 0.0240 0.2200</size></box></geometry>
+        </collision>
+        <collision name="solid_386">
+          <pose>-14.6200 16.1600 0.0350 0 0 0.0000</pose>
+          <geometry><box><size>0.1600 0.1800 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_387">
+          <pose>-14.6200 16.1700 0.7950 0 0 0.0000</pose>
+          <geometry><box><size>0.0800 0.0800 1.4500</size></box></geometry>
+        </collision>
+        <collision name="solid_388">
+          <pose>-13.3800 16.1600 0.0350 0 0 0.0000</pose>
+          <geometry><box><size>0.1600 0.1800 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_389">
+          <pose>-13.3800 16.1700 0.7950 0 0 0.0000</pose>
+          <geometry><box><size>0.0800 0.0800 1.4500</size></box></geometry>
+        </collision>
+        <collision name="solid_390">
+          <pose>-14.0000 16.1300 1.4050 0 0 0.0000</pose>
+          <geometry><box><size>1.6000 0.0800 0.7700</size></box></geometry>
+        </collision>
+        <collision name="solid_391">
+          <pose>-16.9800 3.9250 0.0250 0 0 0.0000</pose>
+          <geometry><box><size>0.1500 0.1300 0.0500</size></box></geometry>
+        </collision>
+        <collision name="solid_392">
+          <pose>-16.9800 3.9150 0.7750 0 0 0.0000</pose>
+          <geometry><box><size>0.0560 0.0700 1.4500</size></box></geometry>
+        </collision>
+        <collision name="solid_393">
+          <pose>-16.0200 3.9250 0.0250 0 0 0.0000</pose>
+          <geometry><box><size>0.1500 0.1300 0.0500</size></box></geometry>
+        </collision>
+        <collision name="solid_394">
+          <pose>-16.0200 3.9150 0.7750 0 0 0.0000</pose>
+          <geometry><box><size>0.0560 0.0700 1.4500</size></box></geometry>
+        </collision>
+        <collision name="solid_395">
+          <pose>-16.5000 4.1350 1.5625 0 0 0.0000</pose>
+          <geometry><box><size>1.3200 0.6300 0.1650</size></box></geometry>
+        </collision>
+        <collision name="solid_396">
+          <pose>7.2250 4.2500 0.0750 0 0 3.1416</pose>
+          <geometry><box><size>2.1500 0.8800 0.1100</size></box></geometry>
+        </collision>
+        <collision name="solid_397">
+          <pose>8.1800 4.6300 0.3300 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.1100 0.5600</size></box></geometry>
+        </collision>
+        <collision name="solid_398">
+          <pose>8.1800 3.8700 0.3300 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.1100 0.5600</size></box></geometry>
+        </collision>
+        <collision name="solid_399">
+          <pose>7.2200 4.6300 0.3300 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.1100 0.5600</size></box></geometry>
+        </collision>
+        <collision name="solid_400">
+          <pose>7.2200 3.8700 0.3300 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.1100 0.5600</size></box></geometry>
+        </collision>
+        <collision name="solid_401">
+          <pose>6.2600 4.6300 0.3300 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.1100 0.5600</size></box></geometry>
+        </collision>
+        <collision name="solid_402">
+          <pose>6.2600 3.8700 0.3300 0 0 3.1416</pose>
+          <geometry><box><size>0.1100 0.1100 0.5600</size></box></geometry>
+        </collision>
+        <collision name="solid_403">
+          <pose>7.2300 4.6675 0.5000 0 0 3.1416</pose>
+          <geometry><box><size>1.9400 0.0450 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_404">
+          <pose>7.2300 3.8325 0.5000 0 0 3.1416</pose>
+          <geometry><box><size>1.9400 0.0450 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_405">
+          <pose>6.2725 4.2500 0.5000 0 0 3.1416</pose>
+          <geometry><box><size>0.0550 0.8800 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_406">
+          <pose>9.0000 5.2450 0.5800 0 0 0.0000</pose>
+          <geometry><box><size>0.6800 0.2300 1.1600</size></box></geometry>
+        </collision>
+        <collision name="solid_407">
+          <pose>8.4000 3.8500 0.2300 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.1400 0.4600</size></box></geometry>
+        </collision>
+        <collision name="solid_408">
+          <pose>8.4000 4.6500 0.2300 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.1400 0.4600</size></box></geometry>
+        </collision>
+        <collision name="solid_409">
+          <pose>9.6000 3.0500 0.2300 0 0 0.0000</pose>
+          <geometry><box><size>0.1400 0.1400 0.4600</size></box></geometry>
+        </collision>
+        <collision name="solid_410">
+          <pose>1.8200 4.2000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_411">
+          <pose>0.5800 4.2000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_412">
+          <pose>-1.5800 4.8000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_413">
+          <pose>-2.8200 4.8000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_414">
+          <pose>5.4200 4.6000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_415">
+          <pose>4.1800 4.6000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_416">
+          <pose>2.8200 7.8000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_417">
+          <pose>1.5800 7.8000 0.0400 0 0 0.0000</pose>
+          <geometry><box><size>0.3000 0.2000 0.0800</size></box></geometry>
+        </collision>
+        <collision name="solid_418">
+          <pose>16.0000 -2.0000 0.0350 0 0 0.1745</pose>
+          <geometry><box><size>0.1800 0.1800 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_419">
+          <pose>16.0000 -2.0000 0.6300 0 0 0.1745</pose>
+          <geometry><box><size>0.0600 0.0600 1.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_420">
+          <pose>16.2561 -1.9549 0.6400 0 0 0.1745</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_421">
+          <pose>16.0803 -1.7527 0.8100 0 0 1.2566</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_422">
+          <pose>16.1740 -2.1932 0.9800 0 0 -0.8378</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_423">
+          <pose>-8.5000 7.5000 0.0350 0 0 -0.3491</pose>
+          <geometry><box><size>0.1800 0.1800 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_424">
+          <pose>-8.5000 7.5000 0.6300 0 0 -0.3491</pose>
+          <geometry><box><size>0.0600 0.0600 1.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_425">
+          <pose>-8.2557 7.4111 0.6400 0 0 -0.3491</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_426">
+          <pose>-8.3068 7.6740 0.8100 0 0 0.7330</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_427">
+          <pose>-8.4459 7.2457 0.9800 0 0 -1.3614</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_428">
+          <pose>4.0000 -9.5000 0.0350 0 0 2.6180</pose>
+          <geometry><box><size>0.1800 0.1800 0.0700</size></box></geometry>
+        </collision>
+        <collision name="solid_429">
+          <pose>4.0000 -9.5000 0.6300 0 0 2.6180</pose>
+          <geometry><box><size>0.0600 0.0600 1.1200</size></box></geometry>
+        </collision>
+        <collision name="solid_430">
+          <pose>3.7748 -9.3700 0.6400 0 0 2.6180</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_431">
+          <pose>3.7795 -9.6378 0.8100 0 0 3.7001</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
+        <collision name="solid_432">
+          <pose>3.9909 -9.2402 0.9800 0 0 1.6057</pose>
+          <geometry><box><size>0.4300 0.0240 0.1550</size></box></geometry>
+        </collision>
     </link>
   </model>
 </sdf>

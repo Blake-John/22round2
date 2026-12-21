@@ -34,12 +34,37 @@ GROUND_TEX = os.path.join(WORLDS, "my_ground_plane", "materials", "textures")
 SDF_VERSION = "1.9" if "jazzy" in os.path.basename(PKG) else "1.7"
 
 ATLAS_W, ATLAS_H = 2048, 1024
+BUILD_ROOFS = False
+SCENE_COLLISIONS = []
 TILE_RECTS = {
     "win_plaster":   (0, 0, 448, 448),
     "win_plaster_b": (448, 0, 448, 448),
     "win_industrial": (0, 448, 768, 256),
     "win_small":     (768, 448, 256, 256),
+    "hazard":        (0, 720, 384, 64),
+    "flowerbox":     (400, 720, 512, 64),
+    "vent":          (928, 720, 176, 112),
+    "poster_a":      (0, 800, 128, 192),
+    "poster_b":      (144, 800, 128, 192),
+    "lamp_lens":     (288, 800, 64, 48),
+    "banner_a":      (352, 792, 128, 200),
+    "banner_b":      (480, 792, 128, 200),
+    "wayfind_a":     (624, 784, 256, 96),
+    "wayfind_b":     (624, 888, 256, 96),
+    "scoreboard":    (1104, 784, 384, 176),
+    "bay_1":         (1504, 784, 96, 64),
+    "bay_2":         (1616, 784, 96, 64),
+    "bay_3":         (1728, 784, 96, 64),
+    "floor_ids":     (1504, 880, 520, 72),
+    "ev_screen":     (1104, 960, 96, 64),
+    "lily_pink":     (1216, 960, 96, 64),
+    "lily_white":    (1328, 960, 96, 64),
+    "petal_pink":    (1254, 986, 10, 10),
+    "petal_white":   (1366, 986, 10, 10),
+    "petal_yellow":  (1261, 988, 8, 8),
 }
+for _fi, _fn in enumerate(("floor_a", "floor_b", "floor_c", "floor_wh", "floor_b2")):
+    TILE_RECTS[_fn] = (1504 + _fi * 104, 880, 104, 72)
 SIGNS = [
     ("sign_a", "A栋  BUILDING A", (34, 63, 96), (244, 241, 232), (108, 160, 200)),
     ("sign_b", "B栋  BUILDING B", (23, 82, 80), (244, 241, 232), (102, 184, 170)),
@@ -196,6 +221,214 @@ def build_atlas():
         d.rectangle([10, h - 42, w - 11, h - 14], fill=(198, 194, 182))
 
     make_tile("win_small", small_window)
+
+    def hazard(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(30, 29, 26))
+        for x in range(-h, w + h, 56):
+            d.polygon([(x, h), (x + 28, h), (x + 28 + h, 0), (x + h, 0)],
+                      fill=(232, 185, 56))
+
+    make_tile("hazard", hazard)
+
+    def flowerbox(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(48, 82, 44))
+        rnd = random.Random(20261221)
+        for _ in range(32):
+            cx = rnd.randint(14, w - 14)
+            cy = rnd.randint(8, h - 10)
+            rx = rnd.randint(10, 24)
+            ry = rnd.randint(6, 13)
+            col = rnd.choice([(62, 110, 48), (78, 128, 54), (42, 91, 45),
+                              (92, 139, 56)])
+            d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col)
+        for i in range(18):
+            cx = 18 + (i * 131) % (w - 36)
+            cy = 12 + (i * 47) % (h - 26)
+            col = ((228, 92, 92), (242, 196, 78), (244, 238, 222),
+                   (198, 130, 206))[i % 4]
+            d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=col)
+
+    make_tile("flowerbox", flowerbox)
+
+    def vent(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(50, 58, 64))
+        d.rectangle([7, 7, w - 8, h - 8], fill=(25, 30, 34))
+        for k in range(6):
+            y0 = 15 + k * 15
+            d.rectangle([12, y0, w - 13, y0 + 10], fill=(91, 102, 108))
+            d.line([(12, y0 + 11), (w - 13, y0 + 11)], fill=(20, 24, 27),
+                   width=2)
+        d.rectangle([w // 2 - 3, 10, w // 2 + 3, h - 11],
+                    fill=(58, 66, 72))
+
+    make_tile("vent", vent)
+
+    def poster(tile, d, accent, light):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(66, 64, 60))
+        d.rectangle([7, 7, w - 8, h - 8], fill=(232, 226, 212))
+        d.rectangle([7, 7, w - 8, 42], fill=accent)
+        d.rectangle([20, 16, w - 21, 25], fill=(242, 238, 226))
+        d.rectangle([20, 30, w - 52, 36], fill=light)
+        d.rectangle([18, 54, w - 19, 112], fill=light)
+        d.polygon([(18, 112), (w - 19, 112), (w - 19, 86), (92, 68),
+                   (48, 96), (18, 82)], fill=accent)
+        for k, yy in enumerate((126, 140, 154, 170)):
+            d.rectangle([20, yy, w - 20 - (k % 2) * 26, yy + 7],
+                        fill=(132, 128, 118))
+
+    make_tile("poster_a",
+              lambda tile, d: poster(tile, d, (46, 98, 134), (178, 208, 218)))
+    make_tile("poster_b",
+              lambda tile, d: poster(tile, d, (140, 68, 54), (218, 188, 152)))
+
+    def lamp_lens(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(54, 58, 60))
+        d.rectangle([5, 5, w - 6, h - 6], fill=(252, 236, 166))
+        d.rectangle([12, 11, w - 13, h - 12], fill=(255, 250, 218))
+
+    make_tile("lamp_lens", lamp_lens)
+
+    def banner(tile, d, dark, light, accent):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=dark)
+        d.rectangle([6, 6, w - 7, h - 7], outline=light, width=4)
+        d.rectangle([14, 14, w - 15, 46], fill=accent)
+        d.ellipse([w // 2 - 26, 66, w // 2 + 26, 118], fill=light)
+        d.polygon([(w // 2, 72), (w // 2 - 16, 100), (w // 2 - 4, 100),
+                   (w // 2 - 10, 124), (w // 2 + 18, 92),
+                   (w // 2 + 4, 92), (w // 2 + 12, 72)], fill=dark)
+        for k in range(4):
+            yy = 140 + k * 12
+            d.line([(18, yy), (w - 18, yy + (k % 2) * 4)], fill=light, width=4)
+        d.rectangle([18, h - 24, w - 19, h - 12], fill=accent)
+
+    make_tile("banner_a",
+              lambda tile, d: banner(tile, d, (24, 46, 60), (232, 232, 220), (62, 132, 150)))
+    make_tile("banner_b",
+              lambda tile, d: banner(tile, d, (64, 38, 38), (240, 232, 214), (184, 104, 62)))
+
+    def wayfind(tile, d, bg, accent, arrow_sign):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=bg)
+        d.rectangle([4, 4, w - 5, h - 5], outline=(232, 234, 228), width=3)
+        d.rectangle([10, 10, 20, h - 11], fill=accent)
+        cy = h // 2
+        if arrow_sign > 0:
+            d.rectangle([64, cy - 8, 154, cy + 8], fill=(238, 238, 228))
+            d.polygon([(154, cy - 24), (198, cy), (154, cy + 24)],
+                      fill=(238, 238, 228))
+            d.rectangle([34, cy - 22, 54, cy + 22], fill=accent)
+        else:
+            d.rectangle([98, cy - 8, 188, cy + 8], fill=(238, 238, 228))
+            d.polygon([(98, cy - 24), (54, cy), (98, cy + 24)],
+                      fill=(238, 238, 228))
+            d.rectangle([198, cy - 22, 218, cy + 22], fill=accent)
+        d.rectangle([28, 16, 40, 28], fill=(210, 212, 204))
+        d.rectangle([216, h - 30, 228, h - 18], fill=(210, 212, 204))
+
+    make_tile("wayfind_a",
+              lambda tile, d: wayfind(tile, d, (34, 54, 62), (92, 162, 178), 1))
+    make_tile("wayfind_b",
+              lambda tile, d: wayfind(tile, d, (46, 64, 52), (184, 152, 76), -1))
+
+    def scoreboard(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(38, 45, 48))
+        d.rectangle([8, 8, w - 9, h - 9], fill=(20, 31, 29))
+        d.rectangle([20, 18, w - 21, 44], fill=(34, 62, 48))
+        for k in range(8):
+            x0 = 26 + k * 42
+            d.rectangle([x0, 26, x0 + 24, 36], fill=(106, 146, 104))
+        f_word = cjk_font(30)
+        f_score = cjk_font(46)
+        cy = h // 2 + 12
+        d.text((56, cy), "HOME", font=f_word, fill=(242, 236, 212),
+               anchor="mm")
+        d.text((w // 2, cy), "0 : 0", font=f_score, fill=(242, 236, 212),
+               anchor="mm")
+        d.text((w - 58, cy), "GUEST", font=f_word, fill=(242, 236, 212),
+               anchor="mm")
+        d.rectangle([16, h - 26, w - 17, h - 14], fill=(128, 56, 46))
+
+    make_tile("scoreboard", scoreboard)
+
+    def bay_number(tile, d, label):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(74, 76, 77))
+        rnd = random.Random(7100 + int(label))
+        for _ in range(70):
+            x = rnd.randint(2, w - 3)
+            y = rnd.randint(2, h - 3)
+            c = rnd.randint(62, 86)
+            d.point((x, y), fill=(c, c + 1, c + 1))
+        font = cjk_font(46)
+        d.text((w // 2, h // 2 + 1), label, font=font,
+               fill=(226, 226, 216), anchor="mm")
+
+    make_tile("bay_1", lambda tile, d: bay_number(tile, d, "01"))
+    make_tile("bay_2", lambda tile, d: bay_number(tile, d, "02"))
+    make_tile("bay_3", lambda tile, d: bay_number(tile, d, "03"))
+
+    def floor_ids(tile, d):
+        w, h = tile.size
+        labels = ("A 栋", "B 栋", "C 栋", "仓储", "B2")
+        bgs = ((186, 200, 211), (185, 205, 195), (212, 194, 190),
+               (197, 200, 203), (207, 199, 182))
+        accents = ((58, 94, 122), (48, 104, 94), (124, 62, 54),
+                   (70, 78, 86), (96, 86, 54))
+        font = cjk_font(28)
+        for i, label in enumerate(labels):
+            x0 = i * 104
+            d.rectangle([x0, 0, x0 + 103, h - 1], fill=bgs[i])
+            d.rectangle([x0 + 3, 3, x0 + 100, h - 4],
+                        outline=tuple(max(0, v - 34) for v in bgs[i]), width=2)
+            d.rectangle([x0 + 8, 8, x0 + 14, h - 9], fill=accents[i])
+            d.text((x0 + 60, h // 2), label, font=font,
+                   fill=(66, 76, 84), anchor="mm")
+
+    make_tile("floor_ids", floor_ids)
+
+    def ev_screen(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(21, 28, 31))
+        d.rectangle([4, 4, w - 5, h - 5], outline=(74, 92, 98), width=2)
+        d.polygon([(54, 8), (30, 34), (46, 34), (38, 57), (68, 28),
+                   (51, 28), (60, 8)], fill=(244, 214, 94))
+        d.rectangle([10, h - 13, 32, h - 7], fill=(86, 184, 122))
+
+    make_tile("ev_screen", ev_screen)
+
+    def water_lily(tile, d, petal, petal_light):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(149, 214, 243))
+        for k in range(3):
+            d.arc([6 + k * 8, 8 + k * 4, 40 + k * 8, 30 + k * 4],
+                  205, 325, fill=(181, 228, 247), width=2)
+        d.ellipse([10, 15, 86, 50], fill=(54, 114, 58))
+        d.ellipse([14, 18, 82, 47], fill=(72, 138, 64))
+        d.polygon([(82, 32), (60, 27), (60, 36)], fill=(149, 214, 243))
+        cx, cy = 49, 32
+        for k in range(6):
+            a = math.pi * 2 * k / 6.0
+            px = cx + 11 * math.cos(a)
+            py = cy + 7 * math.sin(a)
+            d.ellipse([px - 8, py - 5, px + 8, py + 5], fill=petal)
+        for k in range(5):
+            a = math.pi * 2 * (k + 0.5) / 5.0
+            px = cx + 6 * math.cos(a)
+            py = cy + 4 * math.sin(a)
+            d.ellipse([px - 5, py - 3, px + 5, py + 3], fill=petal_light)
+        d.ellipse([cx - 5, cy - 4, cx + 5, cy + 4], fill=(242, 204, 78))
+
+    make_tile("lily_pink",
+              lambda tile, d: water_lily(tile, d, (234, 132, 168), (248, 190, 208)))
+    make_tile("lily_white",
+              lambda tile, d: water_lily(tile, d, (242, 240, 230), (252, 250, 242)))
 
     d = ImageDraw.Draw(im)
     for name, text, bg, fg, accent in SIGNS:
@@ -503,7 +736,32 @@ def add_quad_oriented(b, pts, want):
     b.add(pts)
 
 
-def add_wall_box(b, w, s, t0, t1, n0, n1, z0, z1):
+def register_collision_box(cx, cy, cz, sx, sy, sz, yaw, kind="detail"):
+    if sx < 1e-4 or sy < 1e-4 or sz < 1e-4:
+        return
+    SCENE_COLLISIONS.append({
+        "x": cx, "y": cy, "z": cz,
+        "sx": sx, "sy": sy, "sz": sz,
+        "yaw": yaw, "kind": kind,
+    })
+
+
+def register_wall_collision(w, s, t0, t1, n0, n1, z0, z1, kind="detail"):
+    ux, uy = w["u"]
+    nx, ny = w["nl"][0] * s, w["nl"][1] * s
+    tm = (t0 + t1) / 2.0
+    nm = (n0 + n1) / 2.0
+    register_collision_box(
+        w["x"] + ux * tm + nx * nm,
+        w["y"] + uy * tm + ny * nm,
+        (z0 + z1) / 2.0,
+        abs(t1 - t0), abs(n1 - n0), abs(z1 - z0),
+        w["yaw"], kind,
+    )
+
+
+def add_wall_box(b, w, s, t0, t1, n0, n1, z0, z1,
+                 collide=False, col_kind="detail"):
     """沿墙面局部坐标生成闭合盒：t 沿墙，n 沿 s 侧法线（可负=跨墙厚）。"""
     ux, uy = w["u"]
     nx, ny = w["nl"][0] * s, w["nl"][1] * s
@@ -528,9 +786,12 @@ def add_wall_box(b, w, s, t0, t1, n0, n1, z0, z1):
     ]
     for pts, want in faces:
         add_quad_oriented(b, pts, want)
+    if collide:
+        register_wall_collision(w, s, t0, t1, n0, n1, z0, z1, col_kind)
 
 
-def add_abs_box(b, x0, x1, y0, y1, z0, z1):
+def add_abs_box(b, x0, x1, y0, y1, z0, z1,
+                collide=False, col_kind="detail"):
     """世界坐标轴对齐闭合盒。"""
     p = {
         0: (x0, y0, z0), 1: (x1, y0, z0), 2: (x1, y1, z0), 3: (x0, y1, z0),
@@ -546,6 +807,117 @@ def add_abs_box(b, x0, x1, y0, y1, z0, z1):
     ]
     for idx, want in faces:
         add_quad_oriented(b, tuple(p[i] for i in idx), want)
+    if collide:
+        register_collision_box(
+            (x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0,
+            abs(x1 - x0), abs(y1 - y0), abs(z1 - z0), 0.0, col_kind)
+
+
+def add_wall_quad_tiled(b, w, s, t0, t1, n, z0, z1, tile_name):
+    rect = TILE_RECTS[tile_name]
+    width = abs(t1 - t0)
+    height = abs(z1 - z0)
+    aspect = rect[2] / float(rect[3])
+    nseg = max(1, int(round(width / max(1e-6, height * aspect))))
+    step = width / nseg
+    for i in range(nseg):
+        tc = t0 + (i + 0.5) * step
+        add_wall_quad(b, w, s, tc, step, z0, z1, n,
+                      tile=tile_uv(rect))
+
+
+def add_oriented_quad_uv(b, pts, want, tile_name):
+    p0, p1, p2 = pts[0], pts[1], pts[2]
+    e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+    e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+    nx = e1[1] * e2[2] - e1[2] * e2[1]
+    ny = e1[2] * e2[0] - e1[0] * e2[2]
+    nz = e1[0] * e2[1] - e1[1] * e2[0]
+    if nx * want[0] + ny * want[1] + nz * want[2] < 0:
+        pts = tuple(reversed(pts))
+    u0, v0, u1, v1 = tile_uv(TILE_RECTS[tile_name])
+    b.add(tuple(pts), uv=((u0, v0), (u1, v0), (u1, v1), (u0, v1)))
+
+
+def add_uv_quad(b, pts, want, tile_name):
+    """带图集 UV 的四边形；翻面时同时反转 UV 顺序，保持贴图方向不镜像。"""
+    add_uv_quad_rect(b, pts, want, TILE_RECTS[tile_name])
+
+
+def add_uv_quad_rect(b, pts, want, rect):
+    p0, p1, p2 = pts[0], pts[1], pts[2]
+    e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+    e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+    nx = e1[1] * e2[2] - e1[2] * e2[1]
+    ny = e1[2] * e2[0] - e1[0] * e2[2]
+    nz = e1[0] * e2[1] - e1[1] * e2[0]
+    u0, v0, u1, v1 = tile_uv(rect)
+    uvs = ((u0, v0), (u1, v0), (u1, v1), (u0, v1))
+    if nx * want[0] + ny * want[1] + nz * want[2] < 0:
+        pts = tuple(reversed(pts))
+        uvs = tuple(reversed(uvs))
+    b.add(tuple(pts), uv=uvs)
+
+
+def campus_point(cx, cy, yaw, lx, ly):
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    vx, vy = -uy, ux
+    return cx + ux * lx + vx * ly, cy + uy * lx + vy * ly
+
+
+def register_local_collision(cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1,
+                             kind="detail"):
+    lx = (lx0 + lx1) / 2.0
+    ly = (ly0 + ly1) / 2.0
+    wx, wy = campus_point(cx, cy, yaw, lx, ly)
+    register_collision_box(
+        wx, wy, (z0 + z1) / 2.0,
+        abs(lx1 - lx0), abs(ly1 - ly0), abs(z1 - z0), yaw, kind)
+
+
+def add_campus_box(b, cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1,
+                   collide=False, col_kind="detail"):
+    """以 (cx,cy,yaw) 为局部原点的旋转闭合盒。"""
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    vx, vy = -uy, ux
+
+    def pt(lx, ly, z):
+        return (cx + ux * lx + vx * ly, cy + uy * lx + vy * ly, z)
+
+    faces = [
+        ((pt(lx0, ly0, z0), pt(lx0, ly1, z0), pt(lx0, ly1, z1), pt(lx0, ly0, z1)),
+         (-ux, -uy, 0.0)),
+        ((pt(lx1, ly0, z0), pt(lx1, ly1, z0), pt(lx1, ly1, z1), pt(lx1, ly0, z1)),
+         (ux, uy, 0.0)),
+        ((pt(lx0, ly0, z0), pt(lx1, ly0, z0), pt(lx1, ly0, z1), pt(lx0, ly0, z1)),
+         (-vx, -vy, 0.0)),
+        ((pt(lx0, ly1, z0), pt(lx1, ly1, z0), pt(lx1, ly1, z1), pt(lx0, ly1, z1)),
+         (vx, vy, 0.0)),
+        ((pt(lx0, ly0, z0), pt(lx1, ly0, z0), pt(lx1, ly1, z0), pt(lx0, ly1, z0)),
+         (0.0, 0.0, -1.0)),
+        ((pt(lx0, ly0, z1), pt(lx1, ly0, z1), pt(lx1, ly1, z1), pt(lx0, ly1, z1)),
+         (0.0, 0.0, 1.0)),
+    ]
+    for pts, want in faces:
+        add_quad_oriented(b, pts, want)
+    if collide:
+        register_local_collision(cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1,
+                                 col_kind)
+
+
+def add_campus_quad_plane(b, cx, cy, yaw, pts_local, want_local, tile_name):
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    vx, vy = -uy, ux
+    pts = tuple((cx + ux * lx + vx * ly, cy + uy * lx + vy * ly, z)
+                for lx, ly, z in pts_local)
+    wx = ux * want_local[0] + vx * want_local[1]
+    wy = uy * want_local[0] + vy * want_local[1]
+    add_uv_quad(b, pts, (wx, wy, want_local[2]), tile_name)
+
+
+def add_campus_quad_h(b, cx, cy, yaw, lx0, lx1, ly0, ly1, z, tile_name):
+    pts = ((lx0, ly0, z), (lx1, ly0, z), (lx1, ly1, z), (lx0, ly1, z))
+    add_campus_quad_plane(b, cx, cy, yaw, pts, (0.0, 0.0, 1.0), tile_name)
 
 
 def sample_style(w, s, base_np, W, H):
@@ -581,7 +953,7 @@ def add_window_boxes(w, s, b_trim, tc, win_w, z0, z1):
                      0.078, 0.120, z0, z1)
 
 
-def add_windows(w, s, style, b_details, b_trim):
+def add_windows(w, s, style, b_details, b_trim, windows=None):
     if style == "exterior":
         L = w["L"]
         if L < 0.68:
@@ -592,6 +964,10 @@ def add_windows(w, s, style, b_details, b_trim):
                 add_wall_quad(b_details, w, s, 0.0, win_w, 0.64, 1.14, 0.086,
                               tile=tile_uv(TILE_RECTS["win_small"]))
                 add_window_boxes(w, s, b_trim, 0.0, win_w, 0.64, 1.14)
+                if windows is not None:
+                    windows.append({"w": w, "s": s, "style": style,
+                                    "tc": 0.0, "win_w": win_w,
+                                    "z0": 0.64, "z1": 1.14})
             return
         usable = L - 0.52
         n = max(1, int(round(usable / 1.72)))
@@ -605,6 +981,10 @@ def add_windows(w, s, style, b_details, b_trim):
             add_wall_quad(b_details, w, s, tc, win_w, 0.56, 1.46, 0.086,
                           tile=tile_uv(tile))
             add_window_boxes(w, s, b_trim, tc, win_w, 0.56, 1.46)
+            if windows is not None:
+                windows.append({"w": w, "s": s, "style": style,
+                                "tc": tc, "win_w": win_w,
+                                "z0": 0.56, "z1": 1.46})
     elif style == "warehouse_ext":
         L = w["L"]
         usable = L - 0.72
@@ -620,9 +1000,14 @@ def add_windows(w, s, style, b_details, b_trim):
             add_wall_quad(b_details, w, s, tc, win_w, 0.96, 1.32, 0.086,
                           tile=tile_uv(TILE_RECTS["win_industrial"]))
             add_window_boxes(w, s, b_trim, tc, win_w, 0.96, 1.32)
+            if windows is not None:
+                windows.append({"w": w, "s": s, "style": style,
+                                "tc": tc, "win_w": win_w,
+                                "z0": 0.96, "z1": 1.32})
 
 
 def add_signs(segments, b_details, base_np, W, H):
+    added = []
     defs = [
         ("Wall_22", -17.5, -0.13, (0, 1), 2.60, "sign_warehouse"),
         ("Wall_123", 22.90, 8.40, (1, 0), 2.15, "sign_b"),
@@ -653,6 +1038,9 @@ def add_signs(segments, b_details, base_np, W, H):
         h = width / 8.0
         add_wall_quad(b_details, w, s, tc, width, 1.50, 1.50 + h, 0.094,
                       tile=tile_uv(TILE_RECTS[tile_name]))
+        added.append({"w": w, "s": s, "tc": tc, "width": width,
+                      "z0": 1.50, "z1": 1.50 + h, "name": tile_name})
+    return added
 
 
 DOOR_SIGNS = {
@@ -770,22 +1158,26 @@ def add_door_portal(door, b_details, b_trim, b_accent, b_base, base_np, W, H):
     for sign in (-1, 1):
         tc = sign * (dw / 2.0 + 0.065)
         add_wall_box(b_trim, w, s, tc - 0.050, tc + 0.050,
-                     0.072, 0.155, 0.0, dh + 0.06)
+                     0.072, 0.155, 0.0, dh + 0.06,
+                     collide=True, col_kind="door_frame")
     add_wall_box(b_trim, w, s, -(dw / 2.0 + 0.115), dw / 2.0 + 0.115,
-                 0.072, 0.155, dh, dh + 0.06)
+                 0.072, 0.155, dh, dh + 0.06,
+                 collide=True, col_kind="door_frame")
     # 门槛石（极薄，不阻挡通行视觉）
     add_wall_box(b_trim, w, s, -(dw / 2.0 + 0.20), dw / 2.0 + 0.20,
                  0.072, 0.42, 0.0, 0.016)
     # 雨棚（位于 2.0 m 洞口之上）
     cw = dw / 2.0 + 0.30
-    add_wall_box(b_accent, w, s, -cw, cw, 0.072, 0.50, 2.06, 2.13)
+    add_wall_box(b_accent, w, s, -cw, cw, 0.072, 0.50, 2.06, 2.13,
+                 collide=True, col_kind="canopy")
     add_wall_box(b_trim, w, s, -cw - 0.015, cw + 0.015,
-                 0.49, 0.525, 2.052, 2.138)
+                 0.49, 0.525, 2.052, 2.138, collide=True, col_kind="canopy")
     # 雨棚牛腿（位于洞口两侧之外）
     for sign in (-1, 1):
         tc = sign * (dw / 2.0 + 0.18)
         add_wall_box(b_trim, w, s, tc - 0.035, tc + 0.035,
-                     0.072, 0.30, 1.93, 2.06)
+                     0.072, 0.30, 1.93, 2.06,
+                     collide=True, col_kind="canopy_bracket")
     # 门头标识牌（装在雨棚前缘上方）
     spec = DOOR_SIGNS.get(door["name"])
     if spec is not None:
@@ -793,7 +1185,8 @@ def add_door_portal(door, b_details, b_trim, b_accent, b_base, base_np, W, H):
         sw = max(0.80, min(sw, cw * 2.0 - 0.12))
         sh = sw / 8.0
         add_wall_box(b_trim, w, s, -sw / 2.0 - 0.04, sw / 2.0 + 0.04,
-                     0.50, 0.536, 2.035, 2.035 + sh + 0.055)
+                     0.50, 0.536, 2.035, 2.035 + sh + 0.055,
+                     collide=True, col_kind="door_sign")
         add_wall_quad(b_details, w, s, 0.0, sw, 2.06, 2.06 + sh, 0.538,
                       tile=tile_uv(TILE_RECTS[tile_name]))
 
@@ -1024,25 +1417,756 @@ def add_downspouts_and_units(segments, doors, base_np, W, H, b_base, b_trim):
     pipe_cands.sort(key=lambda t: (t[0], t[1]))
     stride = max(1, len(pipe_cands) // 14)
     selected = pipe_cands[::stride][:14]
+    pipe_entries = []
     for _px, _py, w, s, tc in selected:
         add_wall_box(b_base, w, s, tc - 0.035, tc + 0.035,
-                     0.085, 0.140, 0.18, 2.50)
+                     0.085, 0.140, 0.18, 2.50,
+                     collide=True, col_kind="downspout")
         add_wall_box(b_base, w, s, tc - 0.055, tc + 0.055,
-                     0.085, 0.175, 2.42, 2.52)
+                     0.085, 0.175, 2.42, 2.52,
+                     collide=True, col_kind="downspout")
         for z in (0.85, 1.70):
             add_wall_box(b_trim, w, s, tc - 0.052, tc + 0.052,
                          0.078, 0.145, z - 0.025, z + 0.025)
+        pipe_entries.append({"w": w, "s": s, "tc": tc, "half": 0.06})
     ac_cands.sort(key=lambda t: (t[0], t[1]))
     stride = max(1, len(ac_cands) // 5)
     ac_sel = ac_cands[::stride][:5]
+    ac_entries = []
     for _px, _py, w, s, tc in ac_sel:
         add_wall_box(b_trim, w, s, tc - 0.23, tc + 0.23,
-                     0.078, 0.260, 1.94, 2.30)
+                     0.078, 0.260, 1.94, 2.30,
+                     collide=True, col_kind="wall_ac")
         add_wall_box(b_base, w, s, tc - 0.19, tc + 0.19,
-                     0.258, 0.275, 1.98, 2.26)
+                     0.258, 0.275, 1.98, 2.26,
+                     collide=True, col_kind="wall_ac")
         add_wall_box(b_base, w, s, tc - 0.23, tc + 0.23,
-                     0.078, 0.235, 1.91, 1.94)
-    return len(selected), len(ac_sel)
+                     0.078, 0.235, 1.91, 1.94,
+                     collide=True, col_kind="wall_ac")
+        ac_entries.append({"w": w, "s": s, "tc": tc, "half": 0.24})
+    return len(selected), len(ac_sel), pipe_entries, ac_entries
+
+
+def existing_blocked(existing, w, s, t0, t1, pad=0.06):
+    for e in existing:
+        if e["w"]["id"] != w["id"] or e["s"] != s:
+            continue
+        if min(t1, e["tc"] + e["half"] + pad) > max(t0, e["tc"] - e["half"] - pad):
+            return True
+    return False
+
+
+def select_even(items, n):
+    if n <= 0:
+        return []
+    if len(items) <= n:
+        return list(items)
+    if n == 1:
+        return [items[len(items) // 2]]
+    idxs = sorted({int(round(k * (len(items) - 1) / float(n - 1)))
+                   for k in range(n)})
+    return [items[i] for i in idxs]
+
+
+def seg_gaps(w, intervals, margin=0.12, edge=0.22):
+    occ = sorted((tc - hw - margin, tc + hw + margin)
+                 for tc, hw in intervals)
+    lo = -w["L"] / 2.0 + edge
+    hi = w["L"] / 2.0 - edge
+    gaps = []
+    cur = lo
+    for a, b in occ:
+        a = max(a, lo)
+        b = min(b, hi)
+        if b <= a:
+            continue
+        if a > cur + 1e-4:
+            gaps.append((cur, a))
+        cur = max(cur, b)
+    if cur < hi - 1e-4:
+        gaps.append((cur, hi))
+    return gaps
+
+
+def add_awning(b_accent, b_trim, w, s, tc, win_w, z1):
+    proj = 0.30
+    drop = 0.12
+    thick = 0.028
+    t0 = tc - win_w / 2.0 - 0.09
+    t1 = tc + win_w / 2.0 + 0.09
+    n0 = 0.078
+    n1 = n0 + proj
+    zh = z1 + 0.15
+    zl = zh - drop
+    ux, uy = w["u"]
+    nx, ny = w["nl"][0] * s, w["nl"][1] * s
+
+    def pt(t, n, z):
+        return (w["x"] + ux * t + nx * n,
+                w["y"] + uy * t + ny * n, z)
+
+    top = (pt(t0, n0, zh), pt(t1, n0, zh),
+           pt(t1, n1, zl), pt(t0, n1, zl))
+    bot = (pt(t0, n0, zh - thick), pt(t1, n0, zh - thick),
+           pt(t1, n1, zl - thick), pt(t0, n1, zl - thick))
+    front = (pt(t0, n1, zl - thick), pt(t1, n1, zl - thick),
+             pt(t1, n1, zl), pt(t0, n1, zl))
+    side0 = (pt(t0, n0, zh - thick), pt(t0, n1, zl - thick),
+             pt(t0, n1, zl), pt(t0, n0, zh))
+    side1 = (pt(t1, n0, zh - thick), pt(t1, n1, zl - thick),
+             pt(t1, n1, zl), pt(t1, n0, zh))
+    add_quad_oriented(b_accent, top, (nx * 0.45, ny * 0.45, 1.0))
+    add_quad_oriented(b_accent, bot, (-nx * 0.45, -ny * 0.45, -1.0))
+    add_quad_oriented(b_trim, front, (nx, ny, 0.0))
+    add_quad_oriented(b_accent, side0, (-ux, -uy, 0.0))
+    add_quad_oriented(b_accent, side1, (ux, uy, 0.0))
+    # 前缘垂帘，使遮阳篷在低机位也能看清
+    add_wall_box(b_accent, w, s, t0, t1, n1 - 0.012, n1,
+                 zl - 0.09, zl)
+    register_wall_collision(w, s, t0, t1, n0, n1,
+                            zl - 0.09, zh, "awning")
+
+
+def add_roller_door(d, b_details, b_trim, b_base):
+    w = d
+    s = d["s_out"]
+    dw = d["door_w"]
+    hw = dw / 2.0
+    # 上方卷帘箱（位于雨棚/门头牌上方、檐口下方）
+    add_wall_box(b_base, w, s, -(hw + 0.20), hw + 0.20,
+                 0.078, 0.245, 2.29, 2.41,
+                 collide=True, col_kind="roller_housing")
+    for sign in (-1, 1):
+        tc = sign * (hw + 0.21)
+        add_wall_box(b_trim, w, s, tc - 0.018, tc + 0.018,
+                     0.078, 0.255, 2.275, 2.415,
+                     collide=True, col_kind="roller_housing")
+    add_wall_quad_tiled(b_details, w, s, -(hw + 0.15), hw + 0.15,
+                        0.247, 2.315, 2.395, "hazard")
+    # 门头下沿警示带
+    add_wall_quad_tiled(b_details, w, s, -(hw + 0.10), hw + 0.10,
+                        0.157, 2.006, 2.056, "hazard")
+    # 两侧导轨（洞口净宽之外）
+    for sign in (-1, 1):
+        tc = sign * (hw + 0.155)
+        add_wall_box(b_base, w, s, tc - 0.025, tc + 0.025,
+                     0.078, 0.145, 0.0, 2.0,
+                     collide=True, col_kind="roller_guide")
+    # 装卸口两侧防撞垫
+    bw = 0.24 if dw > 1.5 else 0.18
+    for sign in (-1, 1):
+        tc = sign * (hw + 0.36)
+        add_wall_box(b_base, w, s, tc - bw / 2.0, tc + bw / 2.0,
+                     0.078, 0.225, 0.30, 0.68,
+                     collide=True, col_kind="dock_bumper")
+        add_wall_box(b_trim, w, s, tc - bw / 2.0 - 0.01,
+                     tc + bw / 2.0 + 0.01, 0.078, 0.235,
+                     0.66, 0.70, collide=True, col_kind="dock_bumper")
+
+
+def add_door_batch_details(doors, b_details, b_trim, b_accent, b_base):
+    for d in doors:
+        w = d
+        s = d["s_out"]
+        dw = d["door_w"]
+        dh = d["door_h"]
+        # 门外地面门垫（薄贴面，行走/通行无障碍，不加碰撞）
+        add_wall_box(b_base, w, s, -(dw / 2.0 - 0.02), dw / 2.0 - 0.02,
+                     0.43, 0.80, 0.0, 0.006)
+        add_wall_box(b_accent, w, s, -(dw / 2.0 - 0.08), dw / 2.0 - 0.08,
+                     0.47, 0.76, 0.006, 0.009)
+        # 雨棚下方两盏灯（灯壳 + 发光罩）
+        ux, uy = w["u"]
+        nx, ny = w["nl"][0] * s, w["nl"][1] * s
+        for sign in (-1, 1):
+            tc = sign * (dw * 0.24)
+            add_wall_box(b_base, w, s, tc - 0.09, tc + 0.09,
+                         0.35, 0.46, 2.025, 2.060,
+                         collide=True, col_kind="canopy_light")
+
+            def pt(t, n, z):
+                return (w["x"] + ux * t + nx * n,
+                        w["y"] + uy * t + ny * n, z)
+
+            pts = (pt(tc - 0.07, 0.37, 2.023),
+                   pt(tc + 0.07, 0.37, 2.023),
+                   pt(tc + 0.07, 0.44, 2.023),
+                   pt(tc - 0.07, 0.44, 2.023))
+            add_oriented_quad_uv(b_details, pts, (0.0, 0.0, -1.0),
+                                 "lamp_lens")
+        if d["name"] in ("Wall_108", "Wall_111", "Wall_118"):
+            for sign in (-1, 1):
+                tc = sign * (dw / 2.0 + 0.105)
+                n0, n1 = 0.10, 0.46
+                z0, z1 = 0.04, dh - 0.04
+                add_wall_box(b_accent, w, s, tc - 0.0175, tc + 0.0175,
+                             n0, n1, z0, z1)
+                for fsign in (-1, 1):
+                    tf = tc + fsign * 0.0175
+                    ta, tb = sorted((tf, tf + fsign * 0.008))
+                    add_wall_box(b_trim, w, s, ta, tb,
+                                 n0 + 0.06, n1 - 0.05,
+                                 z0 + 0.20, z1 - 0.18)
+                    add_wall_box(b_trim, w, s, ta, tb,
+                                 n0 + 0.02, n1 - 0.02,
+                                 z0 + 0.04, z0 + 0.22)
+                face = tc - sign * 0.0175
+                ha, hb = sorted((face, face - sign * 0.035))
+                add_wall_box(b_base, w, s, ha, hb,
+                             n1 - 0.10, n1 - 0.04, 0.96, 1.14)
+                for z in (0.28, 0.96, 1.64):
+                    add_wall_box(b_base, w, s, tc - 0.024, tc + 0.024,
+                                 n0 - 0.005, n0 + 0.06,
+                                 z - 0.045, z + 0.045)
+                ca, cb = sorted((tc + sign * 0.0175,
+                                 tc - sign * 0.0525))
+                ca = min(ca, tc - 0.032)
+                cb = max(cb, tc + 0.032)
+                register_wall_collision(w, s, ca, cb, n0, n1,
+                                        z0, z1, "door_leaf")
+        elif d["name"] in ("Wall_12", "Wall_18"):
+            add_roller_door(d, b_details, b_trim, b_base)
+
+
+def add_window_batch_details(windows, wall_signs, segments, existing,
+                             base_np, W, H, b_details, b_trim,
+                             b_accent, b_base):
+    sign_walls = {r["w"]["name"] for r in wall_signs}
+    stats = {"awnings": 0, "flowerboxes": 0, "shutters": 0,
+             "posters": 0, "pilasters": 0, "quoins": 0}
+    ext_wins = [r for r in windows
+                if r["style"] == "exterior" and r["win_w"] >= 0.60]
+    ext_wins.sort(key=lambda r: (r["w"]["id"], round(r["tc"], 3)))
+
+    # 1) 遮阳篷（避开挂墙标识牌所在墙）
+    aw_pool = [r for r in ext_wins if r["w"]["name"] not in sign_walls]
+    used = set()
+    for r in select_even(aw_pool, 12):
+        w, s = r["w"], r["s"]
+        add_awning(b_accent, b_trim, w, s, r["tc"], r["win_w"], r["z1"])
+        used.add((w["id"], s, round(r["tc"], 3)))
+        stats["awnings"] += 1
+
+    # 2) 窗下花箱
+    fl_pool = [r for r in ext_wins
+               if (r["w"]["id"], r["s"], round(r["tc"], 3)) not in used]
+    for r in select_even(fl_pool, 10):
+        w, s, tc, win_w = r["w"], r["s"], r["tc"], r["win_w"]
+        th = win_w / 2.0 + 0.04
+        n0, n1 = 0.078, 0.225
+        z0, z1 = r["z0"] - 0.20, r["z0"] - 0.045
+        add_wall_box(b_trim, w, s, tc - th, tc + th, n0, n1, z0, z1,
+                     collide=True, col_kind="flowerbox")
+        add_wall_box(b_base, w, s, tc - th + 0.03, tc + th - 0.03,
+                     n0 + 0.03, n1 - 0.03, z1, z1 + 0.012)
+        add_wall_quad(b_details, w, s, tc, win_w,
+                      z0 + 0.012, z1 - 0.008, n1 + 0.004,
+                      tile=tile_uv(TILE_RECTS["flowerbox"]))
+        used.add((w["id"], s, round(tc, 3)))
+        stats["flowerboxes"] += 1
+
+    # 3) 窗侧百叶/窗扇
+    sh_pool = [r for r in ext_wins
+               if (r["w"]["id"], r["s"], round(r["tc"], 3)) not in used]
+    for r in select_even(sh_pool, 10):
+        w, s, tc, win_w = r["w"], r["s"], r["tc"], r["win_w"]
+        for sign in (-1, 1):
+            t_c = tc + sign * (win_w / 2.0 + 0.10)
+            add_wall_box(b_accent, w, s, t_c - 0.07, t_c + 0.07,
+                         0.078, 0.118, r["z0"] - 0.02, r["z1"] + 0.02,
+                         collide=True, col_kind="shutter")
+            add_wall_box(b_trim, w, s, t_c - 0.045, t_c + 0.045,
+                         0.118, 0.124,
+                         (r["z0"] + r["z1"]) / 2.0 - 0.03,
+                         (r["z0"] + r["z1"]) / 2.0 + 0.03)
+        used.add((w["id"], s, round(tc, 3)))
+        stats["shutters"] += 1
+
+    # 按墙/侧汇总窗洞区间，用于空白处公告栏与竖向装饰条
+    win_map = {}
+    for rec in windows:
+        win_map.setdefault((rec["w"]["id"], rec["s"]), []).append(
+            (rec["tc"], rec["win_w"] / 2.0))
+    poster_places = []
+    for w in segments:
+        if w["L"] < 0.9 or w["name"] in sign_walls:
+            continue
+        for s in (1, -1):
+            if sample_style(w, s, base_np, W, H) != "exterior":
+                continue
+            intervals = win_map.get((w["id"], s), [])
+            for ga, gb in seg_gaps(w, intervals, margin=0.12, edge=0.22):
+                glen = gb - ga
+                if glen < 0.58:
+                    continue
+                poster_places.append({"w": w, "s": s,
+                                      "tc": (ga + gb) / 2.0,
+                                      "avail": glen})
+    poster_places.sort(key=lambda p: (-p["avail"], p["w"]["id"], p["s"]))
+    chosen_posters = []
+    for p in poster_places:
+        if len(chosen_posters) >= 3:
+            break
+        if any(c["w"]["id"] == p["w"]["id"] and c["s"] == p["s"]
+               for c in chosen_posters):
+            continue
+        chosen_posters.append(p)
+    for idx, p in enumerate(chosen_posters):
+        w, s, tc = p["w"], p["s"], p["tc"]
+        width = min(0.52, p["avail"] - 0.10)
+        z0 = 1.02
+        z1 = z0 + width * 1.5
+        if z1 > 1.84:
+            z1 = 1.84
+        add_wall_box(b_base, w, s, tc - width / 2.0, tc + width / 2.0,
+                     0.078, 0.125, z0, z1,
+                     collide=True, col_kind="poster_frame")
+        tile_name = "poster_a" if idx % 2 == 0 else "poster_b"
+        add_wall_quad(b_details, w, s, tc, width - 0.07,
+                      z0 + 0.035, z1 - 0.035, 0.128,
+                      tile=tile_uv(TILE_RECTS[tile_name]))
+        stats["posters"] += 1
+
+    # 窗间竖向装饰条
+    pil_places = []
+    for w in segments:
+        if w["L"] < 1.0 or w["name"] in sign_walls:
+            continue
+        for s in (1, -1):
+            if sample_style(w, s, base_np, W, H) != "exterior":
+                continue
+            intervals = win_map.get((w["id"], s), [])
+            for ga, gb in seg_gaps(w, intervals, margin=0.10, edge=0.20):
+                glen = gb - ga
+                if glen < 0.44:
+                    continue
+                tc = (ga + gb) / 2.0
+                if any(pp["w"]["id"] == w["id"] and pp["s"] == s
+                       and abs(pp["tc"] - tc) < 0.08 + pp["avail"] / 2.0
+                       for pp in chosen_posters):
+                    continue
+                if existing_blocked(existing, w, s, tc - 0.09, tc + 0.09):
+                    continue
+                pil_places.append({"w": w, "s": s, "tc": tc})
+    for p in select_even(pil_places, 8):
+        w, s, tc = p["w"], p["s"], p["tc"]
+        add_wall_box(b_trim, w, s, tc - 0.065, tc + 0.065,
+                     0.078, 0.145, 0.18, 2.34,
+                     collide=True, col_kind="pilaster")
+        stats["pilasters"] += 1
+
+    # 建筑转角石质隅柱：找彼此垂直且端点相接的外墙
+    ext_entries = []
+    for w in segments:
+        for s in (1, -1):
+            st = sample_style(w, s, base_np, W, H)
+            if st in ("exterior", "warehouse_ext"):
+                ext_entries.append((w, s))
+    quoin_cands = []
+    for w, s in ext_entries:
+        for end in (-1, 1):
+            px = w["x"] + w["u"][0] * end * w["L"] / 2.0
+            py = w["y"] + w["u"][1] * end * w["L"] / 2.0
+            for ow, os_ in ext_entries:
+                if ow["id"] == w["id"]:
+                    continue
+                if abs(w["u"][0] * ow["u"][0]
+                       + w["u"][1] * ow["u"][1]) > 0.5:
+                    continue
+                hit = False
+                for oe in (-1, 1):
+                    ox = ow["x"] + ow["u"][0] * oe * ow["L"] / 2.0
+                    oy = ow["y"] + ow["u"][1] * oe * ow["L"] / 2.0
+                    if math.hypot(px - ox, py - oy) < 0.35:
+                        hit = True
+                        break
+                if hit:
+                    quoin_cands.append((w, s, end))
+                    break
+    for w, s, end in select_even(quoin_cands, 16):
+        tc = end * (w["L"] / 2.0 - 0.11)
+        if existing_blocked(existing, w, s, tc - 0.12, tc + 0.12):
+            continue
+        add_wall_box(b_trim, w, s, tc - 0.09, tc + 0.09,
+                     0.078, 0.160, 0.18, 2.40,
+                     collide=True, col_kind="quoin")
+        stats["quoins"] += 1
+    return stats
+
+
+def add_warehouse_batch_details(segments, windows, existing, base_np, W, H,
+                                b_details, b_trim, b_base):
+    stats = {"wh_lamps": 0, "conduits": 0, "vents": 0}
+    wh = []
+    for w in segments:
+        for s in (1, -1):
+            if sample_style(w, s, base_np, W, H) == "warehouse_ext":
+                wh.append((w, s))
+    wh.sort(key=lambda e: (e[0]["id"], e[1]))
+    win_map = {}
+    for rec in windows:
+        win_map.setdefault((rec["w"]["id"], rec["s"]), []).append(
+            (rec["tc"], rec["win_w"] / 2.0))
+
+    # 仓库外墙灯（高 z，避开窗/信号/空调/落水管）
+    lamp_pool = []
+    for w, s in wh:
+        if w["L"] < 2.5:
+            continue
+        if existing_blocked(existing, w, s, -0.28, 0.28, pad=0.05):
+            continue
+        lamp_pool.append((w, s))
+    for w, s in select_even(lamp_pool, 4):
+        add_wall_box(b_base, w, s, -0.07, 0.07, 0.078, 0.12,
+                     2.10, 2.30, collide=True, col_kind="wall_light")
+        add_wall_box(b_base, w, s, -0.09, 0.09, 0.12, 0.235,
+                     2.18, 2.30, collide=True, col_kind="wall_light")
+        add_wall_quad(b_details, w, s, 0.0, 0.13, 2.20, 2.28, 0.237,
+                      tile=tile_uv(TILE_RECTS["lamp_lens"]))
+        existing.append({"w": w, "s": s, "tc": 0.0, "half": 0.12})
+        stats["wh_lamps"] += 1
+
+    # 水平线管 + 接线盒
+    conduit_pool = []
+    for w, s in wh:
+        if w["L"] < 2.6:
+            continue
+        t0 = -w["L"] / 2.0 + 0.30
+        t1 = w["L"] / 2.0 - 0.30
+        if existing_blocked(existing, w, s, t0, t1, pad=0.05):
+            continue
+        conduit_pool.append((w, s, t0, t1))
+    for w, s, t0, t1 in select_even(conduit_pool, 2):
+        add_wall_box(b_base, w, s, t0, t1, 0.078, 0.118,
+                     2.05, 2.10, collide=True, col_kind="conduit")
+        for frac in (0.32, 0.68):
+            tc = t0 + (t1 - t0) * frac
+            add_wall_box(b_base, w, s, tc - 0.09, tc + 0.09,
+                         0.078, 0.140, 1.98, 2.16,
+                         collide=True, col_kind="junction_box")
+        stats["conduits"] += 1
+
+    # 百叶通风口（放在仓库高窗之间的大空隙）
+    vent_count = 0
+    for w, s in wh:
+        if vent_count >= 3:
+            break
+        intervals = win_map.get((w["id"], s), [])
+        gaps = seg_gaps(w, intervals, margin=0.10, edge=0.24)
+        for ga, gb in sorted(gaps, key=lambda g: g[0] - g[1]):
+            glen = gb - ga
+            if glen < 0.85:
+                continue
+            tc = (ga + gb) / 2.0
+            width = min(0.72, glen - 0.14)
+            if existing_blocked(existing, w, s,
+                                tc - width / 2.0, tc + width / 2.0, pad=0.04):
+                continue
+            add_wall_box(b_base, w, s, tc - width / 2.0, tc + width / 2.0,
+                         0.078, 0.125, 1.41, 1.81,
+                         collide=True, col_kind="louver_vent")
+            add_wall_quad(b_details, w, s, tc, width - 0.05,
+                          1.44, 1.78, 0.128,
+                          tile=tile_uv(TILE_RECTS["vent"]))
+            existing.append({"w": w, "s": s, "tc": tc,
+                             "half": width / 2.0})
+            stats["vents"] += 1
+            vent_count += 1
+            break
+    return stats
+
+
+def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
+    """第二批校园细节：所有新增立体实体均带简化碰撞；平面贴片不加碰撞。"""
+    stats = {
+        "banners": 0, "wheel_stops": 0, "bay_decals": 0, "ev_chargers": 0,
+        "corner_flags": 0, "scoreboards": 0, "canopies": 0,
+        "pier": 0, "lifebuoy": 0, "bollards": 0, "lilies": 0,
+        "wayfinders": 0, "floor_labels": 0,
+    }
+
+    # 1) 路灯道旗：挂在既有 8 盏路灯杆上（z 0.56-0.96，位于车体/相机上方）
+    for i, (lx, ly, yaw_deg) in enumerate(S.CAMPUS_STREET_LAMPS):
+        yaw = math.radians(yaw_deg)
+        tile = "banner_a" if i % 2 == 0 else "banner_b"
+        add_campus_box(b_base, lx, ly, yaw, -0.045, 0.045, -0.045, 0.045,
+                       0.90, 0.99)
+        add_campus_box(b_base, lx, ly, yaw, 0.045, 0.42, -0.014, 0.014,
+                       0.955, 0.975)
+        add_campus_box(b_base, lx, ly, yaw, 0.045, 0.42, -0.014, 0.014,
+                       0.535, 0.555)
+        add_campus_box(b_trim, lx, ly, yaw, 0.405, 0.42, -0.010, 0.010,
+                       0.54, 0.97)
+        for side in (-1, 1):
+            pts = ((0.12, side * 0.008, 0.56), (0.40, side * 0.008, 0.56),
+                   (0.40, side * 0.008, 0.96), (0.12, side * 0.008, 0.96))
+            add_campus_quad_plane(b_details, lx, ly, yaw, pts,
+                                  (0.0, side, 0.0), tile)
+        register_local_collision(lx, ly, yaw, 0.045, 0.42, -0.02, 0.02,
+                                 0.535, 0.975, "lamp_banner")
+        stats["banners"] += 1
+
+    # 2) 停车位：限位器、地面编号、2 个充电桩
+    for wx, wy in ((23.96, 2.36), (23.90, 6.26), (23.96, 7.50)):
+        add_campus_box(b_trim, wx, wy, 0.0, -0.05, 0.05, -0.23, 0.23, 0.0, 0.07)
+        for sy in (-1, 1):
+            add_campus_box(b_base, wx, wy, 0.0, -0.056, 0.056,
+                           sy * 0.20, sy * 0.24, 0.0, 0.075)
+        add_campus_box(b_accent, wx, wy, 0.0, -0.035, 0.035,
+                       -0.16, 0.16, 0.07, 0.074)
+        register_local_collision(wx, wy, 0.0, -0.056, 0.056,
+                                 -0.24, 0.24, 0.0, 0.075, "wheel_stop")
+        stats["wheel_stops"] += 1
+    for tile, bx, by in (("bay_1", 24.47, 3.00), ("bay_2", 24.47, 4.30),
+                         ("bay_3", 24.47, 6.90)):
+        add_campus_quad_h(b_details, bx, by, 0.0, -0.21, 0.21,
+                          -0.14, 0.14, 0.004, tile)
+        stats["bay_decals"] += 1
+    for ex, ey in ((25.30, 4.30), (25.30, 6.95)):
+        add_campus_box(b_trim, ex, ey, 0.0, -0.11, 0.11, -0.14, 0.14, 0.0, 0.08)
+        add_campus_box(b_base, ex, ey, 0.0, -0.07, 0.07, -0.11, 0.11, 0.08, 0.78)
+        add_campus_box(b_accent, ex, ey, 0.0, -0.075, 0.075,
+                       -0.115, 0.115, 0.78, 0.82)
+        pts = ((-0.072, 0.075, 0.42), (-0.072, -0.075, 0.42),
+               (-0.072, -0.075, 0.52), (-0.072, 0.075, 0.52))
+        add_campus_quad_plane(b_details, ex, ey, 0.0, pts,
+                              (-1.0, 0.0, 0.0), "ev_screen")
+        add_campus_box(b_base, ex, ey, 0.0, -0.115, -0.07, 0.06, 0.13, 0.26, 0.38)
+        register_local_collision(ex, ey, 0.0, -0.115, 0.115, -0.14, 0.14,
+                                 0.0, 0.08, "ev_base")
+        register_local_collision(ex, ey, 0.0, -0.075, 0.075, -0.115, 0.115,
+                                 0.08, 0.82, "ev_charger")
+        stats["ev_chargers"] += 1
+
+    # 3) 运动场：4 个角旗、北侧记分牌、看台间既有长椅的遮阳棚
+    def tri_both(b, p0, p1, p2):
+        b.add((p0, p1, p2))
+        b.add((p0, p2, p1))
+
+    for fx, fy, fyaw in ((-20.65, 7.20, 0.0), (-10.75, 7.20, math.pi),
+                         (-20.65, 13.40, 0.0), (-10.75, 13.40, math.pi)):
+        add_prism(b_base, fx, fy, 0.0, 0.92, 0.020, 0.014, 6)
+        add_campus_box(b_trim, fx, fy, 0.0, -0.06, 0.06, -0.06, 0.06, 0.0, 0.035)
+        add_campus_box(b_trim, fx, fy, 0.0, -0.025, 0.025,
+                       -0.025, 0.025, 0.92, 0.95)
+        ux, uy = math.cos(fyaw), math.sin(fyaw)
+        p0 = (fx, fy, 0.93)
+        q1 = campus_point(fx, fy, fyaw, 0.27, 0.0)
+        q2 = campus_point(fx, fy, fyaw, 0.0, 0.0)
+        p1 = (q1[0], q1[1], 0.83)
+        p2 = (q2[0], q2[1], 0.71)
+        tri_both(b_accent, p0, p1, p2)
+        register_local_collision(fx, fy, 0.0, -0.06, 0.06, -0.06, 0.06,
+                                 0.0, 0.035, "corner_flag_base")
+        register_local_collision(fx, fy, 0.0, -0.03, 0.03, -0.03, 0.03,
+                                 0.035, 0.95, "corner_flag_pole")
+        register_local_collision(fx, fy, fyaw, 0.0, 0.27, -0.012, 0.012,
+                                 0.71, 0.93, "corner_flag_cloth")
+        stats["corner_flags"] += 1
+
+    sx, sy = -14.0, 16.17
+    for px in (-0.62, 0.62):
+        add_campus_box(b_trim, sx, sy, 0.0, px - 0.08, px + 0.08,
+                       -0.10, 0.08, 0.0, 0.07)
+        add_campus_box(b_base, sx, sy, 0.0, px - 0.04, px + 0.04,
+                       -0.04, 0.04, 0.07, 1.52)
+        register_local_collision(sx, sy, 0.0, px - 0.08, px + 0.08,
+                                 -0.10, 0.08, 0.0, 0.07, "scoreboard_base")
+        register_local_collision(sx, sy, 0.0, px - 0.04, px + 0.04,
+                                 -0.04, 0.04, 0.07, 1.52, "scoreboard_post")
+    add_campus_box(b_base, sx, sy, 0.0, -0.78, 0.78, -0.07, 0.0, 1.02, 1.76)
+    add_campus_box(b_accent, sx, sy, 0.0, -0.80, 0.80, -0.078, -0.02, 1.74, 1.79)
+    add_campus_box(b_trim, sx, sy, 0.0, -0.78, 0.78, -0.045, 0.0, 0.99, 1.03)
+    pts = ((-0.72, -0.073, 1.08), (0.72, -0.073, 1.08),
+           (0.72, -0.073, 1.70), (-0.72, -0.073, 1.70))
+    add_campus_quad_plane(b_details, sx, sy, 0.0, pts,
+                          (0.0, -1.0, 0.0), "scoreboard")
+    register_local_collision(sx, sy, 0.0, -0.80, 0.80, -0.08, 0.0,
+                             1.02, 1.79, "scoreboard_panel")
+    stats["scoreboards"] += 1
+
+    # 看台南侧既有长椅遮阳棚（位于两看台间，避开长椅与既有碰撞）
+    cx, cy = -16.50, 4.20
+    add_campus_box(b_accent, cx, cy, 0.0, -0.64, 0.64, -0.38, 0.24, 1.56, 1.63)
+    add_campus_box(b_trim, cx, cy, 0.0, -0.66, 0.66, 0.20, 0.25, 1.53, 1.645)
+    add_campus_box(b_trim, cx, cy, 0.0, -0.58, 0.58, -0.32, -0.25, 1.48, 1.56)
+    for px in (-0.48, 0.48):
+        add_campus_box(b_base, cx, cy, 0.0, px - 0.028, px + 0.028,
+                       -0.32, -0.25, 0.05, 1.50)
+        add_campus_box(b_trim, cx, cy, 0.0, px - 0.075, px + 0.075,
+                       -0.34, -0.21, 0.0, 0.05)
+        add_campus_box(b_base, cx, cy, 0.0, px - 0.025, px + 0.025,
+                       -0.30, 0.20, 1.48, 1.53)
+        register_local_collision(cx, cy, 0.0, px - 0.075, px + 0.075,
+                                 -0.34, -0.21, 0.0, 0.05, "bench_canopy_foot")
+        register_local_collision(cx, cy, 0.0, px - 0.028, px + 0.028,
+                                 -0.32, -0.25, 0.05, 1.50, "bench_canopy_post")
+    register_local_collision(cx, cy, 0.0, -0.66, 0.66, -0.38, 0.25,
+                             1.48, 1.645, "bench_canopy_roof")
+    stats["canopies"] += 1
+
+    # 4) 湖岸：东岸木栈桥（伸入湖面 1.85m）、救生圈架、岸桩、8 株粉/白睡莲
+    px0, py0, pyaw = 8.0, 4.25, math.pi
+    add_campus_box(b_base, px0, py0, pyaw, -0.30, 1.85, -0.40, 0.40, 0.02, 0.055)
+    for i in range(7):
+        xa = -0.28 + i * 0.30
+        add_campus_box(b_trunk, px0, py0, pyaw, xa, xa + 0.28,
+                       -0.44, 0.44, 0.055, 0.13)
+    register_local_collision(px0, py0, pyaw, -0.30, 1.85, -0.44, 0.44,
+                             0.02, 0.13, "pier_deck")
+    for px in (-0.18, 0.78, 1.74):
+        for ly in (-0.38, 0.38):
+            wx, wy = campus_point(px0, py0, pyaw, px, ly)
+            add_prism(b_trunk, wx, wy, -0.18, 0.06, 0.060, 0.055, 6)
+            add_prism(b_trunk, wx, wy, 0.05, 0.58, 0.055, 0.048, 6)
+            add_prism(b_trim, wx, wy, 0.58, 0.61, 0.055, 0.045, 6)
+            register_local_collision(px0, py0, pyaw, px - 0.055, px + 0.055,
+                                     ly - 0.055, ly + 0.055, 0.05, 0.61,
+                                     "pier_post")
+    add_campus_box(b_trunk, px0, py0, pyaw, -0.20, 1.74, -0.44, -0.395, 0.46, 0.54)
+    add_campus_box(b_trunk, px0, py0, pyaw, -0.20, 1.74, 0.395, 0.44, 0.46, 0.54)
+    add_campus_box(b_trunk, px0, py0, pyaw, 1.70, 1.755, -0.44, 0.44, 0.46, 0.54)
+    add_campus_box(b_trim, px0, py0, pyaw, -0.45, -0.30, -0.28, 0.28, 0.0, 0.075)
+    register_local_collision(px0, py0, pyaw, -0.20, 1.74, -0.44, -0.395,
+                             0.46, 0.54, "pier_rail")
+    register_local_collision(px0, py0, pyaw, -0.20, 1.74, 0.395, 0.44,
+                             0.46, 0.54, "pier_rail")
+    register_local_collision(px0, py0, pyaw, 1.70, 1.755, -0.44, 0.44,
+                             0.46, 0.54, "pier_rail")
+    stats["pier"] += 1
+
+    # 救生圈架（木桩 + 背板 + 蓝白相间救生圈），位于东岸步道旁
+    rx, ry = 9.0, 5.25
+    for px in (-0.29, 0.29):
+        add_campus_box(b_trunk, rx, ry, 0.0, px - 0.03, px + 0.03,
+                       -0.04, 0.04, 0.05, 1.15)
+        add_campus_box(b_trim, rx, ry, 0.0, px - 0.06, px + 0.06,
+                       -0.11, 0.11, 0.0, 0.05)
+    add_campus_box(b_trim, rx, ry, 0.0, -0.27, 0.27, 0.02, 0.06, 0.42, 1.02)
+    add_campus_box(b_base, rx, ry, 0.0, -0.27, 0.27, -0.01, 0.02, 0.98, 1.02)
+
+    def add_ring_xz(b_a, b_t, cx, cy, yaw, cz, r_in, r_out, thick_y, segs=12):
+        ux, uy = math.cos(yaw), math.sin(yaw)
+        vx, vy = -uy, ux
+
+        def qquad(b, pts_l, want_l):
+            pts = tuple((cx + ux * lx + vx * ly, cy + uy * lx + vy * ly, z)
+                        for lx, ly, z in pts_l)
+            wx = ux * want_l[0] + vx * want_l[1]
+            wy = uy * want_l[0] + vy * want_l[1]
+            add_quad_oriented(b, pts, (wx, wy, want_l[2]))
+
+        ht = thick_y / 2.0
+        for k in range(segs):
+            a0 = 2.0 * math.pi * k / segs
+            a1 = 2.0 * math.pi * (k + 1) / segs
+            am = (a0 + a1) / 2.0
+            b = b_a if k % 3 == 0 else b_t
+            c0, s0 = math.cos(a0), math.sin(a0)
+            c1, s1 = math.cos(a1), math.sin(a1)
+            cm, sm = math.cos(am), math.sin(am)
+            qquad(b, ((r_in * c0, -ht, cz + r_in * s0),
+                      (r_out * c0, -ht, cz + r_out * s0),
+                      (r_out * c1, -ht, cz + r_out * s1),
+                      (r_in * c1, -ht, cz + r_in * s1)), (0.0, -1.0, 0.0))
+            qquad(b, ((r_in * c0, ht, cz + r_in * s0),
+                      (r_in * c1, ht, cz + r_in * s1),
+                      (r_out * c1, ht, cz + r_out * s1),
+                      (r_out * c0, ht, cz + r_out * s0)), (0.0, 1.0, 0.0))
+            qquad(b, ((r_out * c0, -ht, cz + r_out * s0),
+                      (r_out * c0, ht, cz + r_out * s0),
+                      (r_out * c1, ht, cz + r_out * s1),
+                      (r_out * c1, -ht, cz + r_out * s1)), (cm, 0.0, sm))
+            qquad(b, ((r_in * c0, -ht, cz + r_in * s0),
+                      (r_in * c1, -ht, cz + r_in * s1),
+                      (r_in * c1, ht, cz + r_in * s1),
+                      (r_in * c0, ht, cz + r_in * s0)), (-cm, 0.0, -sm))
+
+    add_ring_xz(b_accent, b_trim, rx, ry, 0.0, 0.72, 0.19, 0.25, 0.055)
+    register_local_collision(rx, ry, 0.0, -0.34, 0.34, -0.12, 0.11,
+                             0.0, 1.16, "lifebuoy_rack")
+    stats["lifebuoy"] += 1
+
+    for bx, by in ((8.40, 3.85), (8.40, 4.65), (9.60, 3.05)):
+        add_prism(b_trunk, bx, by, 0.0, 0.42, 0.062, 0.052, 7)
+        add_prism(b_trim, bx, by, 0.42, 0.46, 0.066, 0.055, 7)
+        register_local_collision(bx, by, 0.0, -0.07, 0.07, -0.07, 0.07,
+                                 0.0, 0.46, "shore_bollard")
+        stats["bollards"] += 1
+
+    for tile, gx, gy in (
+            ("lily_pink", 1.82, 4.20), ("lily_white", 0.58, 4.20),
+            ("lily_white", -1.58, 4.80), ("lily_pink", -2.82, 4.80),
+            ("lily_pink", 5.42, 4.60), ("lily_white", 4.18, 4.60),
+            ("lily_white", 2.82, 7.80), ("lily_pink", 1.58, 7.80)):
+        add_campus_quad_h(b_details, gx, gy, 0.0, -0.16, 0.16,
+                          -0.11, 0.11, 0.028, tile)
+        petal_tile = "petal_pink" if tile == "lily_pink" else "petal_white"
+        for k in range(5):
+            a = 2.0 * math.pi * k / 5.0 + (0.25 if gx > 0 else -0.1)
+            ca, sa = math.cos(a), math.sin(a)
+            tx, ty = -sa, ca
+
+            def lpt(r, t, z):
+                return (gx + ca * r + tx * t, gy + sa * r + ty * t, z)
+
+            petal = (lpt(0.012, 0.0, 0.038), lpt(0.058, 0.034, 0.074),
+                     lpt(0.112, 0.0, 0.060), lpt(0.058, -0.034, 0.074))
+            add_uv_quad_rect(b_details, petal, (0.0, 0.0, 1.0),
+                             TILE_RECTS[petal_tile])
+            add_uv_quad_rect(b_details, petal, (0.0, 0.0, -1.0),
+                             TILE_RECTS[petal_tile])
+        add_campus_quad_h(b_details, gx, gy, 0.0, -0.028, 0.028,
+                          -0.028, 0.028, 0.080, "petal_yellow")
+        register_collision_box(gx, gy, 0.040, 0.30, 0.20, 0.080, 0.0,
+                               "water_lily")
+        stats["lilies"] += 1
+
+    # 5) 指路立牌（三向箭头叶片）与室内地面区域编号贴片
+    for wx, wy, yaw_deg in ((16.0, -2.0, 10.0), (-8.5, 7.5, -20.0),
+                            (4.0, -9.5, 150.0)):
+        yaw = math.radians(yaw_deg)
+        add_campus_box(b_trim, wx, wy, yaw, -0.09, 0.09, -0.09, 0.09, 0.0, 0.07)
+        add_campus_box(b_base, wx, wy, yaw, -0.028, 0.028, -0.028, 0.028,
+                       0.07, 1.12)
+        add_campus_box(b_accent, wx, wy, yaw, -0.045, 0.045, -0.045, 0.045,
+                       1.12, 1.19)
+        register_local_collision(wx, wy, yaw, -0.09, 0.09, -0.09, 0.09,
+                                 0.0, 0.07, "wayfind_base")
+        register_local_collision(wx, wy, yaw, -0.03, 0.03, -0.03, 0.03,
+                                 0.07, 1.19, "wayfind_post")
+        for off, tile, zc in ((0.0, "wayfind_a", 0.64),
+                              (62.0, "wayfind_b", 0.81),
+                              (-58.0, "wayfind_a", 0.98)):
+            ang = yaw + math.radians(off)
+            r0, r1 = 0.045, 0.475
+            half = (r1 - r0) / 2.0
+            cz = campus_point(wx, wy, ang, (r0 + r1) / 2.0, 0.0)
+            bx, by = cz
+            add_campus_box(b_accent, bx, by, ang, -half, half,
+                           -0.012, 0.012, zc - 0.0775, zc + 0.0775)
+            for side in (-1, 1):
+                pts = ((-half * 0.94, side * 0.0135, zc - 0.070),
+                       (half * 0.94, side * 0.0135, zc - 0.070),
+                       (half * 0.94, side * 0.0135, zc + 0.070),
+                       (-half * 0.94, side * 0.0135, zc + 0.070))
+                add_campus_quad_plane(b_details, bx, by, ang, pts,
+                                      (0.0, side, 0.0), tile)
+            register_local_collision(bx, by, ang, -half, half, -0.012, 0.012,
+                                     zc - 0.0775, zc + 0.0775, "wayfind_blade")
+        stats["wayfinders"] += 1
+
+    for tile, fx, fy in (("floor_a", 11.80, 13.30),
+                         ("floor_b", 18.50, 8.20),
+                         ("floor_c", 18.20, 2.50),
+                         ("floor_wh", -13.05, -5.65),
+                         ("floor_b2", 3.50, -12.20)):
+        w = 1.10 if tile == "floor_wh" else 1.50
+        h = 0.76 if tile == "floor_wh" else 1.04
+        add_campus_quad_h(b_details, fx, fy, 0.0, -w / 2.0, w / 2.0,
+                          -h / 2.0, h / 2.0, 0.006, tile)
+        stats["floor_labels"] += 1
+    return stats
 
 
 def _tri_box_overlap(v0, v1, v2, lo, hi):
@@ -1108,6 +2232,62 @@ def validate_door_clearance(doors, builders):
                 f"door clearance violated: {d['name']} ({hits} triangles) "
                 f"examples={examples}")
     return len(doors)
+
+
+def validate_collision_door_clearance(doors):
+    for col in SCENE_COLLISIONS:
+        z0 = col["z"] - col["sz"] / 2.0
+        z1 = col["z"] + col["sz"] / 2.0
+        ca, sa = math.cos(col["yaw"]), math.sin(col["yaw"])
+        hx, hy = col["sx"] / 2.0, col["sy"] / 2.0
+        for d in doors:
+            if z1 <= 0.025 or z0 >= d["door_h"] - 0.02:
+                continue
+            ts, ns = [], []
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                px = col["x"] + sx * hx * ca - sy * hy * sa
+                py = col["y"] + sx * hx * sa + sy * hy * ca
+                dx, dy = px - d["x"], py - d["y"]
+                ts.append(dx * d["u"][0] + dy * d["u"][1])
+                ns.append(dx * d["nl"][0] + dy * d["nl"][1])
+            if (max(ts) > -d["door_w"] / 2.0 + 0.02
+                    and min(ts) < d["door_w"] / 2.0 - 0.02
+                    and max(ns) > -0.20 and min(ns) < 0.20):
+                raise RuntimeError(
+                    f"collision blocks door {d['name']}: "
+                    f"{col['kind']} ({col['x']:.3f},{col['y']:.3f},"
+                    f"{col['z']:.3f})")
+    return len(SCENE_COLLISIONS)
+
+
+def validate_roof_hidden(builders):
+    max_z = -1e9
+    high_h_area = 0.0
+    for b in builders:
+        for base, count in b.f:
+            idx = [base - 1 + k for k in range(count)]
+            for k in range(1, count - 1):
+                p0 = b.v[idx[0]]
+                p1 = b.v[idx[k]]
+                p2 = b.v[idx[k + 1]]
+                max_z = max(max_z, p0[2], p1[2], p2[2])
+                e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+                e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+                nx = e1[1] * e2[2] - e1[2] * e2[1]
+                ny = e1[2] * e2[0] - e1[0] * e2[2]
+                nz = e1[0] * e2[1] - e1[1] * e2[0]
+                ln = math.sqrt(nx * nx + ny * ny + nz * nz)
+                if ln < 1e-8:
+                    continue
+                if (abs(nz) / ln > 0.92
+                        and min(p0[2], p1[2], p2[2]) > 2.2):
+                    high_h_area += 0.5 * ln
+    if max_z > 2.60:
+        raise RuntimeError(f"roof geometry still present: max_z={max_z:.3f}")
+    if high_h_area > 380.0:
+        raise RuntimeError(
+            f"large high horizontal surface remains: {high_h_area:.1f} m2")
+    return max_z, high_h_area
 
 
 ICO_T = (1.0 + math.sqrt(5.0)) / 2.0
@@ -1187,6 +2367,7 @@ def add_far_trees(base_np, W, H, b_trunk, b_dark, b_mid):
 def write_scene(walls, base_img, atlas):
     W, H = base_img.size
     base_np = np.asarray(base_img)
+    SCENE_COLLISIONS.clear()
     mdir = SCENE
     mesh_dir = os.path.join(mdir, "meshes")
     tex_dir = os.path.join(mdir, "materials", "textures")
@@ -1208,6 +2389,7 @@ def write_scene(walls, base_img, atlas):
     segments = [w for w in walls if w["kind"] == "wall"]
     lintels = [w for w in walls if w["kind"] == "lintel"]
     doors = find_doors(walls, base_np, W, H)
+    windows = []
     style_counts = {}
     for w in segments:
         styles = {}
@@ -1226,7 +2408,12 @@ def write_scene(walls, base_img, atlas):
                     add_wall_quad(b_trim, w, s, tc, 0.11, 0.18, 2.34, 0.090)
             if is_wh:
                 add_wall_quad(b_accent, w, s, 0.0, w["L"], 0.74, 0.86, 0.084)
-            add_windows(w, s, style, b_details, b_trim)
+            add_windows(w, s, style, b_details, b_trim, windows=windows)
+            if style in ("exterior", "warehouse_ext"):
+                # 开放屋顶：仅保留外挑檐口/排水沟环
+                add_wall_box(b_base, w, s, -w["L"] / 2.0 - 0.01,
+                             w["L"] / 2.0 + 0.01, 0.075, 0.275,
+                             2.42, 2.50, collide=True, col_kind="eave")
         paint = b_concrete if styles[1].startswith("warehouse") else b_plaster
         for end in (-1, 1):
             add_end_cap(paint, w, end, 0.0, 2.5, 0.0005)
@@ -1244,6 +2431,10 @@ def write_scene(walls, base_img, atlas):
             paint = b_concrete if is_wh else b_plaster
             add_wall_quad(paint, w, s, 0.0, w["L"], w["z0"], w["z1"], 0.078)
             add_wall_quad(b_trim, w, s, 0.0, w["L"], 2.34, 2.50, 0.090)
+            if style in ("exterior", "warehouse_ext"):
+                add_wall_box(b_base, w, s, -w["L"] / 2.0 - 0.01,
+                             w["L"] / 2.0 + 0.01, 0.075, 0.275,
+                             2.42, 2.50, collide=True, col_kind="eave")
         paint = b_concrete if styles[1].startswith("warehouse") else b_plaster
         for end in (-1, 1):
             add_end_cap(paint, w, end, w["z0"], w["z1"], 0.0005)
@@ -1253,13 +2444,29 @@ def write_scene(walls, base_img, atlas):
     for d in doors:
         add_door_portal(d, b_details, b_trim, b_accent, b_base,
                         base_np, W, H)
-    add_signs(segments, b_details, base_np, W, H)
-    n_roof_rects, n_roof_units = add_roofs_and_units(
-        walls, base_img, b_base, b_trim)
-    n_pipes, n_ac = add_downspouts_and_units(
+    wall_signs = add_signs(segments, b_details, base_np, W, H)
+    if BUILD_ROOFS:
+        n_roof_rects, n_roof_units = add_roofs_and_units(
+            walls, base_img, b_base, b_trim)
+    else:
+        n_roof_rects, n_roof_units = 0, 0
+    n_pipes, n_ac, pipe_entries, ac_entries = add_downspouts_and_units(
         segments, doors, base_np, W, H, b_base, b_trim)
+    existing = list(pipe_entries) + list(ac_entries)
+    add_door_batch_details(doors, b_details, b_trim, b_accent, b_base)
+    win_stats = add_window_batch_details(
+        windows, wall_signs, segments, existing, base_np, W, H,
+        b_details, b_trim, b_accent, b_base)
+    wh_stats = add_warehouse_batch_details(
+        segments, windows, existing, base_np, W, H,
+        b_details, b_trim, b_base)
+    batch2_stats = add_batch2_details(
+        b_details, b_trim, b_base, b_accent, b_trunk)
     n_doors = validate_door_clearance(
         doors, [b_plaster, b_concrete, b_trim, b_base, b_accent, b_details])
+    n_cols = validate_collision_door_clearance(doors)
+    max_z, high_h_area = validate_roof_hidden(
+        [b_plaster, b_concrete, b_trim, b_base, b_accent, b_details])
     n_far = add_far_trees(base_np, W, H, b_trunk, b_dark, b_mid)
 
     for name, b in (
@@ -1323,14 +2530,22 @@ def write_scene(walls, base_img, atlas):
         solid_visual("far_trees_leaf_dark", "far_trees_leaf_dark.obj", "leaf_dark", 0.02),
         solid_visual("far_trees_leaf_mid", "far_trees_leaf_mid.obj", "leaf_mid", 0.02),
     ]
+    collisions = []
+    for i, c in enumerate(SCENE_COLLISIONS):
+        collisions.append(f"""        <collision name="solid_{i:03d}">
+          <pose>{c['x']:.4f} {c['y']:.4f} {c['z']:.4f} 0 0 {c['yaw']:.4f}</pose>
+          <geometry><box><size>{c['sx']:.4f} {c['sy']:.4f} {c['sz']:.4f}</size></box></geometry>
+        </collision>""")
+    coll_xml = ("\n" + "\n".join(collisions)) if collisions else ""
     sdf = f"""<?xml version="1.0"?>
 <sdf version="{SDF_VERSION}">
-  <!-- 校园视觉增强：地面细节贴图、建筑立面（墙面/墙裙/压顶/壁柱/外窗/标识）
-       与边界远景树线。纯视觉、无碰撞、全静态、关闭投影。 -->
+  <!-- 校园视觉增强：开放屋顶（仅女儿墙/檐口排水沟）、建筑立面与两批建筑/停车/
+       运动场/湖岸/指路/室内地面标识细节、地面贴图、远景树线。新增立体实体带简化碰撞、全静态、关闭投影。 -->
   <model name="campus_scene">
     <static>true</static>
     <link name="link">
 {chr(10).join(visuals)}
+{coll_xml}
     </link>
   </model>
 </sdf>
@@ -1342,7 +2557,7 @@ def write_scene(walls, base_img, atlas):
   <name>campus_scene</name>
   <version>1.0</version>
   <sdf version="{SDF_VERSION}">model.sdf</sdf>
-  <description>校园视觉增强：建筑立面/门窗标识/地面细节/远景树线（无碰撞）</description>
+  <description>校园视觉增强：开放屋顶/建筑立面/两批建筑、停车、运动场、湖岸、指路与地面标识细节（含简化碰撞）/地面细节/远景树线</description>
 </model>
 """
     with open(os.path.join(mdir, "model.config"), "w", encoding="utf-8") as f:
@@ -1371,8 +2586,11 @@ def write_scene(walls, base_img, atlas):
     print(f"[build_campus_scene] styles={style_counts} segments={len(segments)} "
           f"lintels={len(lintels)} doors={n_doors} door_clearance=pass "
           f"roof_rects={n_roof_rects} roof_units={n_roof_units} "
-          f"pipes={n_pipes} ac={n_ac} far_trees={n_far} "
-          f"windows/signs={len(b_details.f)}")
+          f"max_z={max_z:.2f} high_h_area={high_h_area:.1f} "
+          f"pipes={n_pipes} ac={n_ac} collisions={n_cols} "
+          f"win_details={win_stats} wh_details={wh_stats} "
+          f"batch2={batch2_stats} "
+          f"far_trees={n_far} windows/signs={len(b_details.f)}")
 
 
 def main():
