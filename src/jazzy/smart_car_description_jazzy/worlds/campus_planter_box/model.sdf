@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 广场石质花箱（Blender 网格：石箱/压顶/深色基座/种植土/分面叶丛 + 黄花；箱体碰撞） -->
+  <model name="campus_planter_box">
+    <static>true</static>
+    <link name="link">
+        <collision name="planter_collision">
+          <pose>0.0000 0.0000 0.2600 0 0 0</pose>
+          <geometry><box><size>0.7000 0.4000 0.5200</size></box></geometry>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name="stone">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_planter_box/meshes/stone.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.580 0.580 0.550 1</ambient>
+            <diffuse>0.580 0.580 0.550 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="plinth">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_planter_box/meshes/stone_dark.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.360 0.370 0.360 1</ambient>
+            <diffuse>0.360 0.370 0.360 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="soil">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_planter_box/meshes/soil.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.140 0.100 0.070 1</ambient>
+            <diffuse>0.140 0.100 0.070 1</diffuse>
+            <specular>0.01 0.01 0.01 1</specular>
+          </material>
+        </visual>
+        <visual name="leaves">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_planter_box/meshes/leaf_mid.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.160 0.400 0.170 1</ambient>
+            <diffuse>0.160 0.400 0.170 1</diffuse>
+            <specular>0.03 0.03 0.03 1</specular>
+          </material>
+        </visual>
+        <visual name="leaves_light">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_planter_box/meshes/leaf_light.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.270 0.510 0.210 1</ambient>
+            <diffuse>0.270 0.510 0.210 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="flowers">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_planter_box/meshes/flower_yellow.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.950 0.820 0.220 1</ambient>
+            <diffuse>0.950 0.820 0.220 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+    </link>
+  </model>
+</sdf>

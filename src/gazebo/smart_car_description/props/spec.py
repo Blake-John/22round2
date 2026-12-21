@@ -371,6 +371,20 @@ CAMPUS_COLORS = {
     "scene_stone":    (0.92, 0.90, 0.84),
     "scene_plinth":   (0.24, 0.26, 0.28),
     "scene_accent":   (0.26, 0.38, 0.48),
+    # 校园地标（P2）：球门/看台/高杆灯/湖亭/野餐桌/车架/花箱
+    "goal_white":     (0.93, 0.93, 0.91),
+    "goal_net":       (0.74, 0.77, 0.78),
+    "stone":          (0.58, 0.58, 0.55),
+    "stone_dark":     (0.36, 0.37, 0.36),
+    "flower_yellow":  (0.95, 0.82, 0.22),
+    # 湖岸石草与停放车辆（P3）
+    "reed":           (0.42, 0.52, 0.22),
+    "flower_pink":    (0.88, 0.45, 0.55),
+    "car_teal":       (0.10, 0.40, 0.44),
+    "car_cream":      (0.84, 0.82, 0.72),
+    "car_glass":      (0.08, 0.12, 0.16),
+    "tire":           (0.06, 0.06, 0.06),
+    "taillight":      (0.72, 0.10, 0.08),
 }
 
 # 3D 树（与地面贴图树位对齐；模型中 round/tall 按下标轮换）
@@ -453,6 +467,117 @@ CAMPUS_WAREHOUSE_PROPS = [
     (CAMPUS_STOOL_MODEL, -17.65, -0.85, 0.0),
     (CAMPUS_PALLET_MODEL, -14.70, -0.75, 0.0),
     (CAMPUS_PALLET_MODEL, -13.80, -0.75, 0.0),
+]
+
+# ============================================================
+# 9. 校园地标（P2：体育场/湖滨/停车区，全部带简化碰撞）
+#    位置已按底图颜色与墙面/既有道具/门洞/信息牌视线/行人路径/封路候选净空校核；
+#    仅做装饰地标，不改变任务语义。
+# ============================================================
+CAMPUS_SOCCER_GOAL_MODEL = "campus_soccer_goal"
+CAMPUS_SOCCER_GOAL_WIDTH = 1.30
+CAMPUS_SOCCER_GOAL_DEPTH = 0.52
+CAMPUS_SOCCER_GOAL_HEIGHT = 0.72
+CAMPUS_BLEACHER_MODEL = "campus_bleacher"
+CAMPUS_BLEACHER_SIZE = (1.70, 0.56, 0.72)
+CAMPUS_STADIUM_LIGHT_MODEL = "campus_stadium_light"
+CAMPUS_STADIUM_LIGHT_HEIGHT = 3.10
+CAMPUS_STADIUM_LIGHT_COLLISION_RADIUS = 0.16
+CAMPUS_STADIUM_LIGHT_COLLISION_HEIGHT = 0.90
+CAMPUS_LAKE_GAZEBO_MODEL = "campus_lake_gazebo"
+CAMPUS_LAKE_GAZEBO_RADIUS = 0.78
+CAMPUS_LAKE_GAZEBO_HEIGHT = 1.76
+CAMPUS_PICNIC_TABLE_MODEL = "campus_picnic_table"
+CAMPUS_PICNIC_TABLE_SIZE = (0.92, 1.02, 0.60)
+CAMPUS_BIKE_RACK_MODEL = "campus_bike_rack"
+CAMPUS_BIKE_RACK_SIZE = (0.88, 0.42, 0.72)
+CAMPUS_PLANTER_MODEL = "campus_planter_box"
+CAMPUS_PLANTER_SIZE = (0.70, 0.40, 0.58)
+CAMPUS_PLANTER_COLLISION_HEIGHT = 0.52
+
+# (x, y, yaw_deg) — 球门本地 +X 开口朝场内；左门朝 +X、右门朝 -X
+CAMPUS_SOCCER_GOALS = [
+    (-20.45, 11.00, 0.0),
+    (-10.85, 11.00, 180.0),
+]
+# 看台本地 -Y 为正面（朝球场）；布置于跑道南侧绿带，不占人行铺装/树列
+CAMPUS_BLEACHERS = [
+    (-19.00, 5.15, 180.0),
+    (-14.00, 5.15, 180.0),
+]
+# 体育场四角高杆灯（本地 +X 灯面朝向场心）
+CAMPUS_STADIUM_LIGHTS = [
+    (-25.90, 5.65, 27.6),
+    (-4.50, 6.25, 156.7),
+    (-21.20, 16.20, -43.1),
+    (-6.15, 16.15, -151.5),
+]
+# 湖滨亭与野餐桌（湖岸绿地，避开桥/步道/树/长椅/行人）
+CAMPUS_LAKE_GAZEBOS = [
+    (0.50, 8.50, 11.0),
+]
+CAMPUS_PICNIC_TABLES = [
+    (-5.50, 8.50, 35.0),
+]
+# 停车/广场细节
+CAMPUS_BIKE_RACKS = [
+    (19.50, -0.75, 0.0),
+]
+CAMPUS_PLANTER_BOXES = [
+    (21.00, -0.80, 0.0),
+    (12.80, 5.00, 90.0),
+]
+
+# ============================================================
+# 10. 湖岸石草与停放车辆（P3）
+#     - 湖岸点缀：礁石/芦苇/睡莲（避开桥、亭、桌、步道与任务区；全带简化碰撞）
+#     - 停放车辆：东侧停车位 2 辆小型车 + 1 辆厢式车（占据既有白色车位线内的
+#       灰色车位，不压车道/行人路线/信息牌视线；碰撞=整车包围盒）
+# ============================================================
+CAMPUS_SHORE_ROCK_MODEL = "campus_shore_rock"
+CAMPUS_SHORE_ROCK_SIZE = (0.60, 0.42, 0.30)
+CAMPUS_SHORE_ROCK_COLLISION_RADIUS = 0.24
+CAMPUS_SHORE_ROCK_COLLISION_HEIGHT = 0.24
+CAMPUS_SHORE_REEDS_MODEL = "campus_shore_reeds"
+CAMPUS_SHORE_REEDS_HEIGHT = 0.66
+CAMPUS_SHORE_REEDS_COLLISION_RADIUS = 0.15
+CAMPUS_SHORE_REEDS_COLLISION_HEIGHT = 0.42
+CAMPUS_WATER_LILY_MODEL = "campus_water_lily"
+CAMPUS_WATER_LILY_RADIUS = 0.30
+CAMPUS_WATER_LILY_COLLISION_HEIGHT = 0.06
+CAMPUS_PARKED_CAR_MODEL = "campus_parked_car"
+CAMPUS_PARKED_CAR_SIZE = (0.84, 0.40, 0.46)
+CAMPUS_PARKED_VAN_MODEL = "campus_parked_van"
+CAMPUS_PARKED_VAN_SIZE = (0.94, 0.42, 0.52)
+
+# (x, y, yaw_deg) — 湖岸干地（绿带贴近水面），避开既有家具/步道/桥/亭/桌
+CAMPUS_SHORE_ROCKS = [
+    (-5.40, 5.20, 20.0),
+    (3.20, 9.80, -15.0),
+    (6.60, 7.00, 35.0),
+    (6.00, 0.60, -40.0),
+]
+CAMPUS_SHORE_REEDS = [
+    (-5.80, 3.60, 0.0),
+    (-2.80, 6.20, 45.0),
+    (-0.20, 6.80, 90.0),
+    (5.80, 8.80, 130.0),
+    (7.80, 5.60, 60.0),
+]
+# 睡莲只放在开阔水面（半径 0.30 m 全为水；避开岸边/桥/亭/桌）
+CAMPUS_WATER_LILIES = [
+    (1.20, 4.20, 0.0),
+    (-2.20, 4.80, 35.0),
+    (4.80, 4.60, 75.0),
+    (2.20, 7.80, 120.0),
+]
+# 东侧停车位（x≈24.47，车位 y 中心 2.36 / 6.26 / 7.50，沿 X 停放）
+CAMPUS_PARKED_CARS = [
+    (24.47, 2.36, 0.0),
+    (24.47, 7.50, 180.0),
+]
+CAMPUS_PARKED_VANS = [
+    (24.47, 6.26, 180.0),
 ]
 
 # ============================================================

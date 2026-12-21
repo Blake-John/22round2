@@ -20,6 +20,8 @@
   - 校园环境家具（P0）：53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯
     + 4 门头盆栽 + 4 仓库家具（打包台/凳子/托盘）；Blender OBJ 网格 + 简化碰撞
   - 校园视觉增强（P1）：1 个 campus_scene include（建筑立面/门窗标识/远景树线，纯视觉无碰撞）
+  - 校园地标（P2）：2 球门 + 2 看台 + 4 高杆灯 + 1 湖滨亭 + 1 野餐桌 + 1 自行车架 + 2 花箱（均带简化碰撞）
+  - 湖岸与停车细节（P3）：4 礁石 + 5 芦苇 + 4 睡莲 + 2 小型车 + 1 厢式车（均带简化碰撞）
   - 旧版 5 个 cargo_box_*（纯色方块）不再 include，模型文件保留但标注废弃
 
 坐标、尺寸、摆放规则全部来自 props/spec.py，不许各自定义常量。
@@ -346,6 +348,37 @@ def campus_scene_block():
     </include>"""
 
 
+def campus_landmarks_block():
+    """生成校园地标（P2：体育场/湖滨/广场；全部 static，模型自带简化碰撞）。"""
+    groups = (
+        (S.CAMPUS_SOCCER_GOAL_MODEL, S.CAMPUS_SOCCER_GOALS, "campus_soccer_goal"),
+        (S.CAMPUS_BLEACHER_MODEL, S.CAMPUS_BLEACHERS, "campus_bleacher"),
+        (S.CAMPUS_STADIUM_LIGHT_MODEL, S.CAMPUS_STADIUM_LIGHTS, "campus_stadium_light"),
+        (S.CAMPUS_LAKE_GAZEBO_MODEL, S.CAMPUS_LAKE_GAZEBOS, "campus_lake_gazebo"),
+        (S.CAMPUS_PICNIC_TABLE_MODEL, S.CAMPUS_PICNIC_TABLES, "campus_picnic_table"),
+        (S.CAMPUS_BIKE_RACK_MODEL, S.CAMPUS_BIKE_RACKS, "campus_bike_rack"),
+        (S.CAMPUS_PLANTER_MODEL, S.CAMPUS_PLANTER_BOXES, "campus_planter_box"),
+        (S.CAMPUS_SHORE_ROCK_MODEL, S.CAMPUS_SHORE_ROCKS, "campus_shore_rock"),
+        (S.CAMPUS_SHORE_REEDS_MODEL, S.CAMPUS_SHORE_REEDS, "campus_shore_reeds"),
+        (S.CAMPUS_WATER_LILY_MODEL, S.CAMPUS_WATER_LILIES, "campus_water_lily"),
+        (S.CAMPUS_PARKED_CAR_MODEL, S.CAMPUS_PARKED_CARS, "campus_parked_car"),
+        (S.CAMPUS_PARKED_VAN_MODEL, S.CAMPUS_PARKED_VANS, "campus_parked_van"),
+    )
+    n = sum(len(items) for _, items, _ in groups)
+    lines = [
+        f"    <!-- ===== 校园地标（P2/P3：体育场/湖滨/广场/停车区，共 {n} 个；均带简化碰撞）===== -->",
+    ]
+    for model, items, prefix in groups:
+        for i, (x, y, yaw_deg) in enumerate(items):
+            yaw = math.radians(yaw_deg)
+            lines.append(f"""    <include>
+      <uri>model://{model}</uri>
+      <name>{prefix}_{i:02d}</name>
+      <pose>{x:.3f} {y:.3f} 0 0 0 {yaw:.4f}</pose>
+    </include>""")
+    return "\n".join(lines)
+
+
 def build_block(block_id=None):
     cones_xml, bid, cfg = cone_block(block_id)
     xml = "\n".join([
@@ -356,6 +389,7 @@ def build_block(block_id=None):
         cones_xml,
         road_visual_block(),
         campus_furniture_block(),
+        campus_landmarks_block(),
         campus_scene_block(),
         pedestrian_block(),
         END,
@@ -445,6 +479,13 @@ def main():
            f"{len(S.CAMPUS_STREET_LAMPS)} 路灯 + {len(S.CAMPUS_POTTED_PLANTS)} 盆栽 + "
            f"{len(S.CAMPUS_WAREHOUSE_PROPS)} 仓库家具（均带简化碰撞）")
     print("  校园视觉增强 1 个模型（立面/门窗标识/远景树线，纯视觉无碰撞）")
+    print(f"  校园地标 {len(S.CAMPUS_SOCCER_GOALS)} 球门 + {len(S.CAMPUS_BLEACHERS)} 看台 + "
+          f"{len(S.CAMPUS_STADIUM_LIGHTS)} 高杆灯 + {len(S.CAMPUS_LAKE_GAZEBOS)} 湖滨亭 + "
+          f"{len(S.CAMPUS_PICNIC_TABLES)} 野餐桌 + {len(S.CAMPUS_BIKE_RACKS)} 自行车架 + "
+          f"{len(S.CAMPUS_PLANTER_BOXES)} 花箱（均带简化碰撞）")
+    print(f"  湖岸与停车细节 {len(S.CAMPUS_SHORE_ROCKS)} 礁石 + {len(S.CAMPUS_SHORE_REEDS)} 芦苇 + "
+          f"{len(S.CAMPUS_WATER_LILIES)} 睡莲 + {len(S.CAMPUS_PARKED_CARS)} 小型车 + "
+          f"{len(S.CAMPUS_PARKED_VANS)} 厢式车（均带简化碰撞）")
     print(f"  旧 cargo_box_* 5 个模型保留在 worlds/ 但不再 include")
 
     if args.write_inventory:

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <!-- 湖岸芦苇丛（Blender 网格：16 根弯曲细叶 + 3 支香蒲穗；小圆柱碰撞） -->
+  <model name="campus_shore_reeds">
+    <static>true</static>
+    <link name="link">
+        <collision name="reeds_collision">
+          <pose>0.0000 0.0000 0.2100 0 0 0</pose>
+          <geometry><cylinder><radius>0.1500</radius><length>0.4200</length></cylinder></geometry>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name="reeds">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_shore_reeds/meshes/reed.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.420 0.520 0.220 1</ambient>
+            <diffuse>0.420 0.520 0.220 1</diffuse>
+            <specular>0.03 0.03 0.03 1</specular>
+          </material>
+        </visual>
+        <visual name="cattails">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_shore_reeds/meshes/wood_dark.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.360 0.230 0.130 1</ambient>
+            <diffuse>0.360 0.230 0.130 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+    </link>
+  </model>
+</sdf>

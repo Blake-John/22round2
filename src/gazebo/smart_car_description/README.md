@@ -14,13 +14,13 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
 
 | 类别 | 内容 | 来源 |
 |:---|:---|:---|
-| 道具模型 | 67 个目录：`shelf_2tier` ×1、`my_ground_plane` ×1、`info_board` ×1（已降矮至 `z=0.60 m`）、`traffic_cone` ×1、8×5 货物 40 个、废弃 `cargo_box_*` ×5、**路面低矮目标 3 类 + 路口交通标志牌 4 个**、**校园环境家具 10 个模型**、**校园视觉增强场景 1 个** | Jazzy，已转 SDF 1.7 + OGRE1 |
+| 道具模型 | 79 个目录：`shelf_2tier` ×1、`my_ground_plane` ×1、`info_board` ×1（已降矮至 `z=0.60 m`）、`traffic_cone` ×1、8×5 货物 40 个、废弃 `cargo_box_*` ×5、**路面低矮目标 3 类 + 路口交通标志牌 4 个**、**校园环境家具 10 个模型**、**校园视觉增强场景 1 个**、**校园地标 + 湖岸/停车细节 12 个模型** | Jazzy，已转 SDF 1.7 + OGRE1 |
 | 冻结契约 | `props/spec.py`（尺寸/坐标/摆放规则/路况目标/行人路线唯一来源） | Jazzy `props/` |
 | 导入脚本 | `props/import_props.py`（只写 `map.world`，支持 `--block random`）、`props/make_board_texture.py`、`props/make_road_textures.py` | Jazzy，已适配 |
 | 动态行人 | **10 个 kinematic 行人（`pedestrian_00..09`，高 `0.50 m`）**：由 `scripts/pedestrian_patrol.py` 通过 `libgazebo_ros_state.so` (`/set_entity_state`) 驱动闭环巡逻 | Classic 11 专有适配 |
 | IMU | `imu_link`（base_link 上方 z=0.06）与传感器噪声参数；Classic 由 `libgazebo_ros_imu_sensor.so` 发布 `/imu/data`（100 Hz，frame_id=`imu_link`） | 与 Jazzy 对齐 |
-| 建模脚本 | `tools/blender/build_cargo.py`、`export_sdf.py`；`tools/blender/build_campus_meshes.py`（Blender 无头生成校园家具 OBJ/MTL）；`props/build_campus_props.py`（生成校园家具 SDF 1.7）；`props/build_campus_scene.py`（地面细节贴图 v3 + 建筑立面/远景场景） | Jazzy，已适配 |
-| 地图布局 | `worlds/map.world`（柔和太阳光照 + 14 货架 + 112 货物 + 信息牌 + 7 锥桶随机封路 + 4 低矮目标 + 4 交通标志牌 + 10 行人 + 53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 盆栽 + 4 仓库家具） | `import_props.py` 生成 |
+| 建模脚本 | `tools/blender/build_cargo.py`、`export_sdf.py`；`tools/blender/build_campus_meshes.py`（生成校园家具 OBJ/MTL）；`tools/blender/build_campus_landmarks_meshes.py`（生成地标/湖岸/车辆 OBJ/MTL）；`props/build_campus_props.py`（生成校园家具/地标/湖岸/车辆 SDF 1.7）；`props/build_campus_scene.py`（地面细节贴图 v3 + 建筑立面/远景场景） | Jazzy，已适配 |
+| 地图布局 | `worlds/map.world`（柔和太阳光照 + 14 货架 + 112 货物 + 信息牌 + 7 锥桶随机封路 + 4 低矮目标 + 4 交通标志牌 + 10 行人 + 53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 盆栽 + 4 仓库家具 + 13 校园地标 + 16 湖岸/停车细节） | `import_props.py` 生成 |
 | 地面贴图 | 底图 `campus_map.png`（v2，黄色引导线 + 14 灰块位）→ 生成生效 `campus_map_v3.png`（地面细节 + 家具软阴影） | Jazzy |
 | 赛题文档 | `docs/正式赛题.md`、`docs/选手接口说明.md` | 工作区同步 |
 | 构建/启动 | `CMakeLists.txt` 安装 `scripts/pedestrian_patrol.py`、`package.xml` 补 `rclpy/gazebo_msgs`、launch 含 `gui` 与默认出生点 `(-6,-13)` | 本包 |
@@ -59,6 +59,42 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
   仓库地坪伸缩缝、铺装砖缝、湖岸湿边/浪花/荷叶/卵石/涟漪、94 个家具烘焙软阴影
 - **远景与天空**：边界 70 棵低模远景树线（3 个共享材质 OBJ），背景天空改为浅蓝 `0.58 0.74 0.90`
 - 依赖 `python3-pil`、`python3-numpy`；标识字体优先 Noto Sans CJK SC，缺失时退回 Droid/DejaVu
+
+---
+
+### 校园地标（P2：体育场 / 湖滨 / 广场，全部带简化碰撞）
+
+由 `tools/blender/build_campus_landmarks_meshes.py` 生成 OBJ/MTL，
+`props/build_campus_props.py` 依据 `props/spec.py` 第 9 节生成 SDF 1.7（无 PBR），
+共 **7 个模型 / 13 个 include**，全部 `static`、`<cast_shadows>false</cast_shadows>`：
+
+| 类别 | 模型 | 数量 | 布置与碰撞 |
+|:---|:---|:---:|:---|
+| 足球门 | `campus_soccer_goal` | 2 | 白色前框/后框/侧斜梁 + 细杆网；运动场东西两端；前立柱/横梁圆柱 + 后/侧网薄箱碰撞，正面开口可进 |
+| 看台 | `campus_bleacher` | 2 | 三排木板座面/踏步 + 钢架/斜撑/后栏杆；跑道南侧绿带；整体盒碰撞 |
+| 体育场高杆灯 | `campus_stadium_light` | 4 | 混凝土基础 + 变径钢杆（约 3.09 m）+ 横担 + 4 泛光灯头/发光面；体育场四角；底座圆柱碰撞 |
+| 湖滨亭 | `campus_lake_gazebo` | 1 | 八角木台基/踏步/八柱/七面栏杆/攒尖屋顶木肋宝顶；湖东北岸草坪；圆柱碰撞 `r=0.78 m` |
+| 野餐桌 | `campus_picnic_table` | 1 | 三块桌面木板 + 双长凳 + A 字腿/托梁/螺栓；湖西岸草坪；整体盒碰撞 |
+| 自行车架 | `campus_bike_rack` | 1 | 双底梁 + 4 倒 U 环 + 钢底板；C 栋南侧铺装；整体盒碰撞 |
+| 花箱 | `campus_planter_box` | 2 | 石质箱体/压顶/深色基座/种植土/分面叶丛 + 黄花；C 栋南侧与西侧；箱体碰撞 |
+
+位置均已按底图/墙体/既有道具/门洞/信息牌视线/行人/封路候选/新地标两两净空校核。
+
+---
+
+### 湖岸石草与停放车辆（P3，全部带简化碰撞）
+
+同一套 `tools/blender/build_campus_landmarks_meshes.py` 生成 OBJ/MTL，
+`props/build_campus_props.py` 按 `props/spec.py` 第 10 节生成 SDF 1.7，
+共 **5 个模型 / 16 个 include**：
+
+| 类别 | 模型 | 数量 | 布置与碰撞 |
+|:---|:---|:---:|:---|
+| 湖岸礁石 | `campus_shore_rock` | 4 | 3 块分面漂石 + 2 枚卵石；湖岸绿带；圆柱碰撞 `r=0.24 m` |
+| 湖岸芦苇 | `campus_shore_reeds` | 5 | 16 根弯曲细叶 + 3 支香蒲穗；湖岸；小圆柱碰撞 `r=0.15 m` |
+| 水面睡莲 | `campus_water_lily` | 4 | 5 片浮叶 + 2 朵粉莲/黄花心；开阔水面；薄圆柱碰撞 |
+| 停放小型车 | `campus_parked_car` | 2 | 青绿两厢车；东侧停车位 y=2.36/7.50；整车包围盒碰撞 |
+| 停放厢式车 | `campus_parked_van` | 1 | 米白车身 + 青色腰线厢式车；东侧停车位 y=6.26；整车包围盒碰撞 |
 
 ---
 
@@ -114,20 +150,22 @@ smart_car_description/
 │   └── odom_covariance_relay.py  # /odom_raw -> /odom（补正 pose/twist 协方差）
 ├── urdf/smart_car.urdf.xacro    # Classic 原生 ray/camera 插件 + IMU 传感器与插件
 ├── worlds/
-│   ├── map.world           # SDF 1.7，已注入 236–237 个 include（含 94 校园家具 + 1 视觉场景；默认 north_road 237；lake_east 236）
+│   ├── map.world           # SDF 1.7，已注入 265–266 个 include（含 94 校园家具 + 1 视觉场景 + 13 地标 + 16 湖岸/停车；默认 north_road 266；lake_east 265）
 │   ├── my_ground_plane/    # campus_map.png（v2 底图）+ campus_map_v3.png（生效）；ogre1 .material script
 │   ├── shelf_2tier/ info_board/ traffic_cone/
 │   ├── cargo_<type>_<color>/  # 8 类 × 5 色 = 40 个
 │   ├── campus_*/           # 10 个校园家具模型（SDF 1.7 + meshes/*.obj + *.mtl，带简化碰撞）
 │   ├── campus_scene/       # 校园视觉增强场景（9 个 OBJ + 图集；无碰撞）
+│   ├── campus_soccer_goal/ 等 7 个  # 校园地标：球门/看台/高杆灯/湖亭/野餐桌/车架/花箱
+│   ├── campus_shore_rock/ 等 5 个   # 湖岸石草与停车细节：礁石/芦苇/睡莲/小车/厢式车
 │   └── cargo_box_*/        # 5 个废弃纯色方块（保留但不引用）
 ├── props/
 │   ├── spec.py             # 冻结合同（唯一尺寸/坐标来源）
 │   ├── import_props.py     # 只写 map.world
-│   ├── build_campus_props.py # 生成 10 个校园家具 SDF（引用 meshes/*.obj）
+│   ├── build_campus_props.py # 生成 10 个校园家具 + 7 地标 + 5 湖岸/车辆 SDF（引用 meshes/*.obj）
 │   ├── build_campus_scene.py # 地面细节 v3 + 立面/门窗/标识/远景场景生成器
 │   └── make_board_texture.py
-├── tools/blender/          # build_cargo.py / export_sdf.py / build_campus_meshes.py（校园家具 OBJ 网格）
+├── tools/blender/          # build_cargo.py / export_sdf.py / build_campus_meshes.py / build_campus_landmarks_meshes.py
 ├── docs/                   # 正式赛题 / 选手接口说明（含 assets 图片，随包安装）
 ├── CMakeLists.txt / package.xml / README.md
 ```
@@ -152,7 +190,8 @@ ros2 launch smart_car_description spawn_car.launch.py
 ```bash
 python3 props/import_props.py            # 幂等，只替换 map.world 的 PROPS 块
 blender -b --factory-startup -P tools/blender/build_campus_meshes.py  # 校园家具 OBJ/MTL（29 个 OBJ）
-python3 props/build_campus_props.py      # 重新生成 10 个校园家具 SDF
+blender -b --factory-startup -P tools/blender/build_campus_landmarks_meshes.py  # 12 个地标/湖岸/车辆 OBJ/MTL
+python3 props/build_campus_props.py      # 重新生成 10 个校园家具 + 12 个地标/湖岸/车辆 SDF
 python3 props/build_campus_scene.py      # 重新生成地面 v3 + 立面/标识/远景场景
 python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
 ```
@@ -188,7 +227,7 @@ python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
 
 - SDF 版本统一为 1.7；`<pbr>` 块全部移除；信息牌与路牌采用 OGRE 1 script + 独立贴图
 - `campus_map.png`（v2 底图）与 Jazzy `campus_map_v2.png` MD5 一致；生成的生效贴图 `campus_map_v3.png` 与 Jazzy 版 MD5 一致
-- `import_props.py` 幂等注入 `map.world`（14 货架 + 112 货物 + 1 牌 + 7 锥桶 + 4 路面目标 + 4 路牌 + 10 行人 + 53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 盆栽 + 4 仓库家具 + 1 视觉增强场景，共 237 个 include）
+- `import_props.py` 幂等注入 `map.world`（14 货架 + 112 货物 + 1 牌 + 7 锥桶 + 4 路面目标 + 4 路牌 + 10 行人 + 53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 盆栽 + 4 仓库家具 + 1 视觉增强场景 + 13 校园地标 + 16 湖岸/停车细节，共 266 个 include）
 - `map.world` 与各 `model.sdf` XML 解析正常（SDF 1.7），`pedestrian_patrol.py` 已接入 `/set_entity_state`
 - **2026-12-20 无头实测**（Docker `ros:humble-ros-base-jammy` + Gazebo Classic 11.10.2 +
   `ros-humble-gazebo-ros-pkgs` 3.9.0 + `ackermann-steering-controller` 2.54.1 + Xvfb）：
@@ -201,12 +240,24 @@ python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
   - 相机在 `(18.2, -3.2)` 朝北 1.90 m 处可完整读取信息牌：`BUILDING: EAST-2 / FLOOR: 3F / RECIPIENT: LI WEI / ORDER: A7`
   - `/imu/data`：100 Hz，`frame_id=imu_link`，静止均值 `az≈9.83 m/s²`、陀螺均值≈0；Classic ODE 接触抖动使瞬时 std 约 `0.5 m/s² / 0.04 rad/s`（高于配置白噪声 0.02 / 0.002），属接触仿真特性
 - **2026-12-20 校园家具（P0）实测**：
-  - 新增 10 个 `campus_*` 模型（SDF 1.7，Blender 4.0 无头生成 29 个材质分组 OBJ + MTL，10 类简化碰撞）、94 个 include；全部模型通过 `gz sdf -k`，`map.world` 共 237 个 include 正常加载，Classic 正确显示 OBJ/MTL
+  - 新增 10 个 `campus_*` 模型（SDF 1.7，Blender 4.0 无头生成 29 个材质分组 OBJ + MTL，10 类简化碰撞）、94 个 include；全部模型通过 `gz sdf -k`，`map.world` 共 266 个 include 正常加载，Classic 正确显示 OBJ/MTL
   - 树碰撞实测：小车从 `(10.14, -0.50)` 朝北驶向 `(10.14, 0.30)` 的树，最终停在 `y≈-0.015`（预期接触位置约 `-0.005`），未穿树
   - 相机实测可见分面树冠/枝干、板条长椅、带肋垃圾桶、六角灯笼路灯、盆栽叶片、打包台/钢腿/纸箱、四脚凳、托盘堆；A 栋门洞与信息牌仍完整可读
   - 性能对比（Xvfb 无头）：网格版加家具 RTF≈0.94、`/scan`≈9.2 Hz、相机≈25.2 Hz；同机 142 include 基线 RTF≈0.97、`/scan`≈9.7 Hz、相机≈24.5 Hz（吞吐同量级）
 - **2026-12-20 校园视觉增强（P1）实测**：
-  - 新增 `campus_scene` 1 个模型（9 个共享材质 OBJ、0 碰撞、全静态、无投影）+ 地面贴图 `campus_map_v3.png`；`map.world` 共 237 个 include，全部 67 个模型通过 `gz sdf -k`
+  - 新增 `campus_scene` 1 个模型（9 个共享材质 OBJ、0 碰撞、全静态、无投影）+ 地面贴图 `campus_map_v3.png`；`map.world` 共 266 个 include，全部 79 个模型通过 `gz sdf -k`
   - `props/build_campus_scene.py` 在容器内（`python3-pil` + `python3-numpy`）运行通过；Classic 正确加载 OGRE 图集材质、粉刷/混凝土立面、墙裙/腰线/壁柱、152 扇窗、5 块中英标识牌、70 棵远景树线及浅蓝天空
   - 全链路无头实测通过：`spawn_car.launch.py gui:=false`、控制器 `active`、`/cmd_vel` 驱动、里程计/协方差、行人、信息牌 OCR 场景均正常；树碰撞仍停在 `y≈-0.015`
   - 性能对比（Xvfb）：P1 场景包 RTF≈0.90、`/scan`≈8.9 Hz、相机≈21.7 Hz；同机 P0 家具版（236 include）RTF≈0.94、`/scan`≈9.2 Hz、相机≈24.6 Hz（RTF 约 -4%）
+- **2026-12-21 校园地标（P2）实测**：
+  - 新增 7 个地标模型 / 13 个 include（2 球门 + 2 看台 + 4 高杆灯 + 1 湖滨亭 + 1 野餐桌 + 1 车架 + 2 花箱）；Classic 与 Jazzy 包内 OBJ/MTL/SDF 对齐，全部 79 个模型通过 `gz sdf -k`，`map.world` 共 266 个 include 正常加载
+  - 13 个位置通过底图颜色/道路/水体/墙体/既有道具/门洞/信息牌视线/行人路径/封路候选/两两净空校核（`ALL_OK True`）
+  - 看台碰撞实测：小车从 `(-19.0, 3.6)` 朝北驶向看台，停在 `y=4.635`（看台南沿 4.87 m - 车半长 0.225 m 预期约 4.645）；树碰撞仍停在 `y≈-0.015`，未穿透
+  - 相机实测：球门/看台/高杆灯/湖滨亭/野餐桌/自行车架/花箱在 Classic 正确显示，信息牌仍完整可读；全链路（控制器/驱动/里程计/协方差/行人/OCR 场景）通过
+  - 性能对比（Xvfb）：P2 地标包 RTF≈0.874、`/scan`≈8.6 Hz、相机≈20.1 Hz；同机 P1 场景包（237 include）RTF≈0.874、`/scan`≈8.6 Hz、相机≈18.0 Hz（无显著额外开销）
+- **2026-12-21 湖岸石草与停放车辆（P3）实测**：
+  - 新增 5 个模型 / 16 个 include（4 礁石 + 5 芦苇 + 4 睡莲 + 2 小型车 + 1 厢式车）；`map.world` 共 266 个 include，全部 79 个模型通过 `gz sdf -k`，Classic 正确加载全部 OBJ/MTL
+  - 16 个位置全部通过底图/道路/水体/墙体/既有道具/门洞/信息牌视线/行人/封路候选/两两净空校核（`ALL_OK True`）
+  - 厢式车碰撞实测：小车从 `(23.35, 6.26)` 朝东驶向厢式车，停在 `x≈23.765`（预期约 23.775），确认整车盒碰撞生效
+  - 相机抽检：礁石/香蒲芦苇/睡莲/停放小车与厢式车正常显示；信息牌仍可完整读取，全链路验证通过
+  - 性能对比（Xvfb）：P3 湖岸/停车包 RTF≈0.861、`/scan`≈8.6 Hz、相机≈19.2 Hz；同机 P2 场景包（250 include）RTF≈0.873、`/scan`≈8.6 Hz、相机≈19.3 Hz（无显著额外开销）

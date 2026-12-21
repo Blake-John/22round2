@@ -6610,6 +6610,152 @@
       <name>campus_pallet_stack_03</name>
       <pose>-13.800 -0.750 0 0 0 0.0000</pose>
     </include>
+    <!-- ===== 校园地标（P2/P3：体育场/湖滨/广场/停车区，共 29 个；均带简化碰撞）===== -->
+    <include>
+      <uri>model://campus_soccer_goal</uri>
+      <name>campus_soccer_goal_00</name>
+      <pose>-20.450 11.000 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_soccer_goal</uri>
+      <name>campus_soccer_goal_01</name>
+      <pose>-10.850 11.000 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_bleacher</uri>
+      <name>campus_bleacher_00</name>
+      <pose>-19.000 5.150 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_bleacher</uri>
+      <name>campus_bleacher_01</name>
+      <pose>-14.000 5.150 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_stadium_light</uri>
+      <name>campus_stadium_light_00</name>
+      <pose>-25.900 5.650 0 0 0 0.4817</pose>
+    </include>
+    <include>
+      <uri>model://campus_stadium_light</uri>
+      <name>campus_stadium_light_01</name>
+      <pose>-4.500 6.250 0 0 0 2.7349</pose>
+    </include>
+    <include>
+      <uri>model://campus_stadium_light</uri>
+      <name>campus_stadium_light_02</name>
+      <pose>-21.200 16.200 0 0 0 -0.7522</pose>
+    </include>
+    <include>
+      <uri>model://campus_stadium_light</uri>
+      <name>campus_stadium_light_03</name>
+      <pose>-6.150 16.150 0 0 0 -2.6442</pose>
+    </include>
+    <include>
+      <uri>model://campus_lake_gazebo</uri>
+      <name>campus_lake_gazebo_00</name>
+      <pose>0.500 8.500 0 0 0 0.1920</pose>
+    </include>
+    <include>
+      <uri>model://campus_picnic_table</uri>
+      <name>campus_picnic_table_00</name>
+      <pose>-5.500 8.500 0 0 0 0.6109</pose>
+    </include>
+    <include>
+      <uri>model://campus_bike_rack</uri>
+      <name>campus_bike_rack_00</name>
+      <pose>19.500 -0.750 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_planter_box</uri>
+      <name>campus_planter_box_00</name>
+      <pose>21.000 -0.800 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_planter_box</uri>
+      <name>campus_planter_box_01</name>
+      <pose>12.800 5.000 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_rock</uri>
+      <name>campus_shore_rock_00</name>
+      <pose>-5.400 5.200 0 0 0 0.3491</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_rock</uri>
+      <name>campus_shore_rock_01</name>
+      <pose>3.200 9.800 0 0 0 -0.2618</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_rock</uri>
+      <name>campus_shore_rock_02</name>
+      <pose>6.600 7.000 0 0 0 0.6109</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_rock</uri>
+      <name>campus_shore_rock_03</name>
+      <pose>6.000 0.600 0 0 0 -0.6981</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_reeds</uri>
+      <name>campus_shore_reeds_00</name>
+      <pose>-5.800 3.600 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_reeds</uri>
+      <name>campus_shore_reeds_01</name>
+      <pose>-2.800 6.200 0 0 0 0.7854</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_reeds</uri>
+      <name>campus_shore_reeds_02</name>
+      <pose>-0.200 6.800 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_reeds</uri>
+      <name>campus_shore_reeds_03</name>
+      <pose>5.800 8.800 0 0 0 2.2689</pose>
+    </include>
+    <include>
+      <uri>model://campus_shore_reeds</uri>
+      <name>campus_shore_reeds_04</name>
+      <pose>7.800 5.600 0 0 0 1.0472</pose>
+    </include>
+    <include>
+      <uri>model://campus_water_lily</uri>
+      <name>campus_water_lily_00</name>
+      <pose>1.200 4.200 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_water_lily</uri>
+      <name>campus_water_lily_01</name>
+      <pose>-2.200 4.800 0 0 0 0.6109</pose>
+    </include>
+    <include>
+      <uri>model://campus_water_lily</uri>
+      <name>campus_water_lily_02</name>
+      <pose>4.800 4.600 0 0 0 1.3090</pose>
+    </include>
+    <include>
+      <uri>model://campus_water_lily</uri>
+      <name>campus_water_lily_03</name>
+      <pose>2.200 7.800 0 0 0 2.0944</pose>
+    </include>
+    <include>
+      <uri>model://campus_parked_car</uri>
+      <name>campus_parked_car_00</name>
+      <pose>24.470 2.360 0 0 0 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://campus_parked_car</uri>
+      <name>campus_parked_car_01</name>
+      <pose>24.470 7.500 0 0 0 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://campus_parked_van</uri>
+      <name>campus_parked_van_00</name>
+      <pose>24.470 6.260 0 0 0 3.1416</pose>
+    </include>
     <!-- ===== 校园视觉增强：建筑立面/门窗标识/远景树线（纯视觉无碰撞） ===== -->
     <include>
       <uri>model://campus_scene</uri>

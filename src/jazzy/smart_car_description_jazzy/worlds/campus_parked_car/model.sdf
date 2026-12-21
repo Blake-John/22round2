@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <!-- 停放的小型两厢车（Blender 网格：车身/座舱/车窗/灯组/保险杠/轮毂；整车包围盒碰撞） -->
+  <model name="campus_parked_car">
+    <static>true</static>
+    <link name="link">
+        <collision name="car_collision">
+          <pose>0.0000 0.0000 0.2300 0 0 0</pose>
+          <geometry><box><size>0.8400 0.4000 0.4600</size></box></geometry>
+          <max_contacts>10</max_contacts>
+        </collision>
+        <visual name="paint">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_parked_car/meshes/car_teal.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.100 0.400 0.440 1</ambient>
+            <diffuse>0.100 0.400 0.440 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="glass">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_parked_car/meshes/car_glass.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.080 0.120 0.160 1</ambient>
+            <diffuse>0.080 0.120 0.160 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="tires">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_parked_car/meshes/tire.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.060 0.060 0.060 1</ambient>
+            <diffuse>0.060 0.060 0.060 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="trim">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_parked_car/meshes/metal.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.090 0.110 0.130 1</ambient>
+            <diffuse>0.090 0.110 0.130 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <visual name="headlights">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_parked_car/meshes/lamp_glow.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.980 0.900 0.620 1</ambient>
+            <diffuse>0.980 0.900 0.620 1</diffuse>
+            <specular>0.03 0.03 0.03 1</specular>
+          </material>
+        </visual>
+        <visual name="taillights">
+          <pose>0 0 0 0 0 0</pose>
+          <geometry>
+            <mesh><uri>model://campus_parked_car/meshes/taillight.obj</uri></mesh>
+          </geometry>
+          <cast_shadows>false</cast_shadows>
+          <material>
+            <ambient>0.720 0.100 0.080 1</ambient>
+            <diffuse>0.720 0.100 0.080 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+    </link>
+  </model>
+</sdf>

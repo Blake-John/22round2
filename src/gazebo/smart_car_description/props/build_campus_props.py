@@ -8,6 +8,7 @@ tools/blender/build_campus_meshes.py 用 Blender 无头生成（OBJ 按材质拆
 
 用法：
     blender -b --factory-startup -P tools/blender/build_campus_meshes.py
+    blender -b --factory-startup -P tools/blender/build_campus_landmarks_meshes.py
     python3 props/build_campus_props.py
 """
 
@@ -76,6 +77,26 @@ def model_defs():
     stool_r = S.CAMPUS_STOOL_RADIUS
     stool_h = S.CAMPUS_STOOL_HEIGHT
     pallet_L, pallet_D, _ = S.CAMPUS_PALLET_SIZE
+    goal_w = S.CAMPUS_SOCCER_GOAL_WIDTH / 2.0
+    goal_d = S.CAMPUS_SOCCER_GOAL_DEPTH
+    goal_h = S.CAMPUS_SOCCER_GOAL_HEIGHT
+    bl_L, bl_D, bl_H = S.CAMPUS_BLEACHER_SIZE
+    light_r = S.CAMPUS_STADIUM_LIGHT_COLLISION_RADIUS
+    light_h = S.CAMPUS_STADIUM_LIGHT_COLLISION_HEIGHT
+    gaz_r = S.CAMPUS_LAKE_GAZEBO_RADIUS
+    gaz_ch = 0.95
+    pic_L, pic_D, pic_H = S.CAMPUS_PICNIC_TABLE_SIZE
+    rack_L, rack_D, rack_H = S.CAMPUS_BIKE_RACK_SIZE
+    plant_L, plant_D, _ = S.CAMPUS_PLANTER_SIZE
+    plant_ch = S.CAMPUS_PLANTER_COLLISION_HEIGHT
+    rock_r = S.CAMPUS_SHORE_ROCK_COLLISION_RADIUS
+    rock_h = S.CAMPUS_SHORE_ROCK_COLLISION_HEIGHT
+    reeds_r = S.CAMPUS_SHORE_REEDS_COLLISION_RADIUS
+    reeds_h = S.CAMPUS_SHORE_REEDS_COLLISION_HEIGHT
+    lily_r = S.CAMPUS_WATER_LILY_RADIUS
+    lily_h = S.CAMPUS_WATER_LILY_COLLISION_HEIGHT
+    car_L, car_D, car_H = S.CAMPUS_PARKED_CAR_SIZE
+    van_L, van_D, van_H = S.CAMPUS_PARKED_VAN_SIZE
     return {
         "campus_tree_round": {
             "comment": "圆冠行道树（Blender 网格：弯曲树干/枝杈/分面树冠；树干碰撞）",
@@ -190,6 +211,163 @@ def model_defs():
                 ("labels", "paper.obj", "paper", 0.02),
             ],
         },
+        "campus_soccer_goal": {
+            "comment": "足球门（Blender 网格：白色前框/后框/侧斜梁 + 简化网线；前立柱/横梁/三面网碰撞，开口可进）",
+            "collisions": [
+                ("post_l_collision", cyl_geom(0.032, goal_h),
+                 pose3(0, -goal_w, goal_h / 2)),
+                ("post_r_collision", cyl_geom(0.032, goal_h),
+                 pose3(0, goal_w, goal_h / 2)),
+                ("crossbar_collision", cyl_geom(0.030, 2 * goal_w),
+                 f"0 0 {goal_h:.4f} 1.5708 0 0"),
+                ("back_net_collision", box_geom(0.04, 2 * goal_w, 0.56),
+                 pose3(-goal_d, 0, 0.30)),
+                ("side_net_l_collision", box_geom(goal_d, 0.03, 0.56),
+                 pose3(-goal_d / 2, -goal_w, 0.30)),
+                ("side_net_r_collision", box_geom(goal_d, 0.03, 0.56),
+                 pose3(-goal_d / 2, goal_w, 0.30)),
+            ],
+            "visuals": [
+                ("frame", "goal_white.obj", "goal_white", 0.08),
+                ("net", "goal_net.obj", "goal_net", 0.02),
+            ],
+        },
+        "campus_bleacher": {
+            "comment": "三排运动场看台（Blender 网格：木板座面/踏步立面 + 钢架/斜撑/后栏杆；整体包围盒碰撞）",
+            "collisions": [
+                ("bleacher_collision", box_geom(bl_L, bl_D, bl_H),
+                 pose3(0, 0, bl_H / 2)),
+            ],
+            "visuals": [
+                ("seats", "wood.obj", "wood", 0.04),
+                ("frame", "metal.obj", "metal", 0.08),
+            ],
+        },
+        "campus_stadium_light": {
+            "comment": "体育场高杆泛光灯（Blender 网格：混凝土基础/变径钢杆/横担/四灯头+发光面；底座圆柱碰撞）",
+            "collisions": [
+                ("base_collision", cyl_geom(light_r, light_h),
+                 pose3(0, 0, light_h / 2)),
+            ],
+            "visuals": [
+                ("metal", "metal.obj", "metal", 0.08),
+                ("glow", "lamp_glow.obj", "lamp_glow", 0.03),
+                ("footing", "scene_concrete.obj", "scene_concrete", 0.02),
+            ],
+        },
+        "campus_lake_gazebo": {
+            "comment": "湖滨八角木亭（Blender 网格：台基/踏步/八柱/七面栏杆/攒尖屋顶木肋宝顶；圆柱碰撞）",
+            "collisions": [
+                ("gazebo_collision", cyl_geom(gaz_r, gaz_ch),
+                 pose3(0, 0, gaz_ch / 2)),
+            ],
+            "visuals": [
+                ("timber", "wood.obj", "wood", 0.04),
+                ("roof", "wood_dark.obj", "wood_dark", 0.05),
+            ],
+        },
+        "campus_picnic_table": {
+            "comment": "湖滨野餐桌（Blender 网格：三块桌面木板/双长凳/A 字腿/螺栓；整体包围盒碰撞）",
+            "collisions": [
+                ("table_collision", box_geom(pic_L, pic_D, pic_H),
+                 pose3(0, 0, pic_H / 2)),
+            ],
+            "visuals": [
+                ("wood", "wood.obj", "wood", 0.04),
+                ("bolts", "metal.obj", "metal", 0.08),
+            ],
+        },
+        "campus_bike_rack": {
+            "comment": "广场自行车架（Blender 网格：双底梁 + 4 个倒 U 环 + 钢底板；整体包围盒碰撞）",
+            "collisions": [
+                ("rack_collision", box_geom(rack_L, rack_D, rack_H),
+                 pose3(0, 0, rack_H / 2)),
+            ],
+            "visuals": [
+                ("loops", "metal_light.obj", "metal_light", 0.10),
+                ("plates", "metal.obj", "metal", 0.08),
+            ],
+        },
+        "campus_planter_box": {
+            "comment": "广场石质花箱（Blender 网格：石箱/压顶/深色基座/种植土/分面叶丛 + 黄花；箱体碰撞）",
+            "collisions": [
+                ("planter_collision", box_geom(plant_L, plant_D, plant_ch),
+                 pose3(0, 0, plant_ch / 2)),
+            ],
+            "visuals": [
+                ("stone", "stone.obj", "stone", 0.04),
+                ("plinth", "stone_dark.obj", "stone_dark", 0.04),
+                ("soil", "soil.obj", "soil", 0.01),
+                ("leaves", "leaf_mid.obj", "leaf_mid", 0.03),
+                ("leaves_light", "leaf_light.obj", "leaf_light", 0.04),
+                ("flowers", "flower_yellow.obj", "flower_yellow", 0.04),
+            ],
+        },
+        "campus_shore_rock": {
+            "comment": "湖岸礁石（Blender 网格：3 块分面漂石 + 2 枚卵石；圆柱碰撞）",
+            "collisions": [
+                ("rock_collision", cyl_geom(rock_r, rock_h),
+                 pose3(0, 0, rock_h / 2)),
+            ],
+            "visuals": [
+                ("stone", "stone.obj", "stone", 0.04),
+                ("stone_dark", "stone_dark.obj", "stone_dark", 0.04),
+            ],
+        },
+        "campus_shore_reeds": {
+            "comment": "湖岸芦苇丛（Blender 网格：16 根弯曲细叶 + 3 支香蒲穗；小圆柱碰撞）",
+            "collisions": [
+                ("reeds_collision", cyl_geom(reeds_r, reeds_h),
+                 pose3(0, 0, reeds_h / 2)),
+            ],
+            "visuals": [
+                ("reeds", "reed.obj", "reed", 0.03),
+                ("cattails", "wood_dark.obj", "wood_dark", 0.02),
+            ],
+        },
+        "campus_water_lily": {
+            "comment": "水面睡莲（Blender 网格：5 片浮叶 + 2 朵粉莲/黄花心；薄圆柱碰撞）",
+            "collisions": [
+                ("lily_collision", cyl_geom(lily_r, lily_h),
+                 pose3(0, 0, lily_h / 2)),
+            ],
+            "visuals": [
+                ("pads", "leaf_mid.obj", "leaf_mid", 0.03),
+                ("petals", "flower_pink.obj", "flower_pink", 0.04),
+                ("centers", "flower_yellow.obj", "flower_yellow", 0.04),
+            ],
+        },
+        "campus_parked_car": {
+            "comment": "停放的小型两厢车（Blender 网格：车身/座舱/车窗/灯组/保险杠/轮毂；整车包围盒碰撞）",
+            "collisions": [
+                ("car_collision", box_geom(car_L, car_D, car_H),
+                 pose3(0, 0, car_H / 2)),
+            ],
+            "visuals": [
+                ("paint", "car_teal.obj", "car_teal", 0.08),
+                ("glass", "car_glass.obj", "car_glass", 0.08),
+                ("tires", "tire.obj", "tire", 0.02),
+                ("trim", "metal.obj", "metal", 0.08),
+                ("headlights", "lamp_glow.obj", "lamp_glow", 0.03),
+                ("taillights", "taillight.obj", "taillight", 0.04),
+            ],
+        },
+        "campus_parked_van": {
+            "comment": "停放的厢式配送车（Blender 网格：米白车身/青色腰线/车窗/灯组/保险杠/车轮；整车包围盒碰撞）",
+            "collisions": [
+                ("van_collision", box_geom(van_L, van_D, van_H),
+                 pose3(0, 0, van_H / 2)),
+            ],
+            "visuals": [
+                ("paint", "car_cream.obj", "car_cream", 0.08),
+                ("stripe", "car_teal.obj", "car_teal", 0.08),
+                ("glass", "car_glass.obj", "car_glass", 0.08),
+                ("tires", "tire.obj", "tire", 0.02),
+                ("trim", "metal.obj", "metal", 0.08),
+                ("headlights", "lamp_glow.obj", "lamp_glow", 0.03),
+                ("taillights", "taillight.obj", "taillight", 0.04),
+            ],
+        },
     }
 
 
@@ -202,7 +380,8 @@ def write_model(name, spec):
         if not os.path.isfile(path):
             raise FileNotFoundError(
                 f"missing mesh {path}; run: "
-                "blender -b --factory-startup -P tools/blender/build_campus_meshes.py"
+                "blender -b --factory-startup -P tools/blender/build_campus_meshes.py && "
+                "blender -b --factory-startup -P tools/blender/build_campus_landmarks_meshes.py"
             )
         visits.append(visual_mesh(name, vname, obj_file, color, specular))
     mdir = os.path.join(WORLDS, name)
