@@ -62,9 +62,18 @@ TILE_RECTS = {
     "petal_pink":    (1254, 986, 10, 10),
     "petal_white":   (1366, 986, 10, 10),
     "petal_yellow":  (1261, 988, 8, 8),
+    "vending":       (1024, 0, 128, 192),
+    "books":         (1024, 196, 128, 96),
+    "fire_cab":      (1024, 296, 96, 128),
+    "floor_hatch":   (1024, 428, 128, 80),
+    "track_lanes":   (1024, 512, 128, 128),
+    "floor_line":    (1024, 704, 32, 16),
 }
 for _fi, _fn in enumerate(("floor_a", "floor_b", "floor_c", "floor_wh", "floor_b2")):
     TILE_RECTS[_fn] = (1504 + _fi * 104, 880, 104, 72)
+for _li in range(4):
+    TILE_RECTS[f"lane_{_li + 1}"] = (
+        1024 + (_li % 2) * 64, 512 + (_li // 2) * 64, 64, 64)
 SIGNS = [
     ("sign_a", "A栋  BUILDING A", (34, 63, 96), (244, 241, 232), (108, 160, 200)),
     ("sign_b", "B栋  BUILDING B", (23, 82, 80), (244, 241, 232), (102, 184, 170)),
@@ -429,6 +438,127 @@ def build_atlas():
               lambda tile, d: water_lily(tile, d, (234, 132, 168), (248, 190, 208)))
     make_tile("lily_white",
               lambda tile, d: water_lily(tile, d, (242, 240, 230), (252, 250, 242)))
+
+    def vending(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(30, 44, 54))
+        d.rectangle([0, 0, w - 1, 30], fill=(42, 118, 136))
+        f = cjk_font(20)
+        d.text((w // 2, 15), "DRINKS", font=f, fill=(240, 240, 232),
+               anchor="mm")
+        d.rectangle([8, 38, 88, 148], fill=(15, 24, 29))
+        rnd = random.Random(8301)
+        cols = ((210, 74, 66), (68, 132, 196), (232, 180, 66),
+                (94, 168, 98), (228, 224, 206), (182, 112, 196))
+        for row in range(3):
+            y0 = 46 + row * 35
+            d.rectangle([11, y0 + 24, 85, y0 + 26], fill=(72, 82, 86))
+            x = 15
+            while x < 82:
+                bw = rnd.choice([8, 10, 12])
+                c = cols[rnd.randrange(len(cols))]
+                d.rectangle([x, y0 + 2, min(82, x + bw), y0 + 24], fill=c)
+                d.rectangle([x + 1, y0, min(82, x + bw - 1), y0 + 4],
+                            fill=(224, 220, 206))
+                x += bw + 3
+        d.rectangle([96, 42, 119, 76], fill=(20, 30, 35))
+        d.rectangle([101, 47, 115, 58], fill=(82, 188, 132))
+        for k in range(3):
+            d.rectangle([99, 66 + k * 11, 117, 72 + k * 11],
+                        fill=(76, 88, 94))
+        d.rectangle([96, 96, 119, 122], fill=(18, 26, 30))
+        d.rectangle([101, 102, 115, 116], fill=(226, 196, 82))
+        d.rectangle([16, 156, 86, 178], fill=(12, 17, 20))
+        d.rectangle([18, 158, 84, 164], fill=(86, 98, 102))
+        d.rectangle([8, 180, w - 9, h - 5], fill=(20, 27, 31))
+
+    make_tile("vending", vending)
+
+    def books(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(40, 30, 22))
+        rnd = random.Random(8302)
+        cols = ((150, 62, 54), (64, 102, 146), (74, 126, 84),
+                (188, 148, 66), (206, 196, 174), (116, 82, 134),
+                (58, 122, 128), (166, 100, 62))
+        for row in range(4):
+            ybase = row * 24
+            d.rectangle([0, ybase + 21, w - 1, ybase + 23], fill=(24, 17, 12))
+            x = 2
+            while x < w - 3:
+                bw = rnd.choice([5, 6, 7, 8, 9])
+                bh = rnd.randint(14, 20)
+                c = cols[rnd.randrange(len(cols))]
+                d.rectangle([x, ybase + 21 - bh, min(w - 3, x + bw - 1),
+                             ybase + 20], fill=c)
+                if rnd.random() < 0.45:
+                    d.line([(x + 1, ybase + 21 - bh + 3),
+                            (min(w - 4, x + bw - 2), ybase + 21 - bh + 3)],
+                           fill=(224, 218, 198), width=1)
+                x += bw + 1
+
+    make_tile("books", books)
+
+    def fire_cab(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(44, 48, 50))
+        d.rectangle([5, 5, w - 6, h - 6], fill=(158, 42, 36))
+        d.rectangle([10, 10, w - 11, h - 11], outline=(222, 210, 196), width=2)
+        d.rectangle([38, 30, 58, 92], fill=(238, 236, 228))
+        d.rectangle([42, 22, 54, 32], fill=(238, 236, 228))
+        d.rectangle([36, 20, 60, 24], fill=(50, 54, 56))
+        d.rectangle([38, 90, 58, 96], fill=(50, 54, 56))
+        d.arc([52, 44, 78, 76], 270, 90, fill=(238, 236, 228), width=4)
+        d.line([(64, 76), (64, 92)], fill=(238, 236, 228), width=4)
+        d.rectangle([30, 102, 66, 110], fill=(238, 236, 228))
+
+    make_tile("fire_cab", fire_cab)
+
+    def floor_hatch(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(48, 54, 58))
+        bw = 10
+        for yy in (0, h - bw):
+            for x in range(-h, w + h, 24):
+                d.polygon([(x, yy), (x + 12, yy),
+                           (x + 12 + bw, yy + bw), (x + 20, yy + bw)],
+                          fill=(224, 180, 58))
+                d.polygon([(x + 12, yy), (x + 24, yy),
+                           (x + 24 + bw, yy + bw), (x + 12 + bw, yy + bw)],
+                          fill=(28, 30, 30))
+        for xx in (0, w - bw):
+            for y in range(-w, h + w, 24):
+                d.polygon([(xx, y), (xx + bw, y - bw),
+                           (xx + bw, y), (xx, y + bw)],
+                          fill=(224, 180, 58))
+        d.rectangle([bw, bw, w - bw - 1, h - bw - 1], fill=(58, 66, 70))
+        d.rectangle([bw, bw, w - bw - 1, h - bw - 1],
+                    outline=(144, 150, 150), width=2)
+        f = cjk_font(28)
+        d.text((w // 2, h // 2), "暂存区", font=f, fill=(226, 196, 94),
+               anchor="mm")
+
+    make_tile("floor_hatch", floor_hatch)
+
+    def track_lanes(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(54, 54, 52))
+        f = cjk_font(46)
+        for i in range(4):
+            x0 = (i % 2) * 64
+            y0 = (i // 2) * 64
+            d.text((x0 + 32, y0 + 32), str(i + 1), font=f,
+                   fill=(236, 236, 228), anchor="mm")
+
+    make_tile("track_lanes", track_lanes)
+
+    def floor_line(tile, d):
+        w, h = tile.size
+        d.rectangle([0, 0, w - 1, h - 1], fill=(206, 170, 50))
+        d.line([(0, 2), (w - 1, 2)], fill=(176, 144, 42), width=2)
+        d.line([(0, h - 3), (w - 1, h - 3)], fill=(232, 200, 86), width=2)
+
+    make_tile("floor_line", floor_line)
 
     d = ImageDraw.Draw(im)
     for name, text, bg, fg, accent in SIGNS:
@@ -1906,7 +2036,7 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
                                  0.535, 0.975, "lamp_banner")
         stats["banners"] += 1
 
-    # 2) 停车位：限位器、地面编号、2 个充电桩
+    # 2) 停车位：限位器、地面编号
     for wx, wy in ((23.96, 2.36), (23.90, 6.26), (23.96, 7.50)):
         add_campus_box(b_trim, wx, wy, 0.0, -0.05, 0.05, -0.23, 0.23, 0.0, 0.07)
         for sy in (-1, 1):
@@ -1922,22 +2052,6 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
         add_campus_quad_h(b_details, bx, by, 0.0, -0.21, 0.21,
                           -0.14, 0.14, 0.004, tile)
         stats["bay_decals"] += 1
-    for ex, ey in ((25.30, 4.30), (25.30, 6.95)):
-        add_campus_box(b_trim, ex, ey, 0.0, -0.11, 0.11, -0.14, 0.14, 0.0, 0.08)
-        add_campus_box(b_base, ex, ey, 0.0, -0.07, 0.07, -0.11, 0.11, 0.08, 0.78)
-        add_campus_box(b_accent, ex, ey, 0.0, -0.075, 0.075,
-                       -0.115, 0.115, 0.78, 0.82)
-        pts = ((-0.072, 0.075, 0.42), (-0.072, -0.075, 0.42),
-               (-0.072, -0.075, 0.52), (-0.072, 0.075, 0.52))
-        add_campus_quad_plane(b_details, ex, ey, 0.0, pts,
-                              (-1.0, 0.0, 0.0), "ev_screen")
-        add_campus_box(b_base, ex, ey, 0.0, -0.115, -0.07, 0.06, 0.13, 0.26, 0.38)
-        register_local_collision(ex, ey, 0.0, -0.115, 0.115, -0.14, 0.14,
-                                 0.0, 0.08, "ev_base")
-        register_local_collision(ex, ey, 0.0, -0.075, 0.075, -0.115, 0.115,
-                                 0.08, 0.82, "ev_charger")
-        stats["ev_chargers"] += 1
-
     # 3) 运动场：4 个角旗、北侧记分牌、看台间既有长椅的遮阳棚
     def tri_both(b, p0, p1, p2):
         b.add((p0, p1, p2))
@@ -2035,16 +2149,7 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
                              0.46, 0.54, "pier_rail")
     stats["pier"] += 1
 
-    # 救生圈架（木桩 + 背板 + 蓝白相间救生圈），位于东岸步道旁
-    rx, ry = 9.0, 5.25
-    for px in (-0.29, 0.29):
-        add_campus_box(b_trunk, rx, ry, 0.0, px - 0.03, px + 0.03,
-                       -0.04, 0.04, 0.05, 1.15)
-        add_campus_box(b_trim, rx, ry, 0.0, px - 0.06, px + 0.06,
-                       -0.11, 0.11, 0.0, 0.05)
-    add_campus_box(b_trim, rx, ry, 0.0, -0.27, 0.27, 0.02, 0.06, 0.42, 1.02)
-    add_campus_box(b_base, rx, ry, 0.0, -0.27, 0.27, -0.01, 0.02, 0.98, 1.02)
-
+    # 救生圈挂板：固定在栈桥北侧护栏外侧，不再占用湖岸道路
     def add_ring_xz(b_a, b_t, cx, cy, yaw, cz, r_in, r_out, thick_y, segs=12):
         ux, uy = math.cos(yaw), math.sin(yaw)
         vx, vy = -uy, ux
@@ -2082,12 +2187,20 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
                       (r_in * c1, ht, cz + r_in * s1),
                       (r_in * c0, ht, cz + r_in * s0)), (-cm, 0.0, -sm))
 
-    add_ring_xz(b_accent, b_trim, rx, ry, 0.0, 0.72, 0.19, 0.25, 0.055)
-    register_local_collision(rx, ry, 0.0, -0.34, 0.34, -0.12, 0.11,
-                             0.0, 1.16, "lifebuoy_rack")
+    lb_lx, lb_ly = 0.25, -0.44
+    lb_wx, lb_wy = campus_point(px0, py0, pyaw, lb_lx, lb_ly)
+    add_campus_box(b_trunk, px0, py0, pyaw, lb_lx - 0.30, lb_lx + 0.30,
+                   lb_ly - 0.04, lb_ly, 0.50, 1.10)
+    add_campus_box(b_base, px0, py0, pyaw, lb_lx - 0.30, lb_lx + 0.30,
+                   lb_ly - 0.048, lb_ly - 0.036, 1.08, 1.12)
+    add_ring_xz(b_accent, b_trim, lb_wx, lb_wy + 0.0675, 0.0, 0.80,
+                0.19, 0.25, 0.055)
+    register_local_collision(px0, py0, pyaw, lb_lx - 0.31, lb_lx + 0.31,
+                             lb_ly - 0.095, lb_ly, 0.50, 1.12,
+                             "lifebuoy_mount")
     stats["lifebuoy"] += 1
 
-    for bx, by in ((8.40, 3.85), (8.40, 4.65), (9.60, 3.05)):
+    for bx, by in ((8.40, 3.85), (8.40, 4.65)):
         add_prism(b_trunk, bx, by, 0.0, 0.42, 0.062, 0.052, 7)
         add_prism(b_trim, bx, by, 0.42, 0.46, 0.066, 0.055, 7)
         register_local_collision(bx, by, 0.0, -0.07, 0.07, -0.07, 0.07,
@@ -2123,8 +2236,8 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
         stats["lilies"] += 1
 
     # 5) 指路立牌（三向箭头叶片）与室内地面区域编号贴片
-    for wx, wy, yaw_deg in ((16.0, -2.0, 10.0), (-8.5, 7.5, -20.0),
-                            (4.0, -9.5, 150.0)):
+    for wx, wy, yaw_deg in ((16.0, -2.0, 10.0), (-2.35, 8.25, -20.0),
+                            (5.65, -9.65, 150.0)):
         yaw = math.radians(yaw_deg)
         add_campus_box(b_trim, wx, wy, yaw, -0.09, 0.09, -0.09, 0.09, 0.0, 0.07)
         add_campus_box(b_base, wx, wy, yaw, -0.028, 0.028, -0.028, 0.028,
@@ -2166,6 +2279,235 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
         add_campus_quad_h(b_details, fx, fy, 0.0, -w / 2.0, w / 2.0,
                           -h / 2.0, h / 2.0, 0.006, tile)
         stats["floor_labels"] += 1
+    return stats
+
+
+def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
+                       b_accent, b_trunk):
+    """第三批细节：室内家具、仓储陈设、场地标线与室外设施；立体实体带简化碰撞。"""
+    stats = {
+        "tables": 0, "chairs": 0, "stools": 0, "bookshelves": 0,
+        "cabinets": 0, "pallet_truck": 0, "crate_stacks": 0,
+        "fire_cabinets": 0, "floor_hatches": 0, "floor_line_dashes": 0,
+        "track_lanes": 0, "vending": 0, "waste_bins": 0,
+    }
+
+    def add_table(cx, cy, yaw, w, d, kind="table"):
+        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                       -d / 2.0, d / 2.0, 0.575, 0.62)
+        add_campus_box(b_trim, cx, cy, yaw, -w / 2.0 + 0.05, w / 2.0 - 0.05,
+                       -d / 2.0 + 0.04, d / 2.0 - 0.04, 0.52, 0.575)
+        for px in (-w / 2.0 + 0.07, w / 2.0 - 0.07):
+            for py in (-d / 2.0 + 0.06, d / 2.0 - 0.06):
+                add_campus_box(b_base, cx, cy, yaw, px - 0.025, px + 0.025,
+                               py - 0.025, py + 0.025, 0.0, 0.52)
+        register_local_collision(cx, cy, yaw, -w / 2.0, w / 2.0,
+                                 -d / 2.0, d / 2.0, 0.0, 0.62, kind)
+        stats["tables"] += 1
+
+    def add_chair(cx, cy, yaw, back=b_accent):
+        for px in (-0.14, 0.14):
+            for py in (-0.13, 0.13):
+                add_campus_box(b_base, cx, cy, yaw, px - 0.017, px + 0.017,
+                               py - 0.017, py + 0.017, 0.0, 0.31)
+        add_campus_box(b_trunk, cx, cy, yaw, -0.17, 0.17, -0.16, 0.16,
+                       0.31, 0.35)
+        add_campus_box(back, cx, cy, yaw, -0.16, 0.16, 0.13, 0.17,
+                       0.35, 0.65)
+        register_local_collision(cx, cy, yaw, -0.18, 0.18, -0.17, 0.18,
+                                 0.0, 0.65, "chair")
+        stats["chairs"] += 1
+
+    def add_stool(cx, cy):
+        add_campus_box(b_base, cx, cy, 0.0, -0.13, 0.13, -0.13, 0.13, 0.0, 0.03)
+        add_campus_box(b_base, cx, cy, 0.0, -0.03, 0.03, -0.03, 0.03,
+                       0.03, 0.40)
+        add_campus_box(b_trunk, cx, cy, 0.0, -0.14, 0.14, -0.14, 0.14,
+                       0.40, 0.445)
+        add_campus_box(b_accent, cx, cy, 0.0, -0.12, 0.12, -0.12, 0.12,
+                       0.445, 0.46)
+        register_local_collision(cx, cy, 0.0, -0.15, 0.15, -0.15, 0.15,
+                                 0.0, 0.46, "stool")
+        stats["stools"] += 1
+
+    def add_bookshelf(cx, cy, yaw, w=1.0, d=0.32, h=1.28):
+        for px in (-w / 2.0 + 0.025, w / 2.0 - 0.025):
+            add_campus_box(b_trunk, cx, cy, yaw, px - 0.025, px + 0.025,
+                           -d / 2.0, d / 2.0, 0.0, h)
+        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                       -d / 2.0, d / 2.0, 0.0, 0.04)
+        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                       -d / 2.0, d / 2.0, h - 0.04, h)
+        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                       d / 2.0 - 0.025, d / 2.0, 0.04, h - 0.04)
+        pts = ((-w / 2.0 + 0.06, d / 2.0 - 0.075, 0.06),
+               (w / 2.0 - 0.06, d / 2.0 - 0.075, 0.06),
+               (w / 2.0 - 0.06, d / 2.0 - 0.075, h - 0.05),
+               (-w / 2.0 + 0.06, d / 2.0 - 0.075, h - 0.05))
+        add_campus_quad_plane(b_details, cx, cy, yaw, pts,
+                              (0.0, -1.0, 0.0), "books")
+        for zs in tuple(0.06 + (h - 0.11) * f for f in (0.25, 0.50, 0.75)):
+            add_campus_box(b_trim, cx, cy, yaw, -w / 2.0 + 0.03, w / 2.0 - 0.03,
+                           -d / 2.0 + 0.015, d / 2.0 - 0.03,
+                           zs - 0.02, zs + 0.02)
+        register_local_collision(cx, cy, yaw, -w / 2.0, w / 2.0,
+                                 -d / 2.0, d / 2.0, 0.0, h, "bookshelf")
+        stats["bookshelves"] += 1
+
+    def add_cabinet(cx, cy, yaw, w=0.9, d=0.35, h=0.95):
+        add_campus_box(b_base, cx, cy, yaw, -w / 2.0, w / 2.0,
+                       -d / 2.0, d / 2.0, 0.0, 0.06)
+        add_campus_box(b_trim, cx, cy, yaw, -w / 2.0, w / 2.0,
+                       -d / 2.0, d / 2.0, 0.06, h)
+        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0 - 0.015, w / 2.0 + 0.015,
+                       -d / 2.0 - 0.015, d / 2.0 + 0.015, h, h + 0.035)
+        add_campus_box(b_base, cx, cy, yaw, -0.006, 0.006,
+                       -d / 2.0 - 0.008, -d / 2.0, 0.10, h - 0.03)
+        for px in (-0.09, 0.09):
+            add_campus_box(b_base, cx, cy, yaw, px - 0.015, px + 0.015,
+                           -d / 2.0 - 0.025, -d / 2.0 - 0.004,
+                           0.48, 0.54)
+        register_local_collision(cx, cy, yaw, -w / 2.0, w / 2.0,
+                                 -d / 2.0, d / 2.0, 0.0, h + 0.035, "cabinet")
+        stats["cabinets"] += 1
+
+    # 1) A 栋会议室：长桌 + 4 椅 + 靠东墙书架
+    add_table(15.30, 13.35, 0.0, 1.30, 0.70)
+    for cx_, cy_, yaw_ in ((14.95, 12.78, math.pi),
+                           (15.65, 12.78, math.pi),
+                           (14.95, 13.92, 0.0),
+                           (15.65, 13.92, 0.0)):
+        add_chair(cx_, cy_, yaw_)
+    add_bookshelf(18.37, 13.30, -math.pi / 2.0)
+
+    # 2) B 栋办公室：办公桌 + 椅 + 文件柜
+    add_table(20.90, 9.97, 0.0, 1.15, 0.55, kind="desk")
+    add_chair(20.90, 9.42, math.pi)
+    add_cabinet(18.00, 10.07, 0.0, w=0.85, d=0.35, h=0.92)
+
+    # 3) C 栋实验/会议区：操作台 + 2 凳 + 储物柜
+    add_table(20.50, 2.95, 0.0, 1.30, 0.60, kind="lab_bench")
+    add_stool(20.20, 2.35)
+    add_stool(20.80, 2.35)
+    add_cabinet(18.00, 4.87, 0.0, w=0.90, d=0.35, h=0.92)
+
+    # 4) 下层 B：培训桌 + 4 椅 + 靠南墙储物柜
+    add_table(7.05, -12.25, 0.0, 1.30, 0.60)
+    for cx_, cy_, yaw_ in ((6.70, -12.78, math.pi),
+                           (7.40, -12.78, math.pi),
+                           (6.70, -11.72, 0.0),
+                           (7.40, -11.72, 0.0)):
+        add_chair(cx_, cy_, yaw_)
+    add_cabinet(1.00, -14.50, math.pi, w=1.00, d=0.35, h=0.92)
+
+    # 5) 仓库陈设：装卸门西侧暂存区内的手动托盘车、木箱堆、壁挂灭火器柜
+    px, py, pyaw = -19.65, -13.55, 0.0
+    for ly0, ly1 in ((-0.17, -0.08), (0.08, 0.17)):
+        add_campus_box(b_base, px, py, pyaw, -0.28, 1.06, ly0, ly1,
+                       0.055, 0.115)
+        add_campus_box(b_trim, px, py, pyaw, 1.06, 1.10, ly0, ly1,
+                       0.055, 0.115)
+    for rx, ry in ((-0.12, -0.12), (-0.12, 0.12),
+                   (0.88, -0.12), (0.88, 0.12)):
+        add_campus_box(b_trunk, px, py, pyaw, rx - 0.045, rx + 0.045,
+                       ry - 0.045, ry + 0.045, 0.0, 0.06)
+    add_campus_box(b_trim, px, py, pyaw, -0.42, -0.20, -0.11, 0.11,
+                   0.04, 0.30)
+    add_campus_box(b_base, px, py, pyaw, -0.40, -0.34, -0.025, 0.025,
+                   0.24, 1.10)
+    add_campus_box(b_accent, px, py, pyaw, -0.45, -0.29, -0.18, 0.18,
+                   1.08, 1.14)
+    register_local_collision(px, py, pyaw, -0.45, 1.10, -0.22, 0.22,
+                             0.0, 1.14, "pallet_truck")
+    stats["pallet_truck"] += 1
+
+    cx, cy, cyaw = -20.95, -13.55, 0.0
+    for lx0, lx1, ly0, ly1, z0, z1 in (
+            (-0.34, 0.34, -0.26, 0.26, 0.0, 0.42),
+            (-0.30, 0.28, -0.24, 0.22, 0.42, 0.80),
+            (-0.18, 0.24, -0.20, 0.16, 0.80, 1.06)):
+        add_campus_box(b_trunk, cx, cy, cyaw, lx0, lx1, ly0, ly1, z0, z1)
+        zm = (z0 + z1) / 2.0
+        add_campus_box(b_base, cx, cy, cyaw, lx0 - 0.008, lx1 + 0.008,
+                       ly0 - 0.008, ly1 + 0.008, zm - 0.028, zm + 0.028)
+        for px in (lx0, lx1):
+            for py in (ly0, ly1):
+                add_campus_box(b_trim, cx, cy, cyaw, px - 0.020, px + 0.020,
+                               py - 0.020, py + 0.020, z0, z1)
+    register_local_collision(cx, cy, cyaw, -0.36, 0.36, -0.28, 0.28,
+                             0.0, 1.06, "crate_stack")
+    stats["crate_stacks"] += 1
+
+    fire_wall = None
+    for w in segments:
+        if w["id"] == "Wall_5_0":
+            fire_wall = w
+            break
+    if fire_wall is None:
+        for w in segments:
+            for s in (1, -1):
+                if (w["L"] > 2.0
+                        and sample_style(w, s, base_np, W, H) == "warehouse_int"):
+                    fire_wall = w
+                    break
+            if fire_wall is not None:
+                break
+    if fire_wall is not None:
+        s = 1
+        tc = 0.0
+        add_wall_box(b_base, fire_wall, s, tc - 0.19, tc + 0.19,
+                     0.078, 0.20, 0.98, 1.44,
+                     collide=True, col_kind="fire_cabinet")
+        add_wall_box(b_trim, fire_wall, s, tc - 0.21, tc + 0.21,
+                     0.074, 0.205, 0.94, 0.98)
+        add_wall_box(b_trim, fire_wall, s, tc - 0.21, tc + 0.21,
+                     0.074, 0.205, 1.44, 1.48)
+        add_wall_quad(b_details, fire_wall, s, tc, 0.34, 1.01, 1.41, 0.203,
+                      tile=tile_uv(TILE_RECTS["fire_cab"]))
+        stats["fire_cabinets"] += 1
+
+    # 6) 仓库与运动场地面标线（平面贴片，不加碰撞）
+    add_campus_quad_h(b_details, -20.4, -13.55, 0.0, -1.0, 1.0,
+                      -0.6, 0.6, 0.006, "floor_hatch")
+    stats["floor_hatches"] += 1
+    for i, (ly, tile) in enumerate(zip(
+            (6.45, 6.175, 5.925, 5.65),
+            ("lane_1", "lane_2", "lane_3", "lane_4"))):
+        add_campus_quad_h(b_details, -17.6, ly, 0.0, -0.11, 0.11,
+                          -0.11, 0.11, 0.004, tile)
+        stats["track_lanes"] += 1
+
+    # 7) 室内设施：C 栋门厅自动售货机；看台旁分类垃圾桶
+    vx, vy, vyaw = 18.15, 0.655, math.pi
+    add_campus_box(b_trim, vx, vy, vyaw, -0.32, 0.32, -0.23, 0.23, 0.0, 0.08)
+    add_campus_box(b_base, vx, vy, vyaw, -0.31, 0.31, -0.22, 0.22, 0.08, 1.00)
+    add_campus_box(b_accent, vx, vy, vyaw, -0.32, 0.32, -0.23, 0.23,
+                   1.00, 1.06)
+    add_campus_box(b_base, vx, vy, vyaw, -0.29, 0.29, -0.228, -0.22,
+                   0.10, 0.94)
+    pts = ((-0.27, -0.230, 0.12), (0.27, -0.230, 0.12),
+           (0.27, -0.230, 0.92), (-0.27, -0.230, 0.92))
+    add_campus_quad_plane(b_details, vx, vy, vyaw, pts,
+                          (0.0, -1.0, 0.0), "vending")
+    register_local_collision(vx, vy, vyaw, -0.33, 0.33, -0.24, 0.24,
+                             0.0, 1.06, "vending_machine")
+    stats["vending"] += 1
+
+    bx, by, byaw = -15.35, 4.15, 0.0
+    add_campus_box(b_base, bx, by, byaw, -0.23, 0.23, -0.15, 0.15, 0.0, 0.48)
+    add_campus_box(b_trim, bx, by, byaw, -0.245, 0.245, -0.165, 0.165,
+                   0.48, 0.54)
+    add_campus_box(b_accent, bx, by, byaw, -0.22, -0.01, -0.13, 0.13,
+                   0.54, 0.57)
+    add_campus_box(b_base, bx, by, byaw, 0.01, 0.22, -0.13, 0.13,
+                   0.54, 0.565)
+    add_campus_box(b_accent, bx, by, byaw, -0.19, -0.03, -0.158, -0.148,
+                   0.20, 0.40)
+    add_campus_box(b_trim, bx, by, byaw, 0.03, 0.19, -0.158, -0.148,
+                   0.20, 0.40)
+    register_local_collision(bx, by, byaw, -0.25, 0.25, -0.17, 0.17,
+                             0.0, 0.57, "waste_bin")
+    stats["waste_bins"] += 1
     return stats
 
 
@@ -2462,6 +2804,8 @@ def write_scene(walls, base_img, atlas):
         b_details, b_trim, b_base)
     batch2_stats = add_batch2_details(
         b_details, b_trim, b_base, b_accent, b_trunk)
+    batch3_stats = add_batch3_details(
+        segments, base_np, W, H, b_details, b_trim, b_base, b_accent, b_trunk)
     n_doors = validate_door_clearance(
         doors, [b_plaster, b_concrete, b_trim, b_base, b_accent, b_details])
     n_cols = validate_collision_door_clearance(doors)
@@ -2539,8 +2883,8 @@ def write_scene(walls, base_img, atlas):
     coll_xml = ("\n" + "\n".join(collisions)) if collisions else ""
     sdf = f"""<?xml version="1.0"?>
 <sdf version="{SDF_VERSION}">
-  <!-- 校园视觉增强：开放屋顶（仅女儿墙/檐口排水沟）、建筑立面与两批建筑/停车/
-       运动场/湖岸/指路/室内地面标识细节、地面贴图、远景树线。新增立体实体带简化碰撞、全静态、关闭投影。 -->
+  <!-- 校园视觉增强：开放屋顶（仅女儿墙/檐口排水沟）、建筑立面与三批建筑/室内家具/
+       仓储陈设/停车/运动场/湖岸/指路/地面标识细节、地面贴图、远景树线。新增立体实体带简化碰撞、全静态、关闭投影。 -->
   <model name="campus_scene">
     <static>true</static>
     <link name="link">
@@ -2557,7 +2901,7 @@ def write_scene(walls, base_img, atlas):
   <name>campus_scene</name>
   <version>1.0</version>
   <sdf version="{SDF_VERSION}">model.sdf</sdf>
-  <description>校园视觉增强：开放屋顶/建筑立面/两批建筑、停车、运动场、湖岸、指路与地面标识细节（含简化碰撞）/地面细节/远景树线</description>
+  <description>校园视觉增强：开放屋顶/建筑立面/三批建筑、室内家具、仓储陈设、停车、运动场、湖岸、指路与地面标识细节（含简化碰撞）/地面细节/远景树线</description>
 </model>
 """
     with open(os.path.join(mdir, "model.config"), "w", encoding="utf-8") as f:
@@ -2590,6 +2934,7 @@ def write_scene(walls, base_img, atlas):
           f"pipes={n_pipes} ac={n_ac} collisions={n_cols} "
           f"win_details={win_stats} wh_details={wh_stats} "
           f"batch2={batch2_stats} "
+          f"batch3={batch3_stats} "
           f"far_trees={n_far} windows/signs={len(b_details.f)}")
 
 

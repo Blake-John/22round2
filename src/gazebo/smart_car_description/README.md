@@ -50,7 +50,7 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
 ### 校园视觉增强包（P1：建筑立面 / 地面 / 远景）
 
 由 `props/build_campus_scene.py` 生成，模型目录 `worlds/campus_scene/`，在 `map.world`
-中以 1 个 include 存在；开放屋顶（方案 A）、含两批新增立体细节简化碰撞、全静态、关闭投影，
+中以 1 个 include 存在；开放屋顶（方案 A）、含三批新增立体细节简化碰撞、全静态、关闭投影，
 不改变 `sc_world` 墙体碰撞与任务路径：
 
 - **墙体与门洞正确解析**：逐 link 读取 `sc_world` 全部 114 个 collision box
@@ -69,15 +69,22 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
   导轨、黄黑警示带、防撞垫；12 个遮阳篷、10 个窗下花箱、10 组窗侧百叶/窗扇、
   8 根窗间竖向装饰条、15 根建筑转角隅柱、3 个海报框、4 盏仓库外墙灯、2 组线管/接线盒、
   3 个百叶通风口；图集新增 `hazard` / `flowerbox` / `vent` / `poster_a/b` / `lamp_lens` 贴片
-- **第二批校园细节**：8 盏既有路灯道旗；停车位 3 个限位器、01/02/03 地面编号与 2 个充电桩；
-  运动场 4 个角旗、北侧记分牌与看台间既有长椅遮阳棚；东岸木栈桥、救生圈架、3 根岸桩、
-  8 株粉/白立体睡莲；3 个三向指路立牌；A/B/C/仓储/B2 五个低对比度地面区域色块标识。
+- **第二批校园细节**：8 盏既有路灯道旗；停车位 3 个限位器与 01/02/03 地面编号；
+  运动场 4 个角旗、北侧记分牌与看台间既有长椅遮阳棚；东岸木栈桥、固定在栈桥北侧护栏外的
+  救生圈挂板、2 根岸桩、8 株粉/白立体睡莲；3 个三向指路立牌（C 广场、湖西北岸桥头草地、
+  下层 B 北入口步道旁草地）；A/B/C/仓储/B2 五个低对比度地面区域色块标识。
   图集新增 `banner_a/b` / `wayfind_a/b` / `scoreboard` / `bay_1–3` / `floor_ids` /
-  `ev_screen` / `lily_pink/white` 及花瓣子区贴片
-- **简化碰撞（433 个 box）**：两批新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
+  `lily_pink/white` 及花瓣子区贴片
+- **第三批室内与场地细节**：A 栋会议室长桌 + 4 椅 + 靠东墙书架、B 栋靠北墙办公桌 + 椅 + 文件柜、
+  C 栋操作台 + 2 凳 + 靠北墙储物柜、下层 B 培训桌 + 4 椅 + 靠南墙柜；仓库装卸门西侧设置
+  「暂存区」警示贴片，手动托盘车与木箱堆集中停放在暂存区内/旁，南墙上方保留壁挂灭火器柜；
+  C 栋门厅内靠南墙新增自动售货机、看台长椅/遮阳棚旁新增双分类垃圾桶；运动场新增 1–4 道次号。
+  图集新增 `vending` / `books` / `fire_cab` / `floor_hatch` / `track_lanes` 贴片（另保留 `floor_line` 备用）
+- **简化碰撞（452 个 box）**：三批新增立体细节及门框/雨棚/牛腿/门头牌、落水管、壁挂空调、
   檐口写入 `campus_scene/model.sdf` 的 `<collision>`（简化 box）；第二批道旗、限位器、
-  充电桩、角旗、记分牌、遮阳棚、栈桥、救生圈架、岸桩、睡莲与指路牌同样带简化碰撞；
-  三角面/碰撞盒门洞净空断言均通过；平面门垫/编号/地面标识贴片、窗玻璃、壁面标识及薄装饰线脚不单独加碰撞
+  角旗、记分牌、遮阳棚、栈桥、救生圈挂板、2 根岸桩、睡莲与指路牌同样带简化碰撞；
+  第三批桌椅、书架、柜、托盘车、木箱堆、灭火器柜、售货机与垃圾桶同样带简化碰撞；
+  三角面/碰撞盒门洞净空断言均通过；平面门垫/编号/地面标识/导引线贴片、窗玻璃、壁面标识及薄装饰线脚不单独加碰撞
 - **地面细节**（`campus_map_v3.png`）：草地草叶/小花/割草条纹、沥青颗粒/裂缝/井盖、
   仓库地坪伸缩缝、铺装砖缝、湖岸湿边/浪花/荷叶/卵石/涟漪、94 个家具烘焙软阴影
 - **远景与天空**：边界 70 棵低模远景树线（3 个共享材质 OBJ），背景天空改为浅蓝 `0.58 0.74 0.90`
@@ -178,7 +185,7 @@ smart_car_description/
 │   ├── shelf_2tier/ info_board/ traffic_cone/
 │   ├── cargo_<type>_<color>/  # 8 类 × 5 色 = 40 个
 │   ├── campus_*/           # 10 个校园家具模型（SDF 1.7 + meshes/*.obj + *.mtl，带简化碰撞）
-│   ├── campus_scene/       # 校园视觉增强场景（9 个 OBJ + 图集；开放屋顶，两批细节，含简化碰撞）
+│   ├── campus_scene/       # 校园视觉增强场景（9 个 OBJ + 图集；开放屋顶，三批细节，含简化碰撞）
 │   ├── campus_soccer_goal/ 等 7 个  # 校园地标：球门/看台/高杆灯/湖亭/野餐桌/车架/花箱
 │   ├── campus_shore_rock/ 等 5 个   # 湖岸石草与停车细节：礁石/芦苇/睡莲/小车/厢式车
 │   └── cargo_box_*/        # 5 个废弃纯色方块（保留但不引用）
@@ -296,8 +303,19 @@ python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
   - 碰撞与通行：`campus_scene/model.sdf` 生成 359 个简化 `<collision>` box；Classic 撞 A 栋右门扇停在 `y=10.174`（门扇外沿 10.41 + 车半长 0.225 ≈ 10.185），A 栋 0.90 m 门洞通行终点 `y=11.406`
   - 回归：Classic 全链路 `pass=true`、校园碰撞 `pass=true`；性能实测 RTF≈0.960、`/scan`≈9.6 Hz、相机≈17.1 Hz；`map.world` 仍 266 include、全部 79 个模型 `gz sdf -k` 通过
   - 截图：`humble_scene_door_a/b/c.png`、`humble_scene_warehouse.png`、`humble_scene_b_east.png` 等已按新场景重拍；Jazzy 对应新细节截图为 `scene_loading_dock.png`、`scene_warehouse_east_door.png`、`scene_lower_b_north.png`、`scene_c_east_awning.png`
-- **第二批校园细节实测（2026-12-21）**：
+- **第二批校园细节实测（2026-12-21，初版；部分落点/充电桩已在后续摆放整改中调整或移除）**：
   - 细节：8 路灯道旗、3 车位限位器、3 个车位编号贴片、2 个充电桩、4 球场角旗、1 记分牌、1 看台长椅遮阳棚、东岸木栈桥 1 座、救生圈架 1 个、岸桩 3 根、粉/白睡莲 8 株、三向指路立牌 3 个、A/B/C/仓储/B2 地面区域标识 5 处；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，约 24.7k 三角形；Classic 图集材质正常显示全部新贴片（无 PBR 混入）
   - 碰撞：`campus_scene/model.sdf` 简化碰撞增至 **433 个 box**（+74）；Classic 实测撞充电桩停在 `x=24.9599`、撞 C 广场指路牌停在 `y=-1.6713`；平面车位编号/地面区域标识不加碰撞
   - 回归：Classic 全链路 `pass=true`、校园碰撞 `pass=true`；性能实测 RTF≈0.898、`/scan`≈9.0 Hz、相机≈24.2 Hz；`map.world` 仍 266 include、全部 79 个模型 `gz sdf -k` 通过
-  - 截图：`humble_scene_batch2_lamp_banner.png`、`humble_scene_batch2_parking.png`、`humble_scene_batch2_ev_charger.png`、`humble_scene_batch2_scoreboard.png`、`humble_scene_batch2_field_flag.png`、`humble_scene_batch2_bench_canopy.png`、`humble_scene_batch2_lake_pier.png`、`humble_scene_batch2_lifebuoy.png`、`humble_scene_batch2_wayfind.png`、`humble_scene_batch2_lily.png`；地面标识俯视核验 `batch2_floor_overlay.png`
+  - 截图：`humble_scene_batch2_lamp_banner.png`、`humble_scene_batch2_parking.png`、`humble_scene_batch2_scoreboard.png`、`humble_scene_batch2_field_flag.png`、`humble_scene_batch2_bench_canopy.png`、`humble_scene_batch2_lake_pier.png`、`humble_scene_batch2_lifebuoy.png`、`humble_scene_batch2_wayfind.png`、`humble_scene_batch2_wayfind_lake.png`、`humble_scene_batch2_wayfind_south.png`、`humble_scene_batch2_lily.png`；地面标识俯视核验 `batch2_floor_overlay.png`
+- **第三批室内家具/仓储陈设/场地标线实测（2026-12-21，初版；落点/虚线与售货机已在后续摆放整改中更新）**：
+  - 细节：4 张桌、9 把椅、2 个凳、1 个书架、3 个柜；仓库托盘车 1 辆、木箱堆 1 组、壁挂灭火器柜 1 个、暂存区地贴 1 处、黄色地面虚线 17 段；运动场 1–4 道次号 4 个；售货机 1 台、分类垃圾桶 1 个；`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，约 26.6k 三角形；Classic 图集材质正常显示书架/售货机/灭火器/暂存区/道次号新贴片（无 PBR 混入）
+  - 碰撞：`campus_scene/model.sdf` 简化碰撞增至 **457 个 box**（+24）；Classic 实测撞售货机停在 `x=17.5751`（理论≈17.565）；平面暂存区/虚线/道次号贴片不加碰撞
+  - 回归：Classic 全链路 `pass=true`、校园碰撞 `pass=true`；性能实测 RTF≈0.974、`/scan`≈9.7 Hz、相机≈25.4 Hz；`map.world` 仍 266 include、全部 79 个模型 `gz sdf -k` 通过
+  - 截图：`humble_scene_batch3_a_room.png`、`humble_scene_batch3_b_office.png`、`humble_scene_batch3_b_cabinet.png`、`humble_scene_batch3_c_lab.png`、`humble_scene_batch3_c_cabinet.png`、`humble_scene_batch3_b2_room.png`、`humble_scene_batch3_b2_cabinet.png`、`humble_scene_batch3_warehouse_staging.png`、`humble_scene_batch3_warehouse_fire.png`、`humble_scene_batch3_warehouse_hatch.png`、`humble_scene_batch3_warehouse_crates.png`、`humble_scene_batch3_track_lanes.png`、`humble_scene_batch3_vending.png`、`humble_scene_batch3_bin.png`
+- **摆放逻辑整改实测（2026-12-21 后续，当前生效落点）**：
+  - 整改：售货机由 C 广场车行道移入 C 栋门厅靠南墙 `(18.15, 0.655, 180°)`；删除 2 个 EV 充电桩与跨路岸桩 #3；救生圈改为栈桥北侧护栏挂板；湖西指路牌移到湖西北岸桥头草地 `(-2.35, 8.25)`、南侧指路牌移到下层 B 北入口步道旁草地 `(5.65, -9.65)`；垃圾桶移到长椅/遮阳棚旁 `(-15.35, 4.15)`；仓库暂存区/托盘车/木箱堆集中到装卸门西侧 `(-20.4/-19.65/-20.95, -13.55)`，删除 17 段重复黄色虚线；室内书架/柜与 B 办公桌椅贴墙布置；5 处地面标识保留
+  - 统计/碰撞：`campus_scene` 仍为 9 个 OBJ 分组/9 个材质，总三角形 26,424；简化碰撞 **452 个 box**；Classic 无 PBR 混入；`door_clearance=pass` 与碰撞盒门洞净空断言通过
+  - Classic 回归：全链路 `pass=true`（forward odom≈0.787、turn yaw≈0.699）；校园碰撞/性能 `pass=true`（树/看台/厢式车碰撞均通过）；撞室内售货机停在 `x=18.1518, y=1.1300`（理论≈1.13）；性能实测 RTF≈0.836、`/scan`≈8.4 Hz、相机≈15.0 Hz；`map.world` 仍 266 include、全部 79 个模型 `gz sdf -k` 通过
+  - Jazzy 同步回归：全链路与校园碰撞/性能 `pass=true`（RTF≈0.417、`/scan`≈4.2 Hz、相机≈12.1 Hz）；撞室内售货机停在 `x=18.15, y=1.13`
+  - 截图：`humble_scene_batch3_vending.png`（室内门厅）、`humble_scene_batch2_lifebuoy.png`（栈桥挂板）、`humble_scene_batch2_parking.png`（无充电桩）、`humble_scene_batch2_wayfind_lake.png`、`humble_scene_batch2_wayfind_south.png`、`humble_scene_batch3_bin.png`（看台长椅旁）、`humble_scene_batch3_warehouse_staging.png`（装卸门西侧暂存区）及 `humble_scene_batch3_a_room/b_office/b_cabinet/c_lab/c_cabinet/b2_room/b2_cabinet/warehouse_fire/warehouse_hatch/warehouse_crates/track_lanes.png`
