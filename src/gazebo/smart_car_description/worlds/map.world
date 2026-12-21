@@ -6374,12 +6374,12 @@
     <include>
       <uri>model://campus_soccer_goal</uri>
       <name>campus_soccer_goal_00</name>
-      <pose>-20.450 11.000 0 0 0 0.0000</pose>
+      <pose>-21.050 10.330 0 0 0 0.0000</pose>
     </include>
     <include>
       <uri>model://campus_soccer_goal</uri>
       <name>campus_soccer_goal_01</name>
-      <pose>-10.850 11.000 0 0 0 3.1416</pose>
+      <pose>-10.300 10.330 0 0 0 3.1416</pose>
     </include>
     <include>
       <uri>model://campus_bleacher</uri>

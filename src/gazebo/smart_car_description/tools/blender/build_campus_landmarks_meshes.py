@@ -29,7 +29,7 @@ def soccer_goal():
     for tag, y in (("l", -w), ("r", w)):
         B.tube(f"post_{tag}", "goal_white", [(0.0, y, 0.0), (0.0, y, h)],
                0.032, sides=8, smooth=True)
-        B.cyl(f"foot_{tag}", "goal_white", 0.055, 0.024,
+        B.cyl(f"foot_{tag}", "goal_white", 0.040, 0.024,
               (0.0, y, 0.012), segments=8, smooth=True)
     B.tube("crossbar", "goal_white", [(0.0, -w, h), (0.0, w, h)],
            0.032, sides=8, smooth=True)
@@ -44,7 +44,7 @@ def soccer_goal():
         B.tube(f"side_top_{tag}", "goal_white",
                [(0.0, y, h), (-d, y, hb)], 0.022, sides=6, smooth=True)
     # 网：背面竖/横细杆，侧面与顶面简化网线
-    for i, y in enumerate((-0.45, -0.25, 0.0, 0.25, 0.45)):
+    for i, y in enumerate((-w * 0.70, -w * 0.38, 0.0, w * 0.38, w * 0.70)):
         B.tube(f"net_bv_{i}", "goal_net",
                [(-d + 0.006, y, 0.03), (-d + 0.006, y, hb - 0.01)],
                0.006, sides=4, smooth=False)
@@ -57,12 +57,12 @@ def soccer_goal():
             B.tube(f"net_sh_{tag}_{i}", "goal_net",
                    [(0.0, y, z), (-d + 0.01, y, z)],
                    0.006, sides=4, smooth=False)
-        for i, x in enumerate((-0.17, -0.34)):
+        for i, x in enumerate((-d * 0.33, -d * 0.66)):
             t = -x / d
             zt = h + (hb - h) * t
             B.tube(f"net_sv_{tag}_{i}", "goal_net",
                    [(x, y, 0.02), (x, y, zt)], 0.006, sides=4, smooth=False)
-        for i, x in enumerate((-0.17, -0.34)):
+        for i, x in enumerate((-d * 0.33, -d * 0.66)):
             t = -x / d
             zt = h + (hb - h) * t
             B.tube(f"net_roof_{tag}_{i}", "goal_net",

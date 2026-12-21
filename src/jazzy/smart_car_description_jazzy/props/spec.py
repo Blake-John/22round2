@@ -475,8 +475,8 @@ CAMPUS_WAREHOUSE_PROPS = [
 #    仅做装饰地标，不改变任务语义。
 # ============================================================
 CAMPUS_SOCCER_GOAL_MODEL = "campus_soccer_goal"
-CAMPUS_SOCCER_GOAL_WIDTH = 1.30
-CAMPUS_SOCCER_GOAL_DEPTH = 0.52
+CAMPUS_SOCCER_GOAL_WIDTH = 1.00
+CAMPUS_SOCCER_GOAL_DEPTH = 0.40
 CAMPUS_SOCCER_GOAL_HEIGHT = 0.72
 CAMPUS_BLEACHER_MODEL = "campus_bleacher"
 CAMPUS_BLEACHER_SIZE = (1.70, 0.56, 0.72)
@@ -497,8 +497,8 @@ CAMPUS_PLANTER_COLLISION_HEIGHT = 0.52
 
 # (x, y, yaw_deg) — 球门本地 +X 开口朝场内；左门朝 +X、右门朝 -X
 CAMPUS_SOCCER_GOALS = [
-    (-20.45, 11.00, 0.0),
-    (-10.85, 11.00, 180.0),
+    (-21.05, 10.33, 0.0),
+    (-10.30, 10.33, 180.0),
 ]
 # 看台本地 -Y 为正面（朝球场）；布置于跑道南侧绿带，不占人行铺装/树列
 CAMPUS_BLEACHERS = [

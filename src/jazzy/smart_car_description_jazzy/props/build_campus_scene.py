@@ -18,6 +18,7 @@ import os
 import random
 import sys
 import xml.etree.ElementTree as ET
+from collections import deque
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -73,24 +74,43 @@ def load_walls():
     root = ET.parse(path).getroot()
     m = root.find('.//model[@name="sc_world"]')
     mp = [float(v) for v in m.findtext("pose", "0 0 0 0 0 0").split()]
-    mx, my, myaw = mp[0], mp[1], mp[5]
+    mx, my, mz, myaw = mp[0], mp[1], mp[2], mp[5]
     walls = []
     for link in m.findall("link"):
         lp = [float(v) for v in link.findtext("pose", "0 0 0 0 0 0").split()]
-        lx, ly, rz = lp[0], lp[1], lp[5]
-        box = link.find("collision/geometry/box/size")
-        if box is None:
-            continue
-        L = float(box.text.split()[0])
-        wx = mx + lx * math.cos(myaw) - ly * math.sin(myaw)
-        wy = my + lx * math.sin(myaw) + ly * math.cos(myaw)
-        yaw = myaw + rz
-        walls.append({
-            "name": link.attrib["name"],
-            "x": wx, "y": wy, "L": L, "yaw": yaw,
-            "u": (math.cos(yaw), math.sin(yaw)),
-            "nl": (-math.sin(yaw), math.cos(yaw)),
-        })
+        lx, ly, lz, _, _, rz = lp
+        link_x = mx + lx * math.cos(myaw) - ly * math.sin(myaw)
+        link_y = my + lx * math.sin(myaw) + ly * math.cos(myaw)
+        link_z = mz + lz
+        link_yaw = myaw + rz
+        # 关键：sc_world 的每个 link 可能包含多个 collision box
+        # （门洞两侧墙段 + 门上方过梁）。必须逐 box 读取，不能用 link 原点+首个 box。
+        for ci, col in enumerate(link.findall("collision")):
+            box = col.find("geometry/box/size")
+            if box is None:
+                continue
+            cp = [float(v) for v in col.findtext("pose", "0 0 0 0 0 0").split()]
+            size = [float(v) for v in box.text.split()]
+            yaw = link_yaw + cp[5]
+            wx = (link_x + cp[0] * math.cos(link_yaw)
+                  - cp[1] * math.sin(link_yaw))
+            wy = (link_y + cp[0] * math.sin(link_yaw)
+                  + cp[1] * math.cos(link_yaw))
+            wz = link_z + cp[2]
+            L, Wd, H = size[0], size[1], size[2]
+            kind = "lintel" if (H < 1.0 and wz > 1.5) else "wall"
+            walls.append({
+                "name": link.attrib["name"],
+                "id": f"{link.attrib['name']}_{ci}",
+                "box_index": ci,
+                "kind": kind,
+                "x": wx, "y": wy,
+                "L": L, "W": Wd, "H": H,
+                "z0": wz - H / 2.0, "z1": wz + H / 2.0, "z": wz,
+                "yaw": yaw,
+                "u": (math.cos(yaw), math.sin(yaw)),
+                "nl": (-math.sin(yaw), math.cos(yaw)),
+            })
     return walls
 
 
@@ -471,6 +491,63 @@ def add_end_cap(b, w, end_sign, z0, z1, offset):
     b.add((p0, p1, p2, p3))
 
 
+def add_quad_oriented(b, pts, want):
+    p0, p1, p2 = pts[0], pts[1], pts[2]
+    e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+    e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+    nx = e1[1] * e2[2] - e1[2] * e2[1]
+    ny = e1[2] * e2[0] - e1[0] * e2[2]
+    nz = e1[0] * e2[1] - e1[1] * e2[0]
+    if nx * want[0] + ny * want[1] + nz * want[2] < 0:
+        pts = tuple(reversed(pts))
+    b.add(pts)
+
+
+def add_wall_box(b, w, s, t0, t1, n0, n1, z0, z1):
+    """沿墙面局部坐标生成闭合盒：t 沿墙，n 沿 s 侧法线（可负=跨墙厚）。"""
+    ux, uy = w["u"]
+    nx, ny = w["nl"][0] * s, w["nl"][1] * s
+
+    def pt(t, n, z):
+        return (w["x"] + ux * t + nx * n,
+                w["y"] + uy * t + ny * n, z)
+
+    faces = [
+        ((pt(t0, n0, z0), pt(t1, n0, z0), pt(t1, n0, z1), pt(t0, n0, z1)),
+         (-nx, -ny, 0.0)),
+        ((pt(t0, n1, z0), pt(t1, n1, z0), pt(t1, n1, z1), pt(t0, n1, z1)),
+         (nx, ny, 0.0)),
+        ((pt(t0, n0, z0), pt(t0, n1, z0), pt(t0, n1, z1), pt(t0, n0, z1)),
+         (-ux, -uy, 0.0)),
+        ((pt(t1, n0, z0), pt(t1, n1, z0), pt(t1, n1, z1), pt(t1, n0, z1)),
+         (ux, uy, 0.0)),
+        ((pt(t0, n0, z0), pt(t1, n0, z0), pt(t1, n1, z0), pt(t0, n1, z0)),
+         (0.0, 0.0, -1.0)),
+        ((pt(t0, n0, z1), pt(t1, n0, z1), pt(t1, n1, z1), pt(t0, n1, z1)),
+         (0.0, 0.0, 1.0)),
+    ]
+    for pts, want in faces:
+        add_quad_oriented(b, pts, want)
+
+
+def add_abs_box(b, x0, x1, y0, y1, z0, z1):
+    """世界坐标轴对齐闭合盒。"""
+    p = {
+        0: (x0, y0, z0), 1: (x1, y0, z0), 2: (x1, y1, z0), 3: (x0, y1, z0),
+        4: (x0, y0, z1), 5: (x1, y0, z1), 6: (x1, y1, z1), 7: (x0, y1, z1),
+    }
+    faces = [
+        ((0, 1, 5, 4), (0, -1, 0)),
+        ((2, 3, 7, 6), (0, 1, 0)),
+        ((3, 0, 4, 7), (-1, 0, 0)),
+        ((1, 2, 6, 5), (1, 0, 0)),
+        ((3, 2, 1, 0), (0, 0, -1)),
+        ((4, 5, 6, 7), (0, 0, 1)),
+    ]
+    for idx, want in faces:
+        add_quad_oriented(b, tuple(p[i] for i in idx), want)
+
+
 def sample_style(w, s, base_np, W, H):
     ux, uy = w["u"]
     nx, ny = w["nl"][0] * s, w["nl"][1] * s
@@ -491,7 +568,20 @@ def sample_style(w, s, base_np, W, H):
     return "interior" if white >= 2 else "exterior"
 
 
-def add_windows(w, s, style, b_details):
+def add_window_boxes(w, s, b_trim, tc, win_w, z0, z1):
+    add_wall_box(b_trim, w, s, tc - win_w / 2.0 - 0.04,
+                 tc + win_w / 2.0 + 0.04, 0.078, 0.155,
+                 z0 - 0.035, z0 + 0.004)
+    add_wall_box(b_trim, w, s, tc - win_w / 2.0 - 0.04,
+                 tc + win_w / 2.0 + 0.04, 0.078, 0.125,
+                 z1, z1 + 0.045)
+    for sign in (-1, 1):
+        tj = tc + sign * (win_w / 2.0 + 0.025)
+        add_wall_box(b_trim, w, s, tj - 0.025, tj + 0.025,
+                     0.078, 0.120, z0, z1)
+
+
+def add_windows(w, s, style, b_details, b_trim):
     if style == "exterior":
         L = w["L"]
         if L < 0.68:
@@ -501,6 +591,7 @@ def add_windows(w, s, style, b_details):
             if win_w >= 0.34:
                 add_wall_quad(b_details, w, s, 0.0, win_w, 0.64, 1.14, 0.086,
                               tile=tile_uv(TILE_RECTS["win_small"]))
+                add_window_boxes(w, s, b_trim, 0.0, win_w, 0.64, 1.14)
             return
         usable = L - 0.52
         n = max(1, int(round(usable / 1.72)))
@@ -513,6 +604,7 @@ def add_windows(w, s, style, b_details):
             tile = TILE_RECTS["win_plaster_b"] if (i + len(w["name"])) % 3 == 1 else TILE_RECTS["win_plaster"]
             add_wall_quad(b_details, w, s, tc, win_w, 0.56, 1.46, 0.086,
                           tile=tile_uv(tile))
+            add_window_boxes(w, s, b_trim, tc, win_w, 0.56, 1.46)
     elif style == "warehouse_ext":
         L = w["L"]
         usable = L - 0.72
@@ -527,27 +619,495 @@ def add_windows(w, s, style, b_details):
             tc = -L / 2.0 + 0.36 + spacing * (i + 0.5)
             add_wall_quad(b_details, w, s, tc, win_w, 0.96, 1.32, 0.086,
                           tile=tile_uv(TILE_RECTS["win_industrial"]))
+            add_window_boxes(w, s, b_trim, tc, win_w, 0.96, 1.32)
 
 
-def add_signs(walls_by_name, b_details, base_np, W, H):
+def add_signs(segments, b_details, base_np, W, H):
     defs = [
         ("Wall_22", -17.5, -0.13, (0, 1), 2.60, "sign_warehouse"),
-        ("Wall_108", 11.95, 10.87, (0, -1), 1.95, "sign_a"),
         ("Wall_123", 22.90, 8.40, (1, 0), 2.15, "sign_b"),
-        ("Wall_118", 18.20, 0.31, (0, -1), 2.05, "sign_c"),
         ("Wall_50", 8.40, -9.69, (0, 1), 1.95, "sign_b"),
     ]
     for wall_name, sx, sy, nhint, width, tile_name in defs:
-        w = walls_by_name.get(wall_name)
-        if w is None:
+        cands = []
+        for w in segments:
+            if w["name"] != wall_name:
+                continue
+            dot = w["nl"][0] * nhint[0] + w["nl"][1] * nhint[1]
+            if abs(dot) < 0.5:
+                continue
+            tc = (sx - w["x"]) * w["u"][0] + (sy - w["y"]) * w["u"][1]
+            dist = abs((sx - w["x"]) * w["nl"][0] + (sy - w["y"]) * w["nl"][1])
+            if abs(tc) <= w["L"] / 2.0 + 1.0 and dist < 0.6:
+                cands.append((abs(tc), w))
+        if not cands:
             continue
+        w = min(cands, key=lambda t: t[0])[1]
         s = 1 if (w["nl"][0] * nhint[0] + w["nl"][1] * nhint[1]) >= 0 else -1
+        width = min(width, w["L"] - 0.14)
+        if width < 0.60:
+            continue
         tc = (sx - w["x"]) * w["u"][0] + (sy - w["y"]) * w["u"][1]
         margin = width / 2.0 + 0.06
         tc = max(-w["L"] / 2.0 + margin, min(w["L"] / 2.0 - margin, tc))
         h = width / 8.0
         add_wall_quad(b_details, w, s, tc, width, 1.50, 1.50 + h, 0.094,
                       tile=tile_uv(TILE_RECTS[tile_name]))
+
+
+DOOR_SIGNS = {
+    "Wall_108": ("sign_a", 1.40),
+    "Wall_111": ("sign_b", 1.40),
+    "Wall_118": ("sign_c", 1.40),
+    "Wall_12": ("sign_loading", 1.80),
+    "Wall_18": ("sign_loading", 1.20),
+}
+
+
+def find_doors(walls, base_np, W, H):
+    def interior_votes(w, s):
+        ux, uy = w["u"]
+        nx, ny = w["nl"][0] * s, w["nl"][1] * s
+        votes = 0
+        for frac in (-0.30, 0.0, 0.30):
+            for off in (0.35, 0.55, 0.75):
+                x = w["x"] + ux * w["L"] * frac + nx * off
+                y = w["y"] + uy * w["L"] * frac + ny * off
+                px, py = world_to_px(x, y, W, H)
+                ix, iy = int(round(px)), int(round(py))
+                if 0 <= ix < W and 0 <= iy < H:
+                    r_, g_, b_ = (int(v) for v in base_np[iy, ix])
+                    if ((min(r_, g_, b_) > 226
+                         and max(r_, g_, b_) - min(r_, g_, b_) < 35)
+                            or (r_ > 185 and b_ > 195 and g_ < r_ - 2
+                                and b_ > g_ + 10)):
+                        votes += 1
+        return votes
+
+    by_name = {}
+    for w in walls:
+        by_name.setdefault(w["name"], []).append(w)
+    doors = []
+    for lintel in (w for w in walls if w["kind"] == "lintel"):
+        link_walls = [w for w in by_name.get(lintel["name"], [])
+                      if w["kind"] == "wall"]
+        ref = max(link_walls, key=lambda w: w["L"]) if link_walls else lintel
+        votes = {s: interior_votes(ref, s) for s in (1, -1)}
+        if votes[1] != votes[-1]:
+            s_out = 1 if votes[1] < votes[-1] else -1
+        else:
+            st = {s: sample_style(ref, s, base_np, W, H) for s in (1, -1)}
+            ext = {s: st[s] in ("exterior", "warehouse_ext") for s in (1, -1)}
+            if ext[1] and not ext[-1]:
+                s_out = 1
+            elif ext[-1] and not ext[1]:
+                s_out = -1
+            else:
+                s_out = 1 if ext[1] else -1
+        style = sample_style(ref, s_out, base_np, W, H)
+        if style in ("interior", "warehouse_int"):
+            style = "exterior" if not lintel["name"] == "Wall_12" else "warehouse_ext"
+        # 计算该门洞在真实墙段之间的净开口（处理相邻墙段轻微伸入过梁范围的情况）
+        ux, uy = lintel["u"]
+        nx, ny = lintel["nl"]
+        occupied = []
+        for w in walls:
+            if w["kind"] != "wall":
+                continue
+            if abs(w["u"][0] * ux + w["u"][1] * uy) < 0.99:
+                continue
+            dn = abs((w["x"] - lintel["x"]) * nx + (w["y"] - lintel["y"]) * ny)
+            if dn > 0.35:
+                continue
+            tc = (w["x"] - lintel["x"]) * ux + (w["y"] - lintel["y"]) * uy
+            a, b = tc - w["L"] / 2.0, tc + w["L"] / 2.0
+            a = max(a, -lintel["L"] / 2.0)
+            b = min(b, lintel["L"] / 2.0)
+            if b > a + 1e-6:
+                occupied.append((a, b))
+        occupied.sort()
+        merged = []
+        for a, b in occupied:
+            if merged and a <= merged[-1][1] + 1e-5:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+            else:
+                merged.append((a, b))
+        gaps = []
+        cur = -lintel["L"] / 2.0
+        for a, b in merged:
+            if a > cur + 1e-4:
+                gaps.append((cur, a))
+            cur = max(cur, b)
+        if cur < lintel["L"] / 2.0 - 1e-4:
+            gaps.append((cur, lintel["L"] / 2.0))
+        if gaps:
+            # 选离过梁中心最近、且宽度合理的净开口
+            ga, gb = min(gaps, key=lambda g: abs((g[0] + g[1]) / 2.0))
+            clear_w = gb - ga
+            mid = (ga + gb) / 2.0
+        else:
+            clear_w = lintel["L"]
+            mid = 0.0
+        door = dict(lintel)
+        door.update({
+            "x": lintel["x"] + ux * mid,
+            "y": lintel["y"] + uy * mid,
+            "door_w": clear_w,
+            "door_h": lintel["z0"],
+            "s_out": s_out,
+            "style": style,
+        })
+        doors.append(door)
+    return doors
+
+
+def add_door_portal(door, b_details, b_trim, b_accent, b_base, base_np, W, H):
+    w = door
+    s = door["s_out"]
+    dw = door["door_w"]
+    dh = door["door_h"]
+    # 门框：立柱位于洞口净宽之外，门楣位于 2.0 m 之上
+    for sign in (-1, 1):
+        tc = sign * (dw / 2.0 + 0.065)
+        add_wall_box(b_trim, w, s, tc - 0.050, tc + 0.050,
+                     0.072, 0.155, 0.0, dh + 0.06)
+    add_wall_box(b_trim, w, s, -(dw / 2.0 + 0.115), dw / 2.0 + 0.115,
+                 0.072, 0.155, dh, dh + 0.06)
+    # 门槛石（极薄，不阻挡通行视觉）
+    add_wall_box(b_trim, w, s, -(dw / 2.0 + 0.20), dw / 2.0 + 0.20,
+                 0.072, 0.42, 0.0, 0.016)
+    # 雨棚（位于 2.0 m 洞口之上）
+    cw = dw / 2.0 + 0.30
+    add_wall_box(b_accent, w, s, -cw, cw, 0.072, 0.50, 2.06, 2.13)
+    add_wall_box(b_trim, w, s, -cw - 0.015, cw + 0.015,
+                 0.49, 0.525, 2.052, 2.138)
+    # 雨棚牛腿（位于洞口两侧之外）
+    for sign in (-1, 1):
+        tc = sign * (dw / 2.0 + 0.18)
+        add_wall_box(b_trim, w, s, tc - 0.035, tc + 0.035,
+                     0.072, 0.30, 1.93, 2.06)
+    # 门头标识牌（装在雨棚前缘上方）
+    spec = DOOR_SIGNS.get(door["name"])
+    if spec is not None:
+        tile_name, sw = spec
+        sw = max(0.80, min(sw, cw * 2.0 - 0.12))
+        sh = sw / 8.0
+        add_wall_box(b_trim, w, s, -sw / 2.0 - 0.04, sw / 2.0 + 0.04,
+                     0.50, 0.536, 2.035, 2.035 + sh + 0.055)
+        add_wall_quad(b_details, w, s, 0.0, sw, 2.06, 2.06 + sh, 0.538,
+                      tile=tile_uv(TILE_RECTS[tile_name]))
+
+
+def dilate_mask(mask, n=1):
+    out = mask.copy()
+    for _ in range(n):
+        m = out.copy()
+        m[1:, :] |= out[:-1, :]
+        m[:-1, :] |= out[1:, :]
+        m[:, 1:] |= out[:, :-1]
+        m[:, :-1] |= out[:, 1:]
+        out = m
+    return out
+
+
+def build_roof_mask(walls, cell=0.15):
+    xmin, ymin = -30.0, -20.0
+    nx = int(round(60.0 / cell))
+    ny = int(round(40.0 / cell))
+    blocked = np.zeros((ny, nx), dtype=bool)
+
+    def mark_box(w):
+        ux, uy = w["u"]
+        hx, hy = w["L"] / 2.0, w["W"] / 2.0
+        xs = []
+        ys = []
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                xs.append(w["x"] + sx * hx * ux + sy * hy * w["nl"][0])
+                ys.append(w["y"] + sx * hx * uy + sy * hy * w["nl"][1])
+        i0 = max(0, int(math.floor((min(xs) - xmin) / cell)))
+        i1 = min(nx - 1, int(math.floor((max(xs) - xmin) / cell)))
+        j0 = max(0, int(math.floor((min(ys) - ymin) / cell)))
+        j1 = min(ny - 1, int(math.floor((max(ys) - ymin) / cell)))
+        # 仅标记有向矩形内的格子（不能直接用旋转墙的 AABB，否则斜墙会大面积遮挡内部）
+        xs_c = xmin + (np.arange(i0, i1 + 1) + 0.5) * cell
+        ys_c = ymin + (np.arange(j0, j1 + 1) + 0.5) * cell
+        dx = xs_c[None, :] - w["x"]
+        dy = ys_c[:, None] - w["y"]
+        t = dx * ux + dy * uy
+        n = dx * w["nl"][0] + dy * w["nl"][1]
+        hit = ((np.abs(t) <= hx + cell * 0.5)
+               & (np.abs(n) <= hy + cell * 0.5))
+        blocked[j0:j1 + 1, i0:i1 + 1] |= hit
+
+    for w in walls:
+        if w["kind"] in ("wall", "lintel"):
+            mark_box(w)
+    blocked = dilate_mask(blocked, 2)
+
+    outside = np.zeros_like(blocked)
+    dq = deque()
+
+    def seed(j, i):
+        if 0 <= j < ny and 0 <= i < nx and not blocked[j, i] and not outside[j, i]:
+            outside[j, i] = True
+            dq.append((j, i))
+
+    for i in range(nx):
+        seed(0, i)
+        seed(ny - 1, i)
+    for j in range(ny):
+        seed(j, 0)
+        seed(j, nx - 1)
+    while dq:
+        j, i = dq.popleft()
+        if j > 0 and not blocked[j - 1, i] and not outside[j - 1, i]:
+            outside[j - 1, i] = True
+            dq.append((j - 1, i))
+        if j + 1 < ny and not blocked[j + 1, i] and not outside[j + 1, i]:
+            outside[j + 1, i] = True
+            dq.append((j + 1, i))
+        if i > 0 and not blocked[j, i - 1] and not outside[j, i - 1]:
+            outside[j, i - 1] = True
+            dq.append((j, i - 1))
+        if i + 1 < nx and not blocked[j, i + 1] and not outside[j, i + 1]:
+            outside[j, i + 1] = True
+            dq.append((j, i + 1))
+    free_interior = (~blocked) & (~outside)
+
+    seen = np.zeros_like(free_interior)
+    interior = np.zeros_like(free_interior)
+    for j0 in range(ny):
+        for i0 in range(nx):
+            if not free_interior[j0, i0] or seen[j0, i0]:
+                continue
+            comp = []
+            q = deque([(j0, i0)])
+            seen[j0, i0] = True
+            while q:
+                j, i = q.popleft()
+                comp.append((j, i))
+                for dj, di in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    jj, ii = j + dj, i + di
+                    if (0 <= jj < ny and 0 <= ii < nx and free_interior[jj, ii]
+                            and not seen[jj, ii]):
+                        seen[jj, ii] = True
+                        q.append((jj, ii))
+            if len(comp) >= 40:
+                for j, i in comp:
+                    interior[j, i] = True
+    roof = dilate_mask(interior, 6)
+    return roof, interior, cell, xmin, ymin
+
+
+def mask_to_rects(mask, cell, xmin, ymin):
+    ny, nx = mask.shape
+    active = {}
+    rects = []
+    for j in range(ny):
+        row = mask[j]
+        runs = []
+        i = 0
+        while i < nx:
+            if row[i]:
+                k = i
+                while k < nx and row[k]:
+                    k += 1
+                runs.append((i, k - 1))
+                i = k
+            else:
+                i += 1
+        new_active = {}
+        for run in runs:
+            new_active[run] = active.get(run, j)
+        for run, js in active.items():
+            if run not in new_active:
+                i0, i1 = run
+                rects.append((xmin + i0 * cell, xmin + (i1 + 1) * cell,
+                              ymin + js * cell, ymin + j * cell))
+        active = new_active
+    for run, js in active.items():
+        i0, i1 = run
+        rects.append((xmin + i0 * cell, xmin + (i1 + 1) * cell,
+                      ymin + js * cell, ymin + ny * cell))
+    return rects
+
+
+def add_roofs_and_units(walls, base_img, b_base, b_trim):
+    roof, interior, cell, xmin, ymin = build_roof_mask(walls)
+    rects = mask_to_rects(roof, cell, xmin, ymin)
+    for x0, x1, y0, y1 in rects:
+        add_abs_box(b_base, x0, x1, y0, y1, 2.44, 2.52)
+    ny, nx = interior.shape
+    seen = np.zeros_like(interior)
+    units = []
+    for j0 in range(ny):
+        for i0 in range(nx):
+            if not interior[j0, i0] or seen[j0, i0]:
+                continue
+            comp = []
+            q = deque([(j0, i0)])
+            seen[j0, i0] = True
+            while q:
+                j, i = q.popleft()
+                comp.append((j, i))
+                for dj, di in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    jj, ii = j + dj, i + di
+                    if (0 <= jj < ny and 0 <= ii < nx and interior[jj, ii]
+                            and not seen[jj, ii]):
+                        seen[jj, ii] = True
+                        q.append((jj, ii))
+            if len(comp) < 60:
+                continue
+            cj = sum(p[0] for p in comp) / len(comp)
+            ci = sum(p[1] for p in comp) / len(comp)
+            comp.sort(key=lambda p: (p[0] - cj) ** 2 + (p[1] - ci) ** 2)
+            for j, i in comp:
+                if (1 <= j < ny - 1 and 1 <= i < nx - 1
+                        and interior[j - 1:j + 2, i - 1:i + 2].all()):
+                    units.append((xmin + (i + 0.5) * cell,
+                                  ymin + (j + 0.5) * cell))
+                    break
+    for idx, (ux, uy) in enumerate(units[:8]):
+        L, Wd, H = (0.46, 0.34, 0.24) if idx % 2 == 0 else (0.36, 0.30, 0.20)
+        add_abs_box(b_base, ux - L / 2.0 - 0.025, ux + L / 2.0 + 0.025,
+                    uy - Wd / 2.0 - 0.025, uy + Wd / 2.0 + 0.025,
+                    2.50, 2.54)
+        add_abs_box(b_trim, ux - L / 2.0, ux + L / 2.0,
+                    uy - Wd / 2.0, uy + Wd / 2.0,
+                    2.54, 2.54 + H)
+        add_abs_box(b_base, ux - L / 2.0 + 0.05, ux + L / 2.0 - 0.05,
+                    uy - Wd / 2.0 + 0.05, uy + Wd / 2.0 - 0.05,
+                    2.54 + H, 2.54 + H + 0.02)
+    return len(rects), len(units)
+
+
+def add_downspouts_and_units(segments, doors, base_np, W, H, b_base, b_trim):
+    pipe_cands = []
+    ac_cands = []
+    for w in segments:
+        if w["L"] < 1.2:
+            continue
+        ext_s = [s for s in (1, -1)
+                 if sample_style(w, s, base_np, W, H)
+                 in ("exterior", "warehouse_ext")]
+        if not ext_s:
+            continue
+        s = ext_s[0]
+        for end in (-1, 1):
+            tc = end * (w["L"] / 2.0 - 0.10)
+            px = w["x"] + w["u"][0] * tc
+            py = w["y"] + w["u"][1] * tc
+            ok = True
+            for d in doors:
+                du = abs((px - d["x"]) * d["u"][0] + (py - d["y"]) * d["u"][1])
+                dn = abs((px - d["x"]) * d["nl"][0] + (py - d["y"]) * d["nl"][1])
+                if du < d["door_w"] / 2.0 + 0.35 and dn < 0.55:
+                    ok = False
+                    break
+            if ok:
+                pipe_cands.append((round(px, 2), round(py, 2), w, s, tc))
+        if w["L"] >= 2.2:
+            for end in (-1, 1):
+                tc = end * (w["L"] / 2.0 - 0.55)
+                px = w["x"] + w["u"][0] * tc
+                py = w["y"] + w["u"][1] * tc
+                ok = True
+                for d in doors:
+                    du = abs((px - d["x"]) * d["u"][0] + (py - d["y"]) * d["u"][1])
+                    dn = abs((px - d["x"]) * d["nl"][0] + (py - d["y"]) * d["nl"][1])
+                    if du < d["door_w"] / 2.0 + 0.45 and dn < 0.55:
+                        ok = False
+                        break
+                if ok:
+                    ac_cands.append((round(px, 2), round(py, 2), w, s, tc))
+    pipe_cands.sort(key=lambda t: (t[0], t[1]))
+    stride = max(1, len(pipe_cands) // 14)
+    selected = pipe_cands[::stride][:14]
+    for _px, _py, w, s, tc in selected:
+        add_wall_box(b_base, w, s, tc - 0.035, tc + 0.035,
+                     0.085, 0.140, 0.18, 2.50)
+        add_wall_box(b_base, w, s, tc - 0.055, tc + 0.055,
+                     0.085, 0.175, 2.42, 2.52)
+        for z in (0.85, 1.70):
+            add_wall_box(b_trim, w, s, tc - 0.052, tc + 0.052,
+                         0.078, 0.145, z - 0.025, z + 0.025)
+    ac_cands.sort(key=lambda t: (t[0], t[1]))
+    stride = max(1, len(ac_cands) // 5)
+    ac_sel = ac_cands[::stride][:5]
+    for _px, _py, w, s, tc in ac_sel:
+        add_wall_box(b_trim, w, s, tc - 0.23, tc + 0.23,
+                     0.078, 0.260, 1.94, 2.30)
+        add_wall_box(b_base, w, s, tc - 0.19, tc + 0.19,
+                     0.258, 0.275, 1.98, 2.26)
+        add_wall_box(b_base, w, s, tc - 0.23, tc + 0.23,
+                     0.078, 0.235, 1.91, 1.94)
+    return len(selected), len(ac_sel)
+
+
+def _tri_box_overlap(v0, v1, v2, lo, hi):
+    """SAT: 三角形与轴对齐盒（door 局部坐标）。"""
+    c = [(lo[i] + hi[i]) * 0.5 for i in range(3)]
+    h = [(hi[i] - lo[i]) * 0.5 for i in range(3)]
+    verts = [[p[i] - c[i] for i in range(3)] for p in (v0, v1, v2)]
+    for i in range(3):
+        vals = [p[i] for p in verts]
+        if min(vals) > h[i] or max(vals) < -h[i]:
+            return False
+    e = [[verts[1][i] - verts[0][i] for i in range(3)],
+         [verts[2][i] - verts[1][i] for i in range(3)],
+         [verts[0][i] - verts[2][i] for i in range(3)]]
+
+    def dot(a, b):
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1],
+                a[2] * b[0] - a[0] * b[2],
+                a[0] * b[1] - a[1] * b[0])
+
+    axes = [cross(e[0], e[1])]
+    for edge in e:
+        for bx in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+            axes.append(cross(edge, bx))
+    for a in axes:
+        if max(abs(a[0]), abs(a[1]), abs(a[2])) < 1e-9:
+            continue
+        r = h[0] * abs(a[0]) + h[1] * abs(a[1]) + h[2] * abs(a[2])
+        vals = [dot(a, p) for p in verts]
+        if min(vals) > r or max(vals) < -r:
+            return False
+    return True
+
+
+def validate_door_clearance(doors, builders):
+    for d in doors:
+        ux, uy = d["u"]
+        nx, ny = d["nl"]
+        lo = (-d["door_w"] / 2.0 + 0.02, -0.20, 0.025)
+        hi = (d["door_w"] / 2.0 - 0.02, 0.20, d["door_h"] - 0.02)
+        hits = 0
+        examples = []
+        for bi, b in enumerate(builders):
+            for base, count in b.f:
+                idx = [base - 1 + k for k in range(count)]
+                p3 = []
+                for k in idx:
+                    p = b.v[k]
+                    dx, dy = p[0] - d["x"], p[1] - d["y"]
+                    p3.append((dx * ux + dy * uy, dx * nx + dy * ny, p[2]))
+                for k in range(1, count - 1):
+                    if _tri_box_overlap(p3[0], p3[k], p3[k + 1], lo, hi):
+                        hits += 1
+                        if len(examples) < 3:
+                            examples.append((bi, tuple(
+                                round(v, 3) for v in b.v[idx[0]])))
+                        break
+        if hits:
+            raise RuntimeError(
+                f"door clearance violated: {d['name']} ({hits} triangles) "
+                f"examples={examples}")
+    return len(doors)
 
 
 ICO_T = (1.0 + math.sqrt(5.0)) / 2.0
@@ -645,8 +1205,11 @@ def write_scene(walls, base_img, atlas):
     b_dark = ObjBuilder()
     b_mid = ObjBuilder()
 
+    segments = [w for w in walls if w["kind"] == "wall"]
+    lintels = [w for w in walls if w["kind"] == "lintel"]
+    doors = find_doors(walls, base_np, W, H)
     style_counts = {}
-    for w in walls:
+    for w in segments:
         styles = {}
         for s in (1, -1):
             style = sample_style(w, s, base_np, W, H)
@@ -663,13 +1226,40 @@ def write_scene(walls, base_img, atlas):
                     add_wall_quad(b_trim, w, s, tc, 0.11, 0.18, 2.34, 0.090)
             if is_wh:
                 add_wall_quad(b_accent, w, s, 0.0, w["L"], 0.74, 0.86, 0.084)
-            add_windows(w, s, style, b_details)
+            add_windows(w, s, style, b_details, b_trim)
         paint = b_concrete if styles[1].startswith("warehouse") else b_plaster
         for end in (-1, 1):
             add_end_cap(paint, w, end, 0.0, 2.5, 0.0005)
-
-    walls_by_name = {w["name"]: w for w in walls}
-    add_signs(walls_by_name, b_details, base_np, W, H)
+        # 女儿墙压顶
+        add_wall_box(b_trim, w, 1, -w["L"] / 2.0 - 0.025,
+                     w["L"] / 2.0 + 0.025, -w["W"] / 2.0 - 0.03,
+                     w["W"] / 2.0 + 0.03, 2.50, 2.57)
+    for w in lintels:
+        styles = {}
+        for s in (1, -1):
+            style = sample_style(w, s, base_np, W, H)
+            styles[s] = style
+            style_counts[style] = style_counts.get(style, 0) + 1
+            is_wh = style.startswith("warehouse")
+            paint = b_concrete if is_wh else b_plaster
+            add_wall_quad(paint, w, s, 0.0, w["L"], w["z0"], w["z1"], 0.078)
+            add_wall_quad(b_trim, w, s, 0.0, w["L"], 2.34, 2.50, 0.090)
+        paint = b_concrete if styles[1].startswith("warehouse") else b_plaster
+        for end in (-1, 1):
+            add_end_cap(paint, w, end, w["z0"], w["z1"], 0.0005)
+        add_wall_box(b_trim, w, 1, -w["L"] / 2.0 - 0.025,
+                     w["L"] / 2.0 + 0.025, -w["W"] / 2.0 - 0.03,
+                     w["W"] / 2.0 + 0.03, 2.50, 2.57)
+    for d in doors:
+        add_door_portal(d, b_details, b_trim, b_accent, b_base,
+                        base_np, W, H)
+    add_signs(segments, b_details, base_np, W, H)
+    n_roof_rects, n_roof_units = add_roofs_and_units(
+        walls, base_img, b_base, b_trim)
+    n_pipes, n_ac = add_downspouts_and_units(
+        segments, doors, base_np, W, H, b_base, b_trim)
+    n_doors = validate_door_clearance(
+        doors, [b_plaster, b_concrete, b_trim, b_base, b_accent, b_details])
     n_far = add_far_trees(base_np, W, H, b_trunk, b_dark, b_mid)
 
     for name, b in (
@@ -778,7 +1368,10 @@ def write_scene(walls, base_img, atlas):
 """
     with open(os.path.join(scr_dir, "campus_scene.material"), "w", encoding="utf-8") as f:
         f.write(material)
-    print(f"[build_campus_scene] styles={style_counts} far_trees={n_far} "
+    print(f"[build_campus_scene] styles={style_counts} segments={len(segments)} "
+          f"lintels={len(lintels)} doors={n_doors} door_clearance=pass "
+          f"roof_rects={n_roof_rects} roof_units={n_roof_units} "
+          f"pipes={n_pipes} ac={n_ac} far_trees={n_far} "
           f"windows/signs={len(b_details.f)}")
 
 
@@ -793,7 +1386,7 @@ def main():
     enhanced.save(out_path, optimize=True)
     atlas = build_atlas()
     write_scene(walls, base_img, atlas)
-    print(f"[build_campus_scene] ground={out_path} {enhanced.size} wall_count={len(walls)}")
+    print(f"[build_campus_scene] ground={out_path} {enhanced.size} wall_boxes={len(walls)}")
 
 
 if __name__ == "__main__":
