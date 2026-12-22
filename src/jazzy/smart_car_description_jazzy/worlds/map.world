@@ -4149,7 +4149,7 @@
            会让小车在视野边缘几乎看不见，容易被误判为"车没生成"。
            站位：在出生点西南方 9 m、高 7 m 俯视，pitch=-0.62，yaw=0.60。 -->
       <camera name="user_camera">
-        <pose>-8.8095 -15.8095 2.2626 0 0.48869 0.78540</pose>
+        <pose>-9.58 -16.51 2.2626 0 0.48869 0.78540</pose>
         <view_controller>orbit</view_controller>
         <projection_type>perspective</projection_type>
       </camera>

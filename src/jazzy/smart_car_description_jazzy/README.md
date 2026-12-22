@@ -34,7 +34,7 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py
 ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 ```
 
-默认出生点已是安全的 `(-6,-13)`，**不要改成 (0,0)**（那里距墙仅 0.30 m，车会被卡住）。
+默认出生点已设在基地连接路中线 `(-6.57,-13.5)`、车头朝北（`yaw=+90°`，可用 `yaw:=...` 覆盖）；**不要改成 (0,0)**（那里距墙仅 0.30 m，车会被卡住）。
 
 ---
 
@@ -47,7 +47,7 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 | 地面几何 | `<plane>`（不是薄 box），60×40 m 对应世界 x∈[-30,30]、y∈[-20,20] |
 | 仓储道具 | **14 个双层开放式方货架 + 112 件日用品货物**（已烘焙进 `map.sdf`） |
 | 旧 `cargo_box_*` | 5 个模型保留在 `worlds/`，**不再 include** |
-| 出生点 | `(-6,-13)`，净空 2.46 m |
+| 出生点 | `(-6.57,-13.5)`，朝北 `+90°`，位于基地连接路中线（路面宽约 1.45 m） |
 | 激光 | `gpu_lidar`，目标 10 Hz（本机软件渲染实测 ≈9.0 Hz） |
 | 相机 | RGB 640×480，目标 30 Hz（本机实测 ≈26 Hz） |
 | 物理引擎 | `dartsim`，`max_step_size=0.001` |
@@ -304,7 +304,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 ### 出生点
 
 14. **默认 `(0,0)` 会被墙卡住**：实测距最近墙仅 **0.30 m**，且落在中央湖纹理上；
-    `(-6,-13)` 净空 **2.46 m**。已把 launch 默认值改为 `(-6,-13)`。
+    `(-6.57,-13.5)`、朝北 `+90°`（基地半径 1.0 m 内、道路中线，左右余量约 0.6 m）。已把 launch 默认值改为该位姿，并新增 `yaw` 启动参数。
 
 ---
 

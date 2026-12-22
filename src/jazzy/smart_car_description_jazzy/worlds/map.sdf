@@ -29,7 +29,7 @@
     </spherical_coordinates>
     <gui fullscreen='false'>
       <camera name='user_camera'>
-        <pose>-8.8094999999999999 -15.8095 2.2625999999999999 -3.1435097068238893e-17 0.48869000000000012 0.78539999999999999</pose>
+        <pose>-9.58 -16.51 2.2626 0 0.48869 0.7854</pose>
         <view_controller>orbit</view_controller>
         <projection_type>perspective</projection_type>
       </camera>

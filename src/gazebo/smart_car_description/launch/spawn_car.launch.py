@@ -24,6 +24,7 @@ def generate_launch_description():
     spawn_x = LaunchConfiguration('x')
     spawn_y = LaunchConfiguration('y')
     spawn_z = LaunchConfiguration('z')
+    spawn_yaw = LaunchConfiguration('yaw')
     gui = LaunchConfiguration('gui')
 
     declare_world = DeclareLaunchArgument(
@@ -32,15 +33,20 @@ def generate_launch_description():
         description='Full path to the world file to load'
     )
     declare_x = DeclareLaunchArgument(
-        'x', default_value='-6.0',
-        description='Initial x position. Default is the safe spawn -6,-13 '
-                    '(world origin 0,0 has only 0.34 m wall clearance)'
+        'x', default_value='-6.57',
+        description='Initial x position. Default is the center of the base road '
+                    'connector around (-6.57, -13.5)'
     )
     declare_y = DeclareLaunchArgument(
-        'y', default_value='-13.0', description='Initial y position of the car'
+        'y', default_value='-13.5',
+        description='Initial y position (inside the 1.0 m base circle around -6,-13.5)'
     )
     declare_z = DeclareLaunchArgument(
         'z', default_value='0.1', description='Initial z position of the car'
+    )
+    declare_yaw = DeclareLaunchArgument(
+        'yaw', default_value='1.5708',
+        description='Initial yaw in radians (default +90 deg: along the N-S road, northbound)'
     )
     declare_gui = DeclareLaunchArgument(
         'gui', default_value='true',
@@ -90,7 +96,8 @@ def generate_launch_description():
         executable='spawn_entity.py',
         arguments=['-topic', 'robot_description',
                    '-entity', 'smart_car',
-                   '-x', spawn_x, '-y', spawn_y, '-z', spawn_z],
+                   '-x', spawn_x, '-y', spawn_y, '-z', spawn_z,
+                   '-Y', spawn_yaw],
         output='screen'
     )
     # 使用 spawner 加载 joint_state_broadcaster
@@ -124,6 +131,7 @@ def generate_launch_description():
         declare_x,
         declare_y,
         declare_z,
+        declare_yaw,
         declare_gui,
         gazebo,
         robot_state_publisher,

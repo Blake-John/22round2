@@ -23,7 +23,7 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
 | 地图布局 | `worlds/map.world`（柔和太阳光照 + 14 货架 + 112 货物 + 信息牌 + 7 锥桶随机封路 + 4 低矮目标 + 4 交通标志牌 + 10 行人 + 53 树 + 16 灌木 + 6 长椅 + 3 垃圾桶 + 8 路灯 + 4 盆栽 + 4 仓库家具 + 13 校园地标 + 16 湖岸/停车细节） | `import_props.py` 生成 |
 | 地面贴图 | 底图 `campus_map.png`（v2，黄色引导线 + 14 灰块位）→ 生成生效 `campus_map_v3.png`（地面细节 + 家具软阴影） | Jazzy |
 | 赛题文档 | `docs/正式赛题.md`、`docs/选手接口说明.md` | 工作区同步 |
-| 构建/启动 | `CMakeLists.txt` 安装 `scripts/pedestrian_patrol.py`、`package.xml` 补 `rclpy/gazebo_msgs`、launch 含 `gui` 与默认出生点 `(-6,-13)` | 本包 |
+| 构建/启动 | `CMakeLists.txt` 安装 `scripts/pedestrian_patrol.py`、`package.xml` 补 `rclpy/gazebo_msgs`、launch 含 `gui`、`yaw` 与默认出生点 `(-6.57,-13.5)`（朝北 `+90°`） | 本包 |
 
 ---
 
@@ -181,7 +181,7 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 ```
 smart_car_description/
 ├── config/                 # ackermann_controllers.yaml（Humble 格式 + 显式里程计协方差）、sc.rviz
-├── launch/spawn_car.launch.py   # 默认出生点 (-6,-13)
+├── launch/spawn_car.launch.py   # 默认出生点 (-6.57,-13.5)，朝北 +90°
 ├── scripts/
 │   ├── pedestrian_patrol.py      # /set_entity_state 闭环驱动 10 名行人
 │   └── odom_covariance_relay.py  # /odom_raw -> /odom（补正 pose/twist 协方差）
@@ -220,7 +220,7 @@ source /opt/ros/humble/setup.bash
 colcon build --packages-select smart_car_description --symlink-install
 source install/setup.bash
 ros2 launch smart_car_description spawn_car.launch.py
-# 默认加载 worlds/map.world，出生点 (-6,-13)
+# 默认加载 worlds/map.world，出生点 (-6.57,-13.5)，朝北 +90°
 ```
 
 重新生成道具布局（改 `spec.py` 后）：
