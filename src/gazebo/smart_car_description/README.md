@@ -144,7 +144,7 @@ Jazzy 侧模型是 gz-sim 8 的 SDF 1.9 + ogre2 PBR，**Classic 11 不认**。�
 | SDF 版本 | 48 个模型 `version="1.9"` | **全部降为 `1.7`**（`my_ground_plane` 原为 1.6 保持） |
 | PBR 材质 | `<pbr><metal><albedo_map>`（信息牌/锥桶/地面） | **移除全部 `<pbr>` 块**；仅保留 ambient/diffuse |
 | 牌面与路牌贴图 | `albedo_map` 直引 PNG | 改用 OGRE `.material` script：`InfoBoard/Face`（`info_board.material`）与 `RoadSign/{Slow,Ped,Dock,Keep}`（`road_sign_*.material` + 独立贴图名 `road_sign_*.png`） |
-| 动态行人驱动 | `TrajectoryFollower` 系统插件 | Classic 11 下用 `<plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>` + `scripts/pedestrian_patrol.py` 调用 `/set_entity_state` |
+| 动态行人驱动 | Jazzy 下用 `scripts/pedestrian_patrol_gz.py` 调用 `/world/map/set_pose`（确定性闭环，不再用 `TrajectoryFollower` 物理推力） | Classic 11 下用 `<plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so"/>` + `scripts/pedestrian_patrol.py` 调用 `/set_entity_state`（本包） |
 | 地面材质 | PBR `albedo_map: campus_map_v3.png` | `my_ground_plane.material` script 引用 `campus_map_v3.png`（由 v2 底图生成） |
 | 传感器插件 | `<sensor type="gpu_lidar">` + `ros_gz_bridge`；IMU 为 gz-sim 内置 sensor + bridge | URDF 保持 Classic 原生 `libgazebo_ros_ray_sensor.so` / `libgazebo_ros_camera.so`；新增 `libgazebo_ros_imu_sensor.so`，IMU 参数与 Jazzy 对齐 |
 | 控制参数 | Jazzy 新参数名 | `config/ackermann_controllers.yaml` 保持 Humble 参数格式，使用 `reference_timeout: 0.5`；里程计 pose/twist 协方差由 `scripts/odom_covariance_relay.py` 补正 |

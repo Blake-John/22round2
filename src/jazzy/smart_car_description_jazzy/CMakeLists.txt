@@ -23,6 +23,11 @@ install(
 )
 
 install(
+  FILES props/spec.py
+  DESTINATION share/${PROJECT_NAME}/props
+)
+
+install(
   FILES README.md
   DESTINATION share/${PROJECT_NAME}
 )
@@ -31,7 +36,9 @@ install(
 # 用 ament_cmake 装纯 Python 脚本：装到 lib/<pkg>/ 下并置可执行位，
 # 这样 `ros2 run smart_car_description_jazzy twist_to_twist_stamped.py` 可用。
 install(
-  PROGRAMS scripts/twist_to_twist_stamped.py
+  PROGRAMS
+    scripts/twist_to_twist_stamped.py
+    scripts/pedestrian_patrol_gz.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

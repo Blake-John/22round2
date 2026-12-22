@@ -8,6 +8,7 @@
 import math
 import os
 import sys
+import time
 
 import rclpy
 from rclpy.executors import ExternalShutdownException
@@ -34,6 +35,8 @@ class PedestrianPatrolNode(Node):
 
         self._client = self.create_client(SetEntityState, "/set_entity_state")
         self._inflight = {}
+        self._pending_since = {}
+        self._last_wait_warn = None
         self._routes = []
         for name, _desc, _cidx, wps in S.PEDESTRIANS:
             pts = [(float(x), float(y)) for x, y in wps]
@@ -66,6 +69,12 @@ class PedestrianPatrolNode(Node):
 
     def _step(self):
         if not self._client.service_is_ready():
+            now = time.monotonic()
+            if (self._last_wait_warn is None
+                    or now - self._last_wait_warn > 5.0):
+                self._last_wait_warn = now
+                self.get_logger().warning(
+                    "等待 /set_entity_state 服务就绪（请使用 spawn_car.launch.py 启动含 libgazebo_ros_state.so 的 map.world）")
             return
         now_ns = self.get_clock().now().nanoseconds
         if now_ns <= 0:
@@ -77,8 +86,17 @@ class PedestrianPatrolNode(Node):
 
         for name, segs, total in self._routes:
             pending = self._inflight.get(name)
-            if pending is not None and not pending.done():
-                continue
+            if pending is not None:
+                if not pending.done():
+                    sent = self._pending_since.get(name, time.monotonic())
+                    # 服务响应丢失时不能让单个行人永久冻结在门口
+                    if time.monotonic() - sent < 1.5:
+                        continue
+                    self.get_logger().warning(
+                        f"{name} 的 /set_entity_state 请求超时，重新发送")
+                    self._inflight.pop(name, None)
+                else:
+                    self._inflight.pop(name, None)
             x, y, yaw = self._pose_at(segs, total, dist)
             req = SetEntityState.Request()
             req.state.name = name
@@ -90,10 +108,12 @@ class PedestrianPatrolNode(Node):
             req.state.pose.orientation.w = math.cos(yaw * 0.5)
             future = self._client.call_async(req)
             self._inflight[name] = future
+            self._pending_since[name] = time.monotonic()
 
             def _clear_done(_fut, n=name, sent=future):
                 if self._inflight.get(n) is sent:
                     self._inflight.pop(n, None)
+                    self._pending_since.pop(n, None)
 
             future.add_done_callback(_clear_done)
 

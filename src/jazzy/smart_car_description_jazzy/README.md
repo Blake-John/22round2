@@ -432,7 +432,7 @@ Jazzy 的 `steering_controllers_library` 用 `generate_parameter_library` 重写
 |:---|:---|:---:|:---|:---|
 | 信息牌 | `info_board` | 1 | `(18.2, -1.3)` 中心高 `0.60 m`，面朝南 | 任务 5 OCR 目标，`(18.2, -3.2)` 正视完整读全 |
 | 锥桶 | `traffic_cone` | 6–7 | `BLOCK_CANDIDATES` 4 条候选主干道随机抽 1 条 | 任务 7 随机封路，不重叠完全封死整条车道 |
-| 动态行人 | `pedestrian_00..09` | 10 | 校园马路边缘、斑马线与楼栋出入口闭环巡逻 | 高 `0.50 m` / `r=0.075 m`（`TrajectoryFollower`，离线无外网依赖），`z=0.195 m` 激光与 `0.23 m` 相机可稳定检测 |
+| 动态行人 | `pedestrian_00..09` | 10 | 校园马路边缘、斑马线与楼栋出入口闭环巡逻 | 高 `0.50 m` / `r=0.075 m`；`scripts/pedestrian_patrol_gz.py` 按仿真时间 0.42 m/s 调用 `/world/map/set_pose` 确定性闭环驱动（静态模型，不会被门框/盆栽/碰撞卡停）；`z=0.195 m` 激光与 `0.23 m` 相机可稳定检测 |
 
 ### 校园环境家具（P0 真实感补充，全部带简化碰撞）
 

@@ -186,6 +186,19 @@ def generate_launch_description():
         output='screen'
     )
 
+    # 10 名动态行人：确定性闭环巡逻（不依赖 TrajectoryFollower 物理推力）
+    pedestrian_patrol = Node(
+        package='smart_car_description_jazzy',
+        executable='pedestrian_patrol_gz.py',
+        parameters=[{
+            'use_sim_time': True,
+            'speed_mps': 0.42,
+            'rate_hz': 10.0,
+            'world_name': 'map',
+        }],
+        output='screen'
+    )
+
     load_joint_state_broadcaster = Node(
         package='controller_manager',
         executable='spawner',
@@ -249,6 +262,7 @@ def generate_launch_description():
         spawn_entity,
         bridge,
         twist_relay,
+        pedestrian_patrol,
         load_controllers,
         include_judge,
     ])
