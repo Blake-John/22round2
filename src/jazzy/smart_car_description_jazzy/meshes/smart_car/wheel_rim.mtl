@@ -1,0 +1,9 @@
+# smart_car material wheel_rim
+newmtl wheel_rim
+Ka 0.2100 0.2205 0.2380
+Kd 0.6000 0.6300 0.6800
+Ks 0.5400 0.5400 0.5400
+Ke 0.0000 0.0000 0.0000
+Ns 154.0
+d 1.0
+illum 2

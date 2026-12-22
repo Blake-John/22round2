@@ -24,7 +24,7 @@ if(BUILD_TESTING)
 endif()
 
 install(
-  DIRECTORY launch config worlds urdf props tools docs
+  DIRECTORY launch config worlds urdf props tools docs meshes
   DESTINATION share/${PROJECT_NAME}
 )
 

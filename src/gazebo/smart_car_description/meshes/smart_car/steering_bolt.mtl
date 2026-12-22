@@ -1,0 +1,9 @@
+# smart_car material trim_grey
+newmtl trim_grey
+Ka 0.0473 0.0542 0.0648
+Kd 0.1350 0.1550 0.1850
+Ks 0.2700 0.2700 0.2700
+Ke 0.0000 0.0000 0.0000
+Ns 121.0
+d 1.0
+illum 2

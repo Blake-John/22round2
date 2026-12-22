@@ -1,0 +1,9 @@
+# smart_car material wheel_rubber
+newmtl wheel_rubber
+Ka 0.0052 0.0052 0.0063
+Kd 0.0150 0.0150 0.0180
+Ks 0.1200 0.1200 0.1200
+Ke 0.0000 0.0000 0.0000
+Ns 30.8
+d 1.0
+illum 2

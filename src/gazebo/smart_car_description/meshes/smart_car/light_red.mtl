@@ -1,0 +1,9 @@
+# smart_car material light_red
+newmtl light_red
+Ka 0.2730 0.0123 0.0087
+Kd 0.7800 0.0350 0.0250
+Ks 0.1500 0.1500 0.1500
+Ke 0.0000 0.0000 0.0000
+Ns 171.6
+d 1.0
+illum 2

@@ -1,10 +1,20 @@
 <robot name="smart_car">
 
   <!-- ==================== 材质定义 ==================== -->
-  <material name="blue"><color rgba="0.1 0.3 0.8 1.0"/></material>
-  <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
   <material name="grey"><color rgba="0.5 0.5 0.5 1.0"/></material>
-  <material name="red"><color rgba="0.8 0.1 0.1 1.0"/></material>
+  <material name="body_blue"><color rgba="0.08 0.26 0.72 1.0"/></material>
+  <material name="trim_dark"><color rgba="0.035 0.04 0.05 1.0"/></material>
+  <material name="trim_grey"><color rgba="0.135 0.155 0.185 1.0"/></material>
+  <material name="glass_dark"><color rgba="0.03 0.07 0.12 1.0"/></material>
+  <material name="wheel_rubber"><color rgba="0.015 0.015 0.018 1.0"/></material>
+  <material name="wheel_rim"><color rgba="0.6 0.63 0.68 1.0"/></material>
+  <material name="wheel_hub"><color rgba="0.05 0.06 0.075 1.0"/></material>
+  <material name="wheel_cap"><color rgba="0.06 0.58 0.82 1.0"/></material>
+  <material name="accent_white"><color rgba="0.84 0.875 0.91 1.0"/></material>
+  <material name="accent_cyan"><color rgba="0.06 0.58 0.82 1.0"/></material>
+  <material name="light_white"><color rgba="0.96 0.97 0.92 1.0"/></material>
+  <material name="light_red"><color rgba="0.78 0.035 0.025 1.0"/></material>
+  <material name="steer_red"><color rgba="0.68 0.06 0.055 1.0"/></material>
 
   <!-- ==================== 底盘基座 ==================== -->
   <!-- 轮心位于 base_link z=-0.06，轮半径 0.05，故轮底在 base_link z=-0.11；
@@ -18,10 +28,45 @@
 
   <!-- ==================== 车体底盘 ==================== -->
   <link name="base_link">
-    <visual>
+    <visual name="body_blue">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.45 0.22 0.12"/></geometry>
-      <material name="blue"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/body_blue.obj"/></geometry>
+      <material name="body_blue"/>
+    </visual>
+    <visual name="trim_dark">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/trim_dark.obj"/></geometry>
+      <material name="trim_dark"/>
+    </visual>
+    <visual name="trim_grey">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/trim_grey.obj"/></geometry>
+      <material name="trim_grey"/>
+    </visual>
+    <visual name="glass_dark">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/glass_dark.obj"/></geometry>
+      <material name="glass_dark"/>
+    </visual>
+    <visual name="accent_white">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/accent_white.obj"/></geometry>
+      <material name="accent_white"/>
+    </visual>
+    <visual name="accent_cyan">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/accent_cyan.obj"/></geometry>
+      <material name="accent_cyan"/>
+    </visual>
+    <visual name="light_white">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/light_white.obj"/></geometry>
+      <material name="light_white"/>
+    </visual>
+    <visual name="light_red">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/light_red.obj"/></geometry>
+      <material name="light_red"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -36,10 +81,20 @@
   <!-- ==================== 左前轮（转向+驱动） ==================== -->
   <!-- 转向连杆 -->
   <link name="front_left_steering_link">
-    <visual>
+    <visual name="steering_hub">
+      <origin xyz="0 0.010 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/steering_hub.obj"/></geometry>
+      <material name="steer_red"/>
+    </visual>
+    <visual name="steering_bolt">
+      <origin xyz="0 0.010 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/steering_bolt.obj"/></geometry>
+      <material name="trim_grey"/>
+    </visual>
+    <visual name="steering_caliper">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.04 0.02 0.04"/></geometry>
-      <material name="red"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/steering_caliper.obj"/></geometry>
+      <material name="trim_dark"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -62,10 +117,30 @@
 
   <!-- 左前轮 -->
   <link name="front_left_wheel">
-    <visual>
-      <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
-      <geometry><cylinder radius="0.05" length="0.03"/></geometry>
-      <material name="black"/>
+    <visual name="wheel_tire">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <material name="wheel_rubber"/>
+    </visual>
+    <visual name="wheel_rim">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <material name="wheel_rim"/>
+    </visual>
+    <visual name="wheel_hub">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <material name="wheel_hub"/>
+    </visual>
+    <visual name="wheel_cap">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <material name="wheel_cap"/>
+    </visual>
+    <visual name="wheel_disc">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <material name="trim_grey"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
@@ -81,16 +156,26 @@
   <joint name="front_left_wheel_joint" type="continuous">
     <parent link="front_left_steering_link"/>
     <child link="front_left_wheel"/>
-    <origin xyz="0 -0.015 0" rpy="0 0 0"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
   </joint>
 
   <!-- ==================== 右前轮（转向+驱动） ==================== -->
   <link name="front_right_steering_link">
-    <visual>
+    <visual name="steering_hub">
+      <origin xyz="0 -0.010 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/steering_hub.obj"/></geometry>
+      <material name="steer_red"/>
+    </visual>
+    <visual name="steering_bolt">
+      <origin xyz="0 -0.010 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/steering_bolt.obj"/></geometry>
+      <material name="trim_grey"/>
+    </visual>
+    <visual name="steering_caliper">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.04 0.02 0.04"/></geometry>
-      <material name="red"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/steering_caliper.obj"/></geometry>
+      <material name="trim_dark"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -112,10 +197,30 @@
   </joint>
 
   <link name="front_right_wheel">
-    <visual>
-      <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
-      <geometry><cylinder radius="0.05" length="0.03"/></geometry>
-      <material name="black"/>
+    <visual name="wheel_tire">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <material name="wheel_rubber"/>
+    </visual>
+    <visual name="wheel_rim">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <material name="wheel_rim"/>
+    </visual>
+    <visual name="wheel_hub">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <material name="wheel_hub"/>
+    </visual>
+    <visual name="wheel_cap">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <material name="wheel_cap"/>
+    </visual>
+    <visual name="wheel_disc">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <material name="trim_grey"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
@@ -131,16 +236,36 @@
   <joint name="front_right_wheel_joint" type="continuous">
     <parent link="front_right_steering_link"/>
     <child link="front_right_wheel"/>
-    <origin xyz="0 0.015 0" rpy="0 0 0"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
   </joint>
 
   <!-- ==================== 后轮（仅驱动） ==================== -->
   <link name="rear_left_wheel">
-    <visual>
-      <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
-      <geometry><cylinder radius="0.05" length="0.03"/></geometry>
-      <material name="black"/>
+    <visual name="wheel_tire">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <material name="wheel_rubber"/>
+    </visual>
+    <visual name="wheel_rim">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <material name="wheel_rim"/>
+    </visual>
+    <visual name="wheel_hub">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <material name="wheel_hub"/>
+    </visual>
+    <visual name="wheel_cap">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <material name="wheel_cap"/>
+    </visual>
+    <visual name="wheel_disc">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <material name="trim_grey"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
@@ -161,10 +286,30 @@
   </joint>
 
   <link name="rear_right_wheel">
-    <visual>
-      <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
-      <geometry><cylinder radius="0.05" length="0.03"/></geometry>
-      <material name="black"/>
+    <visual name="wheel_tire">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <material name="wheel_rubber"/>
+    </visual>
+    <visual name="wheel_rim">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <material name="wheel_rim"/>
+    </visual>
+    <visual name="wheel_hub">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <material name="wheel_hub"/>
+    </visual>
+    <visual name="wheel_cap">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <material name="wheel_cap"/>
+    </visual>
+    <visual name="wheel_disc">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <material name="trim_grey"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
@@ -186,10 +331,25 @@
 
   <!-- ==================== 激光雷达 ==================== -->
   <link name="lidar_link">
-    <visual>
+    <visual name="lidar_body">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.04" length="0.05"/></geometry>
-      <material name="black"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/lidar_body.obj"/></geometry>
+      <material name="trim_dark"/>
+    </visual>
+    <visual name="lidar_glass">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/lidar_glass.obj"/></geometry>
+      <material name="glass_dark"/>
+    </visual>
+    <visual name="lidar_band">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/lidar_band.obj"/></geometry>
+      <material name="accent_cyan"/>
+    </visual>
+    <visual name="lidar_cap">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/lidar_cap.obj"/></geometry>
+      <material name="trim_grey"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -205,15 +365,30 @@
   <joint name="lidar_joint" type="fixed">
     <parent link="base_link"/>
     <child link="lidar_link"/>
-    <origin xyz="0 0 0.08499999999999999" rpy="0 0 0"/>
+    <origin xyz="-0.025 0 0.074" rpy="0 0 0"/>
   </joint>
 
   <!-- ==================== RGB 相机 ==================== -->
   <link name="camera_link">
-    <visual>
+    <visual name="camera_body">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><box size="0.03 0.06 0.03"/></geometry>
-      <material name="grey"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/camera_body.obj"/></geometry>
+      <material name="trim_dark"/>
+    </visual>
+    <visual name="camera_bezel">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/camera_bezel.obj"/></geometry>
+      <material name="trim_grey"/>
+    </visual>
+    <visual name="camera_lens">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/camera_lens.obj"/></geometry>
+      <material name="glass_dark"/>
+    </visual>
+    <visual name="camera_led">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><mesh filename="$(find smart_car_description_jazzy)/meshes/smart_car/camera_led.obj"/></geometry>
+      <material name="accent_cyan"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -229,7 +404,7 @@
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.22 0 0.12" rpy="0 0 0"/>
+    <origin xyz="0.152 0 0.034" rpy="0 -0.0523599 0"/>
   </joint>
 
   <link name="camera_optical_link"/>

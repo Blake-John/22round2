@@ -1,0 +1,9 @@
+# smart_car material steer_red
+newmtl steer_red
+Ka 0.2380 0.0210 0.0192
+Kd 0.6800 0.0600 0.0550
+Ks 0.2400 0.2400 0.2400
+Ke 0.0000 0.0000 0.0000
+Ns 136.4
+d 1.0
+illum 2

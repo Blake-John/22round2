@@ -1,0 +1,9 @@
+# smart_car material trim_dark
+newmtl trim_dark
+Ka 0.0123 0.0140 0.0175
+Kd 0.0350 0.0400 0.0500
+Ks 0.1500 0.1500 0.1500
+Ke 0.0000 0.0000 0.0000
+Ns 99.0
+d 1.0
+illum 2

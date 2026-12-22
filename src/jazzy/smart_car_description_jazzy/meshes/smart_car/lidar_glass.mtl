@@ -1,0 +1,9 @@
+# smart_car material glass_dark
+newmtl glass_dark
+Ka 0.0105 0.0245 0.0420
+Kd 0.0300 0.0700 0.1200
+Ks 0.3600 0.3600 0.3600
+Ke 0.0000 0.0000 0.0000
+Ns 198.0
+d 1.0
+illum 2

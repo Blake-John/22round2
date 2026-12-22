@@ -18,12 +18,14 @@ if(BUILD_TESTING)
 endif()
 
 install(
-  DIRECTORY launch config worlds urdf
+  DIRECTORY launch config worlds urdf meshes
   DESTINATION share/${PROJECT_NAME}
 )
 
 install(
-  FILES props/spec.py
+  FILES
+    props/spec.py
+    props/build_smart_car_model.py
   DESTINATION share/${PROJECT_NAME}/props
 )
 

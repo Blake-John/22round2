@@ -19,7 +19,8 @@ ackermann_steering_controller:
       - rear_right_wheel_joint
       - rear_left_wheel_joint
     
-    front_wheel_track: 0.15
+    # 四轮中心均在 y=±0.09，前/后轮距同为 0.18 m；转向轴穿过前轮中心
+    front_wheel_track: 0.18
     rear_wheel_track: 0.18
 
     front_wheels_radius: 0.05

@@ -30,10 +30,10 @@ ackermann_steering_controller:
       - rear_left_wheel_joint
 
     # ---- 阿克曼几何 ----
-    # 前轮 steering_link 在 y=±0.09，wheel joint 内缩 0.015 m，实际前轮轮距 = 0.15 m
+    # 四轮中心均在 y=±0.09，前/后轮距同为 0.18 m；转向轴穿过前轮中心（无内缩）
     wheelbase: 0.28
     traction_track_width: 0.18
-    steering_track_width: 0.15
+    steering_track_width: 0.18
     traction_wheels_radius: 0.05
 
     # ---- 里程计 ----

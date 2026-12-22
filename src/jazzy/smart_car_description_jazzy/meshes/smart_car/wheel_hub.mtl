@@ -1,0 +1,9 @@
+# smart_car material wheel_hub
+newmtl wheel_hub
+Ka 0.0175 0.0210 0.0262
+Kd 0.0500 0.0600 0.0750
+Ks 0.3900 0.3900 0.3900
+Ke 0.0000 0.0000 0.0000
+Ns 132.0
+d 1.0
+illum 2

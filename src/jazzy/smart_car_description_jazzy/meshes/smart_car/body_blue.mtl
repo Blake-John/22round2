@@ -1,0 +1,9 @@
+# smart_car material body_blue
+newmtl body_blue
+Ka 0.0280 0.0910 0.2520
+Kd 0.0800 0.2600 0.7200
+Ks 0.2280 0.2280 0.2280
+Ke 0.0000 0.0000 0.0000
+Ns 154.0
+d 1.0
+illum 2
