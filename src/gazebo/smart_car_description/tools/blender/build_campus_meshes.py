@@ -156,31 +156,36 @@ def tube(name, mat, pts, radii, sides=6, smooth=True):
     return register(name, bm, mat, smooth)
 
 
-def canopy_lobes(prefix, lobes, mat_key_index=1):
+def canopy_lobes(prefix, lobes, mat_key_index=1, smooth=True):
     rng = random.Random(500 + len(lobes))
     for i, (x, y, z, r, sx, sy, sz, mat) in enumerate(lobes):
         ico(f"{prefix}_{i}", mat, (x, y, z), r,
             scale=(sx, sy, sz),
             rot=(rng.uniform(-0.35, 0.35), rng.uniform(-0.35, 0.35),
                  rng.uniform(0, 6.28)),
-            subdiv=2, jitter=0.10, seed=700 + i, smooth=False)
+            subdiv=2, jitter=0.10, seed=700 + i, smooth=smooth)
 
 
 def tree_round():
     tube("trunk", "trunk",
          [(0, 0, 0), (0.012, 0, 0.12), (0.028, 0.006, 0.42),
           (0.020, 0.015, 0.72), (0.014, 0.010, 0.92)],
-         [0.096, 0.075, 0.058, 0.050, 0.042], sides=9, smooth=False)
+         [0.100, 0.076, 0.058, 0.050, 0.042], sides=12, smooth=True)
     for i, (dx, dy) in enumerate(((0.075, 0.04), (-0.07, 0.05), (0.01, -0.08))):
         tube(f"root_{i}", "trunk",
              [(0.02 * (1 if dx > 0 else -1), 0.01, 0.11),
               (dx * 0.65, dy * 0.65, 0.035), (dx * 1.2, dy * 1.2, 0.0)],
              [0.034, 0.023, 0.009], sides=6, smooth=False)
+    tube("root_3", "trunk",
+         [(0.0, -0.02, 0.10), (-0.04, -0.06, 0.03), (-0.08, -0.10, 0.0)],
+         [0.030, 0.021, 0.008], sides=6, smooth=False)
     for i, pts in enumerate((
         [(0.02, 0.01, 0.68), (0.12, 0.06, 0.92), (0.22, 0.08, 1.08)],
         [(0.02, 0.01, 0.72), (-0.10, 0.08, 0.94), (-0.19, 0.12, 1.07)],
         [(0.02, 0.01, 0.76), (0.02, -0.10, 0.96), (0.05, -0.21, 1.06)],
         [(0.015, 0.01, 0.80), (0.0, 0.06, 1.00), (0.02, 0.08, 1.20)],
+        [(0.01, 0.01, 0.86), (0.08, -0.05, 1.06), (0.14, -0.09, 1.20)],
+        [(0.01, 0.01, 0.82), (-0.07, -0.06, 1.02), (-0.13, -0.10, 1.18)],
     )):
         tube(f"branch_{i}", "trunk", pts, [0.032, 0.022, 0.011],
              sides=6, smooth=False)
@@ -199,17 +204,22 @@ def tree_tall():
     tube("trunk", "trunk",
          [(0, 0, 0), (0.010, 0, 0.14), (0.022, 0.004, 0.48),
           (0.024, 0.012, 0.84), (0.014, 0.010, 1.06)],
-         [0.085, 0.065, 0.052, 0.045, 0.038], sides=9, smooth=False)
+         [0.090, 0.067, 0.052, 0.045, 0.038], sides=12, smooth=True)
     for i, (dx, dy) in enumerate(((0.065, 0.03), (-0.06, 0.04), (0.015, -0.07))):
         tube(f"root_{i}", "trunk",
              [(0.018 * (1 if dx > 0 else -1), 0.01, 0.11),
               (dx * 0.65, dy * 0.65, 0.035), (dx * 1.2, dy * 1.2, 0.0)],
              [0.030, 0.020, 0.008], sides=6, smooth=False)
+    tube("root_3", "trunk",
+         [(0.0, -0.02, 0.10), (-0.035, -0.055, 0.03), (-0.07, -0.09, 0.0)],
+         [0.026, 0.018, 0.007], sides=6, smooth=False)
     for i, pts in enumerate((
         [(0.02, 0.01, 0.84), (0.10, 0.04, 1.04), (0.17, 0.05, 1.20)],
         [(0.01, 0.01, 0.86), (-0.09, 0.05, 1.05), (-0.16, 0.08, 1.20)],
         [(0.01, 0.01, 0.90), (0.02, -0.09, 1.09), (0.05, -0.17, 1.24)],
         [(0.01, 0.01, 0.94), (0.02, 0.07, 1.15), (0.04, 0.08, 1.36)],
+        [(0.01, 0.01, 0.96), (0.08, -0.04, 1.14), (0.13, -0.08, 1.28)],
+        [(0.01, 0.01, 0.94), (-0.07, -0.05, 1.12), (-0.12, -0.09, 1.27)],
     )):
         tube(f"branch_{i}", "trunk", pts, [0.028, 0.019, 0.010],
              sides=6, smooth=False)
@@ -269,6 +279,9 @@ def bench():
             cyl(f"bolt_{tag}_{by}", "metal", 0.012, 0.012,
                 (x + (-0.013 if x < 0 else 0.013), by, bz),
                 rot=(0, math.pi / 2, 0), segments=8)
+        for by in (-0.12, 0.12):
+            cyl(f"slat_bolt_{tag}_{by}", "metal", 0.009, 0.010,
+                (x * 0.55, by, 0.242), rot=(0, 0, 0), segments=6)
     tube("stretcher_front", "metal",
          [(-0.30, -0.07, 0.16), (0.30, -0.07, 0.16)], 0.009,
          sides=6, smooth=True)
@@ -298,6 +311,14 @@ def trash_bin():
         lathe(f"band_{z}", "bin_lid",
               [(z, 0.104), (z + 0.006, 0.106), (z + 0.012, 0.104)],
               segments=18, smooth=True, caps=False)
+    for i in range(8):
+        a = 2.0 * math.pi * i / 8.0 + 0.2
+        cyl(f"rivet_{i}", "bin_lid", 0.009, 0.006,
+            (0.104 * math.cos(a), 0.104 * math.sin(a), 0.21),
+            rot=(0, 0, a), segments=6)
+    lathe("base_ring", "bin_lid",
+          [(0.0, 0.095), (0.012, 0.100), (0.022, 0.096)],
+          segments=18, smooth=True, caps=False)
 
 
 def street_lamp():
@@ -309,6 +330,11 @@ def street_lamp():
            (0.96, 0.029), (1.00, 0.022), (1.17, 0.020),
            (1.20, 0.025), (1.22, 0.022)],
           segments=12, smooth=True)
+    for i in range(4):
+        a = 2.0 * math.pi * i / 4.0 + 0.4
+        cyl(f"base_bolt_{i}", "metal", 0.010, 0.014,
+            (0.074 * math.cos(a), 0.074 * math.sin(a), 0.010),
+            segments=6)
     tube("arm", "metal",
          [(0, 0, 1.20), (0, 0, 1.25), (0.04, 0, 1.30),
           (0.10, 0, 1.31), (0.15, 0, 1.28), (0.18, 0, 1.22)],
@@ -318,16 +344,19 @@ def street_lamp():
     lathe("lantern_roof", "metal",
           [(1.12, 0.075), (1.15, 0.070), (1.19, 0.035),
            (1.215, 0.026)],
-          segments=6, loc=(cx, 0, 0), smooth=False, caps=True)
+          segments=8, loc=(cx, 0, 0), smooth=False, caps=True)
     lathe("lantern_glass", "lamp_glow",
           [(1.035, 0.055), (1.12, 0.062)],
-          segments=6, loc=(cx, 0, 0), smooth=False, caps=True)
+          segments=8, loc=(cx, 0, 0), smooth=False, caps=True)
     lathe("lantern_base", "metal",
           [(1.010, 0.058), (1.035, 0.064)],
-          segments=6, loc=(cx, 0, 0), smooth=False, caps=True)
+          segments=8, loc=(cx, 0, 0), smooth=False, caps=True)
     lathe("lantern_finial", "metal",
           [(0.985, 0.012), (1.005, 0.020), (1.020, 0.026)],
           segments=8, loc=(cx, 0, 0), smooth=True, caps=True)
+    tube("arm_brace", "metal",
+         [(0.0, 0, 1.12), (0.06, 0, 1.18), (0.15, 0, 1.24)],
+         [0.008, 0.007, 0.007], sides=6, smooth=True)
 
 
 def potted_plant():
@@ -365,6 +394,10 @@ def potted_plant():
         (0.06, -0.03, 0.34, 0.120, 0.050, -25, -0.20, "leaf_mid"),
         (-0.03, 0.07, 0.585, 0.125, 0.055, 90, -0.95, "leaf_light"),
         (0.07, 0.01, 0.45, 0.11, 0.05, 10, -0.45, "leaf_light"),
+        (-0.05, -0.06, 0.52, 0.115, 0.05, 250, -0.50, "leaf_mid"),
+        (0.08, 0.07, 0.54, 0.110, 0.05, 55, -0.55, "leaf_light"),
+        (-0.02, 0.09, 0.44, 0.110, 0.05, 130, -0.30, "leaf_mid"),
+        (0.04, -0.10, 0.55, 0.105, 0.048, -80, -0.55, "leaf_light"),
     )
     for i, (x, y, z, length, width, yaw_deg, pitch, mat) in enumerate(leaves):
         ico(f"leaf_{i}", mat, (x, y, z), 1.0,
@@ -380,7 +413,7 @@ def packing_table():
             (0, y, H - 0.0175), bevel=0.005, seg=2)
     for i, y in enumerate((-0.130, 0.0, 0.130)):
         box(f"shelf_plank_{i}", "table_top", (0.72, 0.120, 0.022),
-            (0, y, 0.158), bevel=0.004, seg=1)
+            (0, y, 0.158), bevel=0.004, seg=2)
     for ix, x in ((-0.365, -0.365), (0.365, 0.365)):
         for iy, y in enumerate((-0.195, 0.195)):
             box(f"leg_{ix > 0}_{iy}", "metal", (0.040, 0.040, 0.387),
@@ -413,13 +446,17 @@ def packing_table():
         (-0.085, -0.067, 0.522), bevel=0.001, seg=1)
     box("label_b", "paper", (0.050, 0.003, 0.030),
         (0.205, -0.112, 0.512), bevel=0.001, seg=1)
+    for x in (-0.365, 0.365):
+        for y in (-0.195, 0.195):
+            cyl("leg_bolt", "metal", 0.010, 0.010,
+                (x, y, 0.397), segments=6)
 
 
 def stool():
     lathe("seat", "wood",
           [(0.224, 0.104), (0.230, 0.115), (0.242, 0.120),
            (0.252, 0.120), (0.260, 0.110)],
-          segments=20, smooth=True)
+          segments=24, smooth=True)
     corners = ((-0.065, -0.065, 0.225), (0.065, -0.065, 0.225),
                (0.065, 0.065, 0.225), (-0.065, 0.065, 0.225))
     feet = ((-0.098, -0.098, 0.020), (0.098, -0.098, 0.020),
@@ -428,7 +465,7 @@ def stool():
         tube(f"leg_{i}", "metal",
              [top, ((top[0] + foot[0]) / 2.0,
                     (top[1] + foot[1]) / 2.0, 0.12), foot],
-             [0.010, 0.009, 0.010], sides=6, smooth=True)
+             [0.010, 0.009, 0.010], sides=8, smooth=True)
         cyl(f"pad_{i}", "metal", 0.018, 0.016,
             (foot[0], foot[1], 0.008), segments=8)
     ring = [(-0.0875, -0.0875, 0.085), (0.0875, -0.0875, 0.085),
@@ -436,7 +473,7 @@ def stool():
     for i in range(4):
         tube(f"footrest_{i}", "metal",
              [ring[i], ring[(i + 1) % 4]], 0.0075,
-             sides=6, smooth=True)
+             sides=8, smooth=True)
 
 
 def pallet_stack():
@@ -448,7 +485,7 @@ def pallet_stack():
             (x, 0, 0.0475), bevel=0.003, seg=1)
     for i, y in enumerate((-0.16, -0.08, 0.0, 0.08, 0.16)):
         box(f"pallet_top_{i}", "pallet_wood", (0.50, 0.066, 0.015),
-            (0, y, 0.0825), bevel=0.003, seg=1)
+            (0, y, 0.0825), bevel=0.003, seg=2)
     box("carton_a", "cardboard", (0.34, 0.28, 0.20),
         (0, 0, 0.19), bevel=0.006, seg=2)
     box("carton_b", "cardboard", (0.24, 0.20, 0.14),
@@ -467,6 +504,14 @@ def pallet_stack():
         (-0.10, -0.142, 0.205), bevel=0.001, seg=1)
     box("label_b", "paper", (0.055, 0.003, 0.038),
         (0.08, -0.112, 0.365), bevel=0.001, seg=1)
+    for i, y in enumerate((-0.16, 0.0, 0.16)):
+        for x in (-0.20, 0.20):
+            cyl(f"pallet_nail_{i}_{x}", "metal", 0.008, 0.008,
+                (x, y, 0.092), segments=6)
+    box("carton_flap_a", "cardboard", (0.34, 0.010, 0.040),
+        (0, 0.145, 0.20), rot=(0.35, 0, 0), bevel=0.002, seg=1)
+    box("carton_flap_b", "cardboard", (0.34, 0.010, 0.040),
+        (0, -0.145, 0.20), rot=(-0.35, 0, 0), bevel=0.002, seg=1)
 
 
 BUILDERS = {

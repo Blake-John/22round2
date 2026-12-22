@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.9">
-  <!-- 湖岸芦苇丛（Blender 网格：16 根弯曲细叶 + 3 支香蒲穗；小圆柱碰撞） -->
+  <!-- 湖岸芦苇丛（Blender 网格：24 根弯曲细叶 + 5 支香蒲穗；小圆柱碰撞） -->
   <model name="campus_shore_reeds">
     <static>true</static>
     <link name="link">

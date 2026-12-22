@@ -33,7 +33,10 @@ SCENE = os.path.join(WORLDS, "campus_scene")
 GROUND_TEX = os.path.join(WORLDS, "my_ground_plane", "materials", "textures")
 SDF_VERSION = "1.9" if "jazzy" in os.path.basename(PKG) else "1.7"
 
-ATLAS_W, ATLAS_H = 2048, 1024
+ATLAS_W, ATLAS_H = 4096, 2048
+ATLAS_SCALE = 2
+ATLAS_LOGICAL_W = ATLAS_W // ATLAS_SCALE
+ATLAS_LOGICAL_H = ATLAS_H // ATLAS_SCALE
 BUILD_ROOFS = False
 SCENE_COLLISIONS = []
 TILE_RECTS = {
@@ -111,6 +114,73 @@ def cjk_font(size):
     return ImageFont.load_default()
 
 
+class ScaledDraw:
+    """在 2x 物理画布上用逻辑坐标绘制，保持图集版式并输出高清矢量细节。"""
+
+    def __init__(self, image, scale):
+        self.scale = scale
+        self._draw = ImageDraw.Draw(image)
+        self._fonts = {}
+
+    def _xy(self, xy, rect=False):
+        s = self.scale
+        if not xy:
+            return xy
+        if isinstance(xy[0], (int, float)):
+            if rect and len(xy) == 4:
+                return [xy[0] * s, xy[1] * s,
+                        (xy[2] + 1) * s - 1, (xy[3] + 1) * s - 1]
+            return [float(v) * s for v in xy]
+        if rect and len(xy) == 2 and len(xy[0]) == 2:
+            return [(xy[0][0] * s, xy[0][1] * s),
+                    ((xy[1][0] + 1) * s - 1, (xy[1][1] + 1) * s - 1)]
+        return [(p[0] * s, p[1] * s) for p in xy]
+
+    def _kw(self, kw):
+        width = kw.get("width")
+        if width is None:
+            kw["width"] = self.scale
+        else:
+            kw["width"] = max(1, int(round(width * self.scale)))
+        return kw
+
+    def _font_kw(self, kw):
+        font = kw.get("font")
+        if font is not None and hasattr(font, "size"):
+            size = max(1, int(round(font.size * self.scale)))
+            if size not in self._fonts:
+                self._fonts[size] = cjk_font(size)
+            kw["font"] = self._fonts[size]
+        return kw
+
+    def rectangle(self, xy, *args, **kw):
+        self._draw.rectangle(self._xy(xy, rect=True), *args, **self._kw(kw))
+
+    def line(self, xy, *args, **kw):
+        self._draw.line(self._xy(xy), *args, **self._kw(kw))
+
+    def polygon(self, xy, *args, **kw):
+        self._draw.polygon(self._xy(xy), *args, **kw)
+
+    def ellipse(self, xy, *args, **kw):
+        self._draw.ellipse(self._xy(xy, rect=True), *args, **self._kw(kw))
+
+    def arc(self, xy, start, end, *args, **kw):
+        self._draw.arc(self._xy(xy, rect=True), start, end,
+                       *args, **self._kw(kw))
+
+    def point(self, xy, *args, **kw):
+        self._draw.point(self._xy(xy), *args, **kw)
+
+    def text(self, xy, text, *args, **kw):
+        self._draw.text(self._xy(xy), text, *args, **self._font_kw(kw))
+
+    def textbbox(self, xy, text, *args, **kw):
+        bb = self._draw.textbbox(self._xy(xy), text, *args,
+                                 **self._font_kw(kw))
+        return tuple(v / self.scale for v in bb)
+
+
 def load_walls():
     path = os.path.join(WORLDS, "map.sdf")
     if not os.path.exists(path):
@@ -185,9 +255,11 @@ def build_atlas():
 
     def make_tile(name, drawer):
         x, y, w, h = TILE_RECTS[name]
-        tile = Image.new("RGB", (w, h), (176, 172, 161))
-        drawer(tile, ImageDraw.Draw(tile))
-        im.paste(tile, (x, y))
+        tile = Image.new("RGB", (w * ATLAS_SCALE, h * ATLAS_SCALE),
+                         (176, 172, 161))
+        info = type("TileInfo", (), {"size": (w, h)})()
+        drawer(info, ScaledDraw(tile, ATLAS_SCALE))
+        im.paste(tile, (x * ATLAS_SCALE, y * ATLAS_SCALE))
 
     def plaster_window(tile, d, blinds=False):
         w, h = tile.size
@@ -743,7 +815,7 @@ def build_atlas():
 
     make_tile("hazard_post", hazard_post)
 
-    d = ImageDraw.Draw(im)
+    d = ScaledDraw(im, ATLAS_SCALE)
     for name, text, bg, fg, accent in SIGNS:
         x, y, w, h = TILE_RECTS[name]
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=bg)
@@ -765,6 +837,15 @@ def build_atlas():
 def enhance_ground(base_img, walls):
     W, H = base_img.size
     ppm = W / 60.0
+    sc = W / 2560.0
+
+    def ns(n):
+        return max(1, int(round(n * sc)))
+
+    def ks(k):
+        v = max(3, int(round(k * sc)))
+        return v + (1 - v % 2)
+
     arr = np.asarray(base_img).astype(np.float32)
     r, g, b = arr[..., 0], arr[..., 1], arr[..., 2]
     rng = np.random.default_rng(20261220)
@@ -831,8 +912,8 @@ def enhance_ground(base_img, walls):
     arr[joint_c & concrete] -= 5.0
 
     water_img = Image.fromarray((water * 255).astype(np.uint8), "L")
-    dil = np.asarray(water_img.filter(ImageFilter.MaxFilter(11))) > 0
-    ero = np.asarray(water_img.filter(ImageFilter.MinFilter(11))) > 0
+    dil = np.asarray(water_img.filter(ImageFilter.MaxFilter(ks(11)))) > 0
+    ero = np.asarray(water_img.filter(ImageFilter.MinFilter(ks(11)))) > 0
     land_edge = dil & (~water)
     water_edge = water & (~ero)
     arr[land_edge] *= np.array([0.90, 0.93, 0.86], dtype=np.float32)
@@ -851,51 +932,57 @@ def enhance_ground(base_img, walls):
         return [(int(xs_[i]), int(ys_[i])) for i in idx]
 
     # 草地草叶笔触与零星小花
-    for x, y in points(grass, 3600):
-        dx = int(rng.integers(-2, 3))
-        ln = int(rng.integers(2, 5))
+    for x, y in points(grass, ns(3600)):
+        dx = int(round(rng.integers(-2, 3) * sc))
+        ln = max(1, int(round(rng.integers(2, 5) * sc)))
         col = (44, 94, 34, 48) if rng.random() < 0.58 else (226, 242, 176, 46)
-        d.line([(x, y), (x + dx, y - ln)], fill=col, width=1)
-        d.line([(x + 1, y), (x + 1 + dx, y - ln + 1)], fill=col, width=1)
-    for x, y in points(grass_bright, 420):
+        d.line([(x, y), (x + dx, y - ln)], fill=col, width=ns(1))
+        d.line([(x + ns(1), y), (x + ns(1) + dx, y - ln + ns(1))],
+               fill=col, width=ns(1))
+    for x, y in points(grass_bright, ns(420)):
         col = (250, 248, 224, 145) if rng.random() < 0.62 else (246, 222, 96, 145)
-        r_ = int(rng.integers(1, 3))
+        r_ = max(1, int(round(rng.integers(1, 3) * sc)))
         d.ellipse([x - r_, y - r_, x + r_, y + r_], fill=col)
 
     # 水面细波纹
     water_ero_img = Image.fromarray((water & ero).astype(np.uint8) * 255, "L")
     water_inner = np.asarray(water_ero_img) > 128
-    for x, y in points(water_inner, 155):
-        ln = int(rng.integers(7, 19))
-        d.line([(x, y), (x + ln, y + int(rng.integers(-2, 3)))],
-               fill=(232, 249, 255, 78), width=1)
+    for x, y in points(water_inner, ns(155)):
+        ln = max(2, int(round(rng.integers(7, 19) * sc)))
+        d.line([(x, y), (x + ln, y + int(round(rng.integers(-2, 3) * sc)))],
+               fill=(232, 249, 255, 78), width=ns(1))
 
     # 湖岸卵石/湿边 + 近岸荷叶
-    for x, y in points(land_edge, 170):
-        rr = int(rng.integers(2, 5))
+    for x, y in points(land_edge, ns(170)):
+        rr = max(1, int(round(rng.integers(2, 5) * sc)))
         col = (124, 121, 107, 170) if rng.random() < 0.6 else (154, 147, 128, 160)
-        d.ellipse([x - rr, y - rr // 2, x + rr, y + rr // 2], fill=col)
-    pad_zone = water & (~np.asarray(water_img.filter(ImageFilter.MinFilter(27))))
-    for x, y in points(pad_zone, 48):
-        rr = int(rng.integers(3, 7))
+        d.ellipse([x - rr, y - max(1, rr // 2), x + rr, y + max(1, rr // 2)],
+                  fill=col)
+    pad_zone = water & (~np.asarray(water_img.filter(
+        ImageFilter.MinFilter(ks(27)))))
+    for x, y in points(pad_zone, ns(48)):
+        rr = max(2, int(round(rng.integers(3, 7) * sc)))
         d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(72, 126, 66, 210))
-        d.line([(x, y), (x + rr, y + rr // 2)], fill=(47, 91, 48, 190), width=1)
+        d.line([(x, y), (x + rr, y + rr // 2)],
+               fill=(47, 91, 48, 190), width=ns(1))
 
     # 道路井盖与细裂缝
     road_img = Image.fromarray((road * 255).astype(np.uint8), "L")
-    road_core = np.asarray(road_img.filter(ImageFilter.MinFilter(21))) > 128
-    for x, y in points(road_core, 9):
-        rr = int(rng.integers(8, 11))
+    road_core = np.asarray(road_img.filter(ImageFilter.MinFilter(ks(21)))) > 128
+    for x, y in points(road_core, ns(9)):
+        rr = max(3, int(round(rng.integers(8, 11) * sc)))
         d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(35, 37, 39, 210),
-                  outline=(96, 99, 101, 180), width=2)
-        d.line([(x - rr + 3, y), (x + rr - 3, y)], fill=(72, 75, 78, 170), width=1)
-        d.line([(x, y - rr + 3), (x, y + rr - 3)], fill=(72, 75, 78, 170), width=1)
-    for x, y in points(road_core, 26):
+                  outline=(96, 99, 101, 180), width=ns(2))
+        d.line([(x - rr + ns(3), y), (x + rr - ns(3), y)],
+               fill=(72, 75, 78, 170), width=ns(1))
+        d.line([(x, y - rr + ns(3)), (x, y + rr - ns(3))],
+               fill=(72, 75, 78, 170), width=ns(1))
+    for x, y in points(road_core, ns(26)):
         pts = [(x, y)]
         for _ in range(int(rng.integers(2, 5))):
-            pts.append((pts[-1][0] + int(rng.integers(-8, 9)),
-                        pts[-1][1] + int(rng.integers(-6, 7))))
-        d.line(pts, fill=(84, 86, 88, 85), width=1)
+            pts.append((pts[-1][0] + int(round(rng.integers(-8, 9) * sc)),
+                        pts[-1][1] + int(round(rng.integers(-6, 7) * sc))))
+        d.line(pts, fill=(84, 86, 88, 85), width=ns(1))
 
     im = Image.alpha_composite(im.convert("RGBA"), over).convert("RGB")
 
@@ -939,7 +1026,7 @@ def enhance_ground(base_img, walls):
         else:
             blob(x, y, 0.29, 0.24, yaw, 48, -0.12, 0.04)
 
-    sh = sh.filter(ImageFilter.GaussianBlur(5.0))
+    sh = sh.filter(ImageFilter.GaussianBlur(5.0 * sc))
     sh_arr = np.asarray(sh).astype(np.float32) / 255.0
     out = np.asarray(im).astype(np.float32)
     out *= (1.0 - sh_arr[..., None] * 0.46)
@@ -972,6 +1059,18 @@ class ObjBuilder:
                 self.vt.append(t)
         self.f.append((base, len(pts)))
 
+    def add_smooth(self, pts, normals, uv=None):
+        """添加带逐顶点法线的面（用于圆柱/叶片/曲面平滑着色）。"""
+        base = len(self.v) + 1
+        for p, n in zip(pts, normals):
+            self.v.append(p)
+            ln = math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) or 1.0
+            self.vn.append((n[0] / ln, n[1] / ln, n[2] / ln))
+        if uv is not None:
+            for t in uv:
+                self.vt.append(t)
+        self.f.append((base, len(pts)))
+
     def write(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         lines = ["# generated by props/build_campus_scene.py", "s off"]
@@ -997,9 +1096,9 @@ class ObjBuilder:
 
 def tile_uv(rect):
     x, y, w, h = rect
-    u0, u1 = x / ATLAS_W, (x + w) / ATLAS_W
-    v_top = 1.0 - y / ATLAS_H
-    v_bottom = 1.0 - (y + h) / ATLAS_H
+    u0, u1 = x / ATLAS_LOGICAL_W, (x + w) / ATLAS_LOGICAL_W
+    v_top = 1.0 - y / ATLAS_LOGICAL_H
+    v_bottom = 1.0 - (y + h) / ATLAS_LOGICAL_H
     return u0, v_bottom, u1, v_top
 
 
@@ -1218,6 +1317,277 @@ def add_campus_box(b, cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1,
                                  col_kind)
 
 
+def add_tri_oriented(b, pts, want, smooth_normals=None):
+    p0, p1, p2 = pts[0], pts[1], pts[2]
+    e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+    e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+    nx = e1[1] * e2[2] - e1[2] * e2[1]
+    ny = e1[2] * e2[0] - e1[0] * e2[2]
+    nz = e1[0] * e2[1] - e1[1] * e2[0]
+    flip = nx * want[0] + ny * want[1] + nz * want[2] < 0
+    if flip:
+        pts = tuple(reversed(pts))
+        if smooth_normals is not None:
+            smooth_normals = tuple(reversed(smooth_normals))
+    if smooth_normals is None:
+        b.add(pts)
+    else:
+        b.add_smooth(pts, smooth_normals)
+
+
+def add_smooth_quad(b, pts, normals):
+    p0, p1, p2 = pts[0], pts[1], pts[2]
+    e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+    e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+    nx = e1[1] * e2[2] - e1[2] * e2[1]
+    ny = e1[2] * e2[0] - e1[0] * e2[2]
+    nz = e1[0] * e2[1] - e1[1] * e2[0]
+    mx = sum(n[0] for n in normals)
+    my = sum(n[1] for n in normals)
+    mz = sum(n[2] for n in normals)
+    if nx * mx + ny * my + nz * mz < 0:
+        pts = tuple(reversed(pts))
+        normals = tuple(reversed(normals))
+    b.add_smooth(pts, normals)
+
+
+def add_bevel_box_frame(b, origin, ux, uy, vx, vy,
+                        lx0, lx1, ly0, ly1, z0, z1, bev=0.006):
+    """局部坐标系下的单段倒角盒：6 主面 + 12 条倒角边 + 8 个角三角。"""
+    dx, dy, dz = lx1 - lx0, ly1 - ly0, z1 - z0
+    bv = min(bev, dx * 0.24, dy * 0.24, dz * 0.24)
+    if bv < 1e-5 or dx <= 1e-5 or dy <= 1e-5 or dz <= 1e-5:
+        ox, oy = origin
+        add_campus_box(b, ox, oy, math.atan2(uy, ux), lx0, lx1, ly0, ly1, z0, z1)
+        return
+    ox, oy = origin
+
+    def wp(lx, ly, z):
+        return (ox + ux * lx + vx * ly, oy + uy * lx + vy * ly, z)
+
+    xs, ys, zs = (lx0, lx1), (ly0, ly1), (z0, z1)
+    c = {}
+    for i in (0, 1):
+        for j in (0, 1):
+            for k in (0, 1):
+                xi = xs[i] + (bv if i == 0 else -bv)
+                yj = ys[j] + (bv if j == 0 else -bv)
+                zk = zs[k] + (bv if k == 0 else -bv)
+                c[(i, j, k)] = {
+                    "x": (xs[i], yj, zk),
+                    "y": (xi, ys[j], zk),
+                    "z": (xi, yj, zs[k]),
+                }
+    for i, sx in ((0, -1), (1, 1)):
+        pts = tuple(wp(*c[(i, j, k)]["x"]) for j, k in ((0, 0), (1, 0), (1, 1), (0, 1)))
+        add_quad_oriented(b, pts, (sx * ux, sx * uy, 0.0))
+    for j, sy in ((0, -1), (1, 1)):
+        pts = tuple(wp(*c[(i, j, k)]["y"]) for i, k in ((0, 0), (1, 0), (1, 1), (0, 1)))
+        add_quad_oriented(b, pts, (sy * vx, sy * vy, 0.0))
+    for k, sz in ((0, -1), (1, 1)):
+        pts = tuple(wp(*c[(i, j, k)]["z"]) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1)))
+        add_quad_oriented(b, pts, (0.0, 0.0, sz))
+    for j in (0, 1):
+        for k in (0, 1):
+            sy, sz = (-1, 1)[j], (-1, 1)[k]
+            pts = tuple(wp(*c[(i, j, k)]["y"]) for i in (0, 1)) + \
+                tuple(wp(*c[(i, j, k)]["z"]) for i in (1, 0))
+            add_quad_oriented(b, pts, (sy * vx, sy * vy, sz))
+    for i in (0, 1):
+        for k in (0, 1):
+            sx, sz = (-1, 1)[i], (-1, 1)[k]
+            pts = tuple(wp(*c[(i, j, k)]["x"]) for j in (0, 1)) + \
+                tuple(wp(*c[(i, j, k)]["z"]) for j in (1, 0))
+            add_quad_oriented(b, pts, (sx * ux, sx * uy, sz))
+    for i in (0, 1):
+        for j in (0, 1):
+            sx, sy = (-1, 1)[i], (-1, 1)[j]
+            pts = tuple(wp(*c[(i, j, k)]["x"]) for k in (0, 1)) + \
+                tuple(wp(*c[(i, j, k)]["y"]) for k in (1, 0))
+            add_quad_oriented(b, pts, (sx * ux + sy * vx, sx * uy + sy * vy, 0.0))
+    for i in (0, 1):
+        for j in (0, 1):
+            for k in (0, 1):
+                sx, sy, sz = (-1, 1)[i], (-1, 1)[j], (-1, 1)[k]
+                pts = tuple(wp(*c[(i, j, k)][key]) for key in ("x", "y", "z"))
+                add_tri_oriented(
+                    b, pts,
+                    (sx * ux + sy * vx, sx * uy + sy * vy, sz))
+
+
+def add_campus_bevel_box(b, cx, cy, yaw, lx0, lx1, ly0, ly1, z0, z1,
+                         bev=0.006):
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    vx, vy = -uy, ux
+    add_bevel_box_frame(b, (cx, cy), ux, uy, vx, vy,
+                        lx0, lx1, ly0, ly1, z0, z1, bev)
+
+
+def add_wall_bevel_box(b, w, s, t0, t1, n0, n1, z0, z1, bev=0.004):
+    ux, uy = w["u"]
+    nx, ny = w["nl"][0] * s, w["nl"][1] * s
+    add_bevel_box_frame(b, (w["x"], w["y"]), ux, uy, nx, ny,
+                        t0, t1, n0, n1, z0, z1, bev)
+
+
+def add_wall_bevel_box_col(b, w, s, t0, t1, n0, n1, z0, z1,
+                           bev=0.004, col_kind="detail"):
+    add_wall_bevel_box(b, w, s, t0, t1, n0, n1, z0, z1, bev=bev)
+    register_wall_collision(w, s, t0, t1, n0, n1, z0, z1, col_kind)
+
+
+def add_wall_profile_extrude(b, w, s, t0, t1, profile):
+    """沿墙面 t 方向挤出 (n,z) 闭合截面的装饰型材（窗台/窗楣/檐口等）。"""
+    ux, uy = w["u"]
+    nx, ny = w["nl"][0] * s, w["nl"][1] * s
+
+    def wp(t, n, z):
+        return (w["x"] + ux * t + nx * n,
+                w["y"] + uy * t + ny * n, z)
+
+    cnt = len(profile)
+    cn = sum(p[0] for p in profile) / cnt
+    cz = sum(p[1] for p in profile) / cnt
+    for i in range(cnt):
+        n0, z0 = profile[i]
+        n1, z1 = profile[(i + 1) % cnt]
+        dn, dz = n1 - n0, z1 - z0
+        wn, wz = dz, -dn
+        if wn * ((n0 + n1) / 2 - cn) + wz * ((z0 + z1) / 2 - cz) < 0:
+            wn, wz = -wn, -wz
+        ln = math.hypot(wn, wz) or 1.0
+        want = (nx * wn / ln, ny * wn / ln, wz / ln)
+        pts = (wp(t0, n0, z0), wp(t1, n0, z0),
+               wp(t1, n1, z1), wp(t0, n1, z1))
+        add_quad_oriented(b, pts, want)
+    for t, sign in ((t0, -1.0), (t1, 1.0)):
+        want = (ux * sign, uy * sign, 0.0)
+        for i in range(1, cnt - 1):
+            add_tri_oriented(
+                b,
+                (wp(t, *profile[0]), wp(t, *profile[i]),
+                 wp(t, *profile[i + 1])), want)
+
+
+def add_cyl_smooth(b, cx, cy, z0, z1, r0, r1, sides=16, caps=True):
+    """竖直平滑圆柱/圆台（侧面逐顶点法线，端盖平面法线）。"""
+    if z1 <= z0 or r0 <= 1e-6 or r1 <= 1e-6:
+        return
+    for k in range(sides):
+        a0 = 2.0 * math.pi * k / sides
+        a1 = 2.0 * math.pi * (k + 1) / sides
+        c0, s0 = math.cos(a0), math.sin(a0)
+        c1, s1 = math.cos(a1), math.sin(a1)
+        p0 = (cx + r0 * c0, cy + r0 * s0, z0)
+        p1 = (cx + r0 * c1, cy + r0 * s1, z0)
+        p2 = (cx + r1 * c1, cy + r1 * s1, z1)
+        p3 = (cx + r1 * c0, cy + r1 * s0, z1)
+        n0 = (c0, s0, 0.0)
+        n1 = (c1, s1, 0.0)
+        add_smooth_quad(b, (p0, p1, p2, p3), (n0, n1, n1, n0))
+        if caps:
+            ct = (cx, cy, z1)
+            add_tri_oriented(b, (ct, p3, p2), (0.0, 0.0, 1.0))
+            cb = (cx, cy, z0)
+            add_tri_oriented(b, (cb, p0, p1), (0.0, 0.0, -1.0))
+
+
+def add_cyl_smooth_x(b, cx, cy, yaw, lx0, lx1, ly, zc, r, sides=10, caps=True):
+    """沿局部 x 轴的平滑圆柱/圆杆。"""
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    vx, vy = -uy, ux
+    for k in range(sides):
+        a0 = 2.0 * math.pi * k / sides
+        a1 = 2.0 * math.pi * (k + 1) / sides
+        c0, s0 = math.cos(a0), math.sin(a0)
+        c1, s1 = math.cos(a1), math.sin(a1)
+        q0x, q0y = campus_point(cx, cy, yaw, lx0, ly + r * c0)
+        q1x, q1y = campus_point(cx, cy, yaw, lx0, ly + r * c1)
+        q2x, q2y = campus_point(cx, cy, yaw, lx1, ly + r * c1)
+        q3x, q3y = campus_point(cx, cy, yaw, lx1, ly + r * c0)
+        p0 = (q0x, q0y, zc + r * s0)
+        p1 = (q1x, q1y, zc + r * s1)
+        p2 = (q2x, q2y, zc + r * s1)
+        p3 = (q3x, q3y, zc + r * s0)
+        n0 = (vx * c0, vy * c0, s0)
+        n1 = (vx * c1, vy * c1, s1)
+        add_smooth_quad(b, (p0, p1, p2, p3), (n0, n1, n1, n0))
+        if caps:
+            cxa, cya = campus_point(cx, cy, yaw, lx0, ly)
+            ct = (cxa, cya, zc)
+            add_tri_oriented(b, (ct, p0, p1), (-ux, -uy, 0.0))
+            cxb, cyb = campus_point(cx, cy, yaw, lx1, ly)
+            cb = (cxb, cyb, zc)
+            add_tri_oriented(b, (cb, p2, p3), (ux, uy, 0.0))
+
+
+def add_cyl_smooth_y(b, cx, cy, yaw, lx, ly0, ly1, zc, r, sides=12, caps=True):
+    """沿局部 y 轴的平滑圆柱（车轮/横轴）。"""
+    ux, uy = math.cos(yaw), math.sin(yaw)
+    vx, vy = -uy, ux
+    for k in range(sides):
+        a0 = 2.0 * math.pi * k / sides
+        a1 = 2.0 * math.pi * (k + 1) / sides
+        c0, s0 = math.cos(a0), math.sin(a0)
+        c1, s1 = math.cos(a1), math.sin(a1)
+        q0x, q0y = campus_point(cx, cy, yaw, lx + r * c0, ly0)
+        q1x, q1y = campus_point(cx, cy, yaw, lx + r * c1, ly0)
+        q2x, q2y = campus_point(cx, cy, yaw, lx + r * c1, ly1)
+        q3x, q3y = campus_point(cx, cy, yaw, lx + r * c0, ly1)
+        p0 = (q0x, q0y, zc + r * s0)
+        p1 = (q1x, q1y, zc + r * s1)
+        p2 = (q2x, q2y, zc + r * s1)
+        p3 = (q3x, q3y, zc + r * s0)
+        n0 = (ux * c0, uy * c0, s0)
+        n1 = (ux * c1, uy * c1, s1)
+        add_smooth_quad(b, (p0, p1, p2, p3), (n0, n1, n1, n0))
+        if caps:
+            cxa, cya = campus_point(cx, cy, yaw, lx, ly0)
+            cb0 = (cxa, cya, zc)
+            add_tri_oriented(b, (cb0, p0, p1), (-vx, -vy, 0.0))
+            cxb, cyb = campus_point(cx, cy, yaw, lx, ly1)
+            cb1 = (cxb, cyb, zc)
+            add_tri_oriented(b, (cb1, p2, p3), (vx, vy, 0.0))
+
+
+def add_cyl_smooth_uv(b, cx, cy, z0, z1, r, sides, tile_name):
+    """带图集 UV 的平滑圆柱侧面（用于警示条纹防撞柱）。"""
+    rect = TILE_RECTS[tile_name]
+    u0, v0, u1, v1 = tile_uv(rect)
+    for k in range(sides):
+        a0 = 2.0 * math.pi * k / sides
+        a1 = 2.0 * math.pi * (k + 1) / sides
+        c0, s0 = math.cos(a0), math.sin(a0)
+        c1, s1 = math.cos(a1), math.sin(a1)
+        p0 = (cx + r * c0, cy + r * s0, z0)
+        p1 = (cx + r * c1, cy + r * s1, z0)
+        p2 = (cx + r * c1, cy + r * s1, z1)
+        p3 = (cx + r * c0, cy + r * s0, z1)
+        n0 = (c0, s0, 0.0)
+        n1 = (c1, s1, 0.0)
+        ua = u0 + (u1 - u0) * k / sides
+        ub = u0 + (u1 - u0) * (k + 1) / sides
+        add_smooth_quad_uv(b, (p0, p1, p2, p3), (n0, n1, n1, n0),
+                           ((ua, v0), (ub, v0), (ub, v1), (ua, v1)))
+
+
+def add_smooth_quad_uv(b, pts, normals, uvs):
+    p0, p1, p2 = pts[0], pts[1], pts[2]
+    e1 = (p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2])
+    e2 = (p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2])
+    nx = e1[1] * e2[2] - e1[2] * e2[1]
+    ny = e1[2] * e2[0] - e1[0] * e2[2]
+    nz = e1[0] * e2[1] - e1[1] * e2[0]
+    mx = sum(n[0] for n in normals)
+    my = sum(n[1] for n in normals)
+    mz = sum(n[2] for n in normals)
+    if nx * mx + ny * my + nz * mz < 0:
+        pts = tuple(reversed(pts))
+        normals = tuple(reversed(normals))
+        uvs = tuple(reversed(uvs))
+    b.add_smooth(pts, normals, uv=uvs)
+
+
 def add_campus_quad_plane(b, cx, cy, yaw, pts_local, want_local, tile_name):
     ux, uy = math.cos(yaw), math.sin(yaw)
     vx, vy = -uy, ux
@@ -1254,16 +1624,25 @@ def sample_style(w, s, base_np, W, H):
 
 
 def add_window_boxes(w, s, b_trim, tc, win_w, z0, z1):
-    add_wall_box(b_trim, w, s, tc - win_w / 2.0 - 0.04,
-                 tc + win_w / 2.0 + 0.04, 0.078, 0.155,
-                 z0 - 0.035, z0 + 0.004)
-    add_wall_box(b_trim, w, s, tc - win_w / 2.0 - 0.04,
-                 tc + win_w / 2.0 + 0.04, 0.078, 0.125,
-                 z1, z1 + 0.045)
+    t0, t1 = tc - win_w / 2.0, tc + win_w / 2.0
+    add_wall_profile_extrude(
+        b_trim, w, s, t0 - 0.055, t1 + 0.055,
+        [(0.078, z0 - 0.036), (0.185, z0 - 0.036),
+         (0.202, z0 - 0.025), (0.152, z0 - 0.004),
+         (0.078, z0 + 0.004)])
+    add_wall_profile_extrude(
+        b_trim, w, s, t0 - 0.045, t1 + 0.045,
+        [(0.078, z1), (0.126, z1), (0.140, z1 + 0.009),
+         (0.140, z1 + 0.032), (0.078, z1 + 0.050)])
     for sign in (-1, 1):
         tj = tc + sign * (win_w / 2.0 + 0.025)
         add_wall_box(b_trim, w, s, tj - 0.025, tj + 0.025,
                      0.078, 0.120, z0, z1)
+    if win_w >= 0.90:
+        add_wall_profile_extrude(
+            b_trim, w, s, tc - 0.022, tc + 0.022,
+            [(0.078, z0), (0.102, z0), (0.114, z0 + 0.010),
+             (0.114, z1 - 0.010), (0.102, z1), (0.078, z1)])
 
 
 def add_windows(w, s, style, b_details, b_trim, windows=None):
@@ -1470,36 +1849,38 @@ def add_door_portal(door, b_details, b_trim, b_accent, b_base, base_np, W, H):
     # 门框：立柱位于洞口净宽之外，门楣位于 2.0 m 之上
     for sign in (-1, 1):
         tc = sign * (dw / 2.0 + 0.065)
-        add_wall_box(b_trim, w, s, tc - 0.050, tc + 0.050,
-                     0.072, 0.155, 0.0, dh + 0.06,
-                     collide=True, col_kind="door_frame")
-    add_wall_box(b_trim, w, s, -(dw / 2.0 + 0.115), dw / 2.0 + 0.115,
-                 0.072, 0.155, dh, dh + 0.06,
-                 collide=True, col_kind="door_frame")
+        add_wall_bevel_box_col(b_trim, w, s, tc - 0.050, tc + 0.050,
+                               0.072, 0.155, 0.0, dh + 0.06,
+                               bev=0.008, col_kind="door_frame")
+    add_wall_bevel_box_col(b_trim, w, s, -(dw / 2.0 + 0.115),
+                           dw / 2.0 + 0.115, 0.072, 0.155, dh, dh + 0.06,
+                           bev=0.008, col_kind="door_frame")
     # 门槛石（极薄，不阻挡通行视觉）
     add_wall_box(b_trim, w, s, -(dw / 2.0 + 0.20), dw / 2.0 + 0.20,
                  0.072, 0.42, 0.0, 0.016)
     # 雨棚（位于 2.0 m 洞口之上）
     cw = dw / 2.0 + 0.30
-    add_wall_box(b_accent, w, s, -cw, cw, 0.072, 0.50, 2.06, 2.13,
-                 collide=True, col_kind="canopy")
-    add_wall_box(b_trim, w, s, -cw - 0.015, cw + 0.015,
-                 0.49, 0.525, 2.052, 2.138, collide=True, col_kind="canopy")
+    add_wall_bevel_box_col(b_accent, w, s, -cw, cw, 0.072, 0.50,
+                           2.06, 2.13, bev=0.010, col_kind="canopy")
+    add_wall_bevel_box_col(b_trim, w, s, -cw - 0.015, cw + 0.015,
+                           0.49, 0.525, 2.052, 2.138, bev=0.006,
+                           col_kind="canopy")
     # 雨棚牛腿（位于洞口两侧之外）
     for sign in (-1, 1):
         tc = sign * (dw / 2.0 + 0.18)
-        add_wall_box(b_trim, w, s, tc - 0.035, tc + 0.035,
-                     0.072, 0.30, 1.93, 2.06,
-                     collide=True, col_kind="canopy_bracket")
+        add_wall_bevel_box_col(b_trim, w, s, tc - 0.035, tc + 0.035,
+                               0.072, 0.30, 1.93, 2.06,
+                               bev=0.006, col_kind="canopy_bracket")
     # 门头标识牌（装在雨棚前缘上方）
     spec = DOOR_SIGNS.get(door["name"])
     if spec is not None:
         tile_name, sw = spec
         sw = max(0.80, min(sw, cw * 2.0 - 0.12))
         sh = sw / 8.0
-        add_wall_box(b_trim, w, s, -sw / 2.0 - 0.04, sw / 2.0 + 0.04,
-                     0.50, 0.536, 2.035, 2.035 + sh + 0.055,
-                     collide=True, col_kind="door_sign")
+        add_wall_bevel_box_col(b_trim, w, s, -sw / 2.0 - 0.04,
+                               sw / 2.0 + 0.04, 0.50, 0.536,
+                               2.035, 2.035 + sh + 0.055, bev=0.006,
+                               col_kind="door_sign")
         add_wall_quad(b_details, w, s, 0.0, sw, 2.06, 2.06 + sh, 0.538,
                       tile=tile_uv(TILE_RECTS[tile_name]))
 
@@ -1732,9 +2113,11 @@ def add_downspouts_and_units(segments, doors, base_np, W, H, b_base, b_trim):
     selected = pipe_cands[::stride][:14]
     pipe_entries = []
     for _px, _py, w, s, tc in selected:
-        add_wall_box(b_base, w, s, tc - 0.035, tc + 0.035,
-                     0.085, 0.140, 0.18, 2.50,
-                     collide=True, col_kind="downspout")
+        px = w["x"] + w["u"][0] * tc + w["nl"][0] * s * 0.1125
+        py = w["y"] + w["u"][1] * tc + w["nl"][1] * s * 0.1125
+        add_cyl_smooth(b_base, px, py, 0.18, 2.50, 0.030, 0.030, sides=12)
+        register_wall_collision(w, s, tc - 0.035, tc + 0.035,
+                                0.085, 0.140, 0.18, 2.50, "downspout")
         add_wall_box(b_base, w, s, tc - 0.055, tc + 0.055,
                      0.085, 0.175, 2.42, 2.52,
                      collide=True, col_kind="downspout")
@@ -1747,15 +2130,20 @@ def add_downspouts_and_units(segments, doors, base_np, W, H, b_base, b_trim):
     ac_sel = ac_cands[::stride][:5]
     ac_entries = []
     for _px, _py, w, s, tc in ac_sel:
-        add_wall_box(b_trim, w, s, tc - 0.23, tc + 0.23,
-                     0.078, 0.260, 1.94, 2.30,
-                     collide=True, col_kind="wall_ac")
-        add_wall_box(b_base, w, s, tc - 0.19, tc + 0.19,
-                     0.258, 0.275, 1.98, 2.26,
-                     collide=True, col_kind="wall_ac")
-        add_wall_box(b_base, w, s, tc - 0.23, tc + 0.23,
-                     0.078, 0.235, 1.91, 1.94,
-                     collide=True, col_kind="wall_ac")
+        add_wall_bevel_box_col(b_trim, w, s, tc - 0.23, tc + 0.23,
+                               0.078, 0.260, 1.94, 2.30,
+                               bev=0.008, col_kind="wall_ac")
+        add_wall_bevel_box(b_base, w, s, tc - 0.19, tc + 0.19,
+                           0.256, 0.268, 1.98, 2.26, bev=0.004)
+        register_wall_collision(w, s, tc - 0.19, tc + 0.19,
+                                0.258, 0.275, 1.98, 2.26, "wall_ac")
+        add_wall_bevel_box_col(b_base, w, s, tc - 0.23, tc + 0.23,
+                               0.078, 0.235, 1.91, 1.94,
+                               bev=0.006, col_kind="wall_ac")
+        for si in range(5):
+            zs = 2.015 + si * 0.052
+            add_wall_box(b_trim, w, s, tc - 0.16, tc + 0.16,
+                         0.267, 0.274, zs, zs + 0.016)
         ac_entries.append({"w": w, "s": s, "tc": tc, "half": 0.24})
     return len(selected), len(ac_sel), pipe_entries, ac_entries
 
@@ -1833,9 +2221,12 @@ def add_awning(b_accent, b_trim, w, s, tc, win_w, z1):
     add_quad_oriented(b_trim, front, (nx, ny, 0.0))
     add_quad_oriented(b_accent, side0, (-ux, -uy, 0.0))
     add_quad_oriented(b_accent, side1, (ux, uy, 0.0))
-    # 前缘垂帘，使遮阳篷在低机位也能看清
-    add_wall_box(b_accent, w, s, t0, t1, n1 - 0.012, n1,
-                 zl - 0.09, zl)
+    add_wall_bevel_box(b_accent, w, s, t0, t1, n1 - 0.016, n1,
+                       zl - 0.09, zl, bev=0.005)
+    for sign, te in ((-1, t0 + 0.075), (1, t1 - 0.075)):
+        add_wall_bevel_box(b_trim, w, s, te - 0.014, te + 0.014,
+                           0.078, n1 - 0.035, zl + 0.010, zl + 0.034,
+                           bev=0.003)
     register_wall_collision(w, s, t0, t1, n0, n1,
                             zl - 0.09, zh, "awning")
 
@@ -1846,14 +2237,14 @@ def add_roller_door(d, b_details, b_trim, b_base):
     dw = d["door_w"]
     hw = dw / 2.0
     # 上方卷帘箱（位于雨棚/门头牌上方、檐口下方）
-    add_wall_box(b_base, w, s, -(hw + 0.20), hw + 0.20,
-                 0.078, 0.245, 2.29, 2.41,
-                 collide=True, col_kind="roller_housing")
+    add_wall_bevel_box_col(b_base, w, s, -(hw + 0.20), hw + 0.20,
+                           0.078, 0.245, 2.29, 2.41,
+                           bev=0.008, col_kind="roller_housing")
     for sign in (-1, 1):
         tc = sign * (hw + 0.21)
-        add_wall_box(b_trim, w, s, tc - 0.018, tc + 0.018,
-                     0.078, 0.255, 2.275, 2.415,
-                     collide=True, col_kind="roller_housing")
+        add_wall_bevel_box_col(b_trim, w, s, tc - 0.018, tc + 0.018,
+                               0.078, 0.255, 2.275, 2.415,
+                               bev=0.004, col_kind="roller_housing")
     add_wall_quad_tiled(b_details, w, s, -(hw + 0.15), hw + 0.15,
                         0.247, 2.315, 2.395, "hazard")
     # 门头下沿警示带
@@ -1862,19 +2253,19 @@ def add_roller_door(d, b_details, b_trim, b_base):
     # 两侧导轨（洞口净宽之外）
     for sign in (-1, 1):
         tc = sign * (hw + 0.155)
-        add_wall_box(b_base, w, s, tc - 0.025, tc + 0.025,
-                     0.078, 0.145, 0.0, 2.0,
-                     collide=True, col_kind="roller_guide")
+        add_wall_bevel_box_col(b_base, w, s, tc - 0.025, tc + 0.025,
+                               0.078, 0.145, 0.0, 2.0,
+                               bev=0.005, col_kind="roller_guide")
     # 装卸口两侧防撞垫
     bw = 0.24 if dw > 1.5 else 0.18
     for sign in (-1, 1):
         tc = sign * (hw + 0.36)
-        add_wall_box(b_base, w, s, tc - bw / 2.0, tc + bw / 2.0,
-                     0.078, 0.225, 0.30, 0.68,
-                     collide=True, col_kind="dock_bumper")
-        add_wall_box(b_trim, w, s, tc - bw / 2.0 - 0.01,
-                     tc + bw / 2.0 + 0.01, 0.078, 0.235,
-                     0.66, 0.70, collide=True, col_kind="dock_bumper")
+        add_wall_bevel_box_col(b_base, w, s, tc - bw / 2.0, tc + bw / 2.0,
+                               0.078, 0.225, 0.30, 0.68,
+                               bev=0.010, col_kind="dock_bumper")
+        add_wall_bevel_box_col(b_trim, w, s, tc - bw / 2.0 - 0.01,
+                               tc + bw / 2.0 + 0.01, 0.078, 0.235,
+                               0.66, 0.70, bev=0.004, col_kind="dock_bumper")
 
 
 def add_door_batch_details(doors, b_details, b_trim, b_accent, b_base):
@@ -2063,9 +2454,9 @@ def add_window_batch_details(windows, wall_signs, segments, existing,
                 pil_places.append({"w": w, "s": s, "tc": tc})
     for p in select_even(pil_places, 8):
         w, s, tc = p["w"], p["s"], p["tc"]
-        add_wall_box(b_trim, w, s, tc - 0.065, tc + 0.065,
-                     0.078, 0.145, 0.18, 2.34,
-                     collide=True, col_kind="pilaster")
+        add_wall_bevel_box_col(b_trim, w, s, tc - 0.065, tc + 0.065,
+                               0.078, 0.145, 0.18, 2.34,
+                               bev=0.006, col_kind="pilaster")
         stats["pilasters"] += 1
 
     # 建筑转角石质隅柱：找彼此垂直且端点相接的外墙
@@ -2100,9 +2491,9 @@ def add_window_batch_details(windows, wall_signs, segments, existing,
         tc = end * (w["L"] / 2.0 - 0.11)
         if existing_blocked(existing, w, s, tc - 0.12, tc + 0.12):
             continue
-        add_wall_box(b_trim, w, s, tc - 0.09, tc + 0.09,
-                     0.078, 0.160, 0.18, 2.40,
-                     collide=True, col_kind="quoin")
+        add_wall_bevel_box_col(b_trim, w, s, tc - 0.09, tc + 0.09,
+                               0.078, 0.160, 0.18, 2.40,
+                               bev=0.008, col_kind="quoin")
         stats["quoins"] += 1
     return stats
 
@@ -2130,10 +2521,10 @@ def add_warehouse_batch_details(segments, windows, existing, base_np, W, H,
             continue
         lamp_pool.append((w, s))
     for w, s in select_even(lamp_pool, 4):
-        add_wall_box(b_base, w, s, -0.07, 0.07, 0.078, 0.12,
-                     2.10, 2.30, collide=True, col_kind="wall_light")
-        add_wall_box(b_base, w, s, -0.09, 0.09, 0.12, 0.235,
-                     2.18, 2.30, collide=True, col_kind="wall_light")
+        add_wall_bevel_box_col(b_base, w, s, -0.07, 0.07, 0.078, 0.12,
+                               2.10, 2.30, bev=0.005, col_kind="wall_light")
+        add_wall_bevel_box_col(b_base, w, s, -0.09, 0.09, 0.12, 0.235,
+                               2.18, 2.30, bev=0.006, col_kind="wall_light")
         add_wall_quad(b_details, w, s, 0.0, 0.13, 2.20, 2.28, 0.237,
                       tile=tile_uv(TILE_RECTS["lamp_lens"]))
         existing.append({"w": w, "s": s, "tc": 0.0, "half": 0.12})
@@ -2150,13 +2541,13 @@ def add_warehouse_batch_details(segments, windows, existing, base_np, W, H,
             continue
         conduit_pool.append((w, s, t0, t1))
     for w, s, t0, t1 in select_even(conduit_pool, 2):
-        add_wall_box(b_base, w, s, t0, t1, 0.078, 0.118,
-                     2.05, 2.10, collide=True, col_kind="conduit")
+        add_wall_bevel_box_col(b_base, w, s, t0, t1, 0.078, 0.118,
+                               2.05, 2.10, bev=0.006, col_kind="conduit")
         for frac in (0.32, 0.68):
             tc = t0 + (t1 - t0) * frac
-            add_wall_box(b_base, w, s, tc - 0.09, tc + 0.09,
-                         0.078, 0.140, 1.98, 2.16,
-                         collide=True, col_kind="junction_box")
+            add_wall_bevel_box_col(b_base, w, s, tc - 0.09, tc + 0.09,
+                                   0.078, 0.140, 1.98, 2.16,
+                                   bev=0.004, col_kind="junction_box")
         stats["conduits"] += 1
 
     # 百叶通风口（放在仓库高窗之间的大空隙）
@@ -2175,9 +2566,10 @@ def add_warehouse_batch_details(segments, windows, existing, base_np, W, H,
             if existing_blocked(existing, w, s,
                                 tc - width / 2.0, tc + width / 2.0, pad=0.04):
                 continue
-            add_wall_box(b_base, w, s, tc - width / 2.0, tc + width / 2.0,
-                         0.078, 0.125, 1.41, 1.81,
-                         collide=True, col_kind="louver_vent")
+            add_wall_bevel_box_col(b_base, w, s, tc - width / 2.0,
+                                   tc + width / 2.0, 0.078, 0.125,
+                                   1.41, 1.81, bev=0.006,
+                                   col_kind="louver_vent")
             add_wall_quad(b_details, w, s, tc, width - 0.05,
                           1.44, 1.78, 0.128,
                           tile=tile_uv(TILE_RECTS["vent"]))
@@ -2242,10 +2634,11 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
 
     for fx, fy, fyaw in ((-20.65, 7.20, 0.0), (-10.75, 7.20, math.pi),
                          (-20.65, 13.40, 0.0), (-10.75, 13.40, math.pi)):
-        add_prism(b_base, fx, fy, 0.0, 0.92, 0.020, 0.014, 6)
-        add_campus_box(b_trim, fx, fy, 0.0, -0.06, 0.06, -0.06, 0.06, 0.0, 0.035)
-        add_campus_box(b_trim, fx, fy, 0.0, -0.025, 0.025,
-                       -0.025, 0.025, 0.92, 0.95)
+        add_cyl_smooth(b_base, fx, fy, 0.0, 0.92, 0.020, 0.014, sides=8)
+        add_campus_bevel_box(b_trim, fx, fy, 0.0, -0.06, 0.06,
+                             -0.06, 0.06, 0.0, 0.035, bev=0.006)
+        add_campus_bevel_box(b_trim, fx, fy, 0.0, -0.025, 0.025,
+                             -0.025, 0.025, 0.92, 0.95, bev=0.004)
         ux, uy = math.cos(fyaw), math.sin(fyaw)
         p0 = (fx, fy, 0.93)
         q1 = campus_point(fx, fy, fyaw, 0.27, 0.0)
@@ -2263,17 +2656,20 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
 
     sx, sy = -14.0, 16.17
     for px in (-0.62, 0.62):
-        add_campus_box(b_trim, sx, sy, 0.0, px - 0.08, px + 0.08,
-                       -0.10, 0.08, 0.0, 0.07)
-        add_campus_box(b_base, sx, sy, 0.0, px - 0.04, px + 0.04,
-                       -0.04, 0.04, 0.07, 1.52)
+        add_campus_bevel_box(b_trim, sx, sy, 0.0, px - 0.08, px + 0.08,
+                             -0.10, 0.08, 0.0, 0.07, bev=0.008)
+        add_campus_bevel_box(b_base, sx, sy, 0.0, px - 0.04, px + 0.04,
+                             -0.04, 0.04, 0.07, 1.52, bev=0.006)
         register_local_collision(sx, sy, 0.0, px - 0.08, px + 0.08,
                                  -0.10, 0.08, 0.0, 0.07, "scoreboard_base")
         register_local_collision(sx, sy, 0.0, px - 0.04, px + 0.04,
                                  -0.04, 0.04, 0.07, 1.52, "scoreboard_post")
-    add_campus_box(b_base, sx, sy, 0.0, -0.78, 0.78, -0.07, 0.0, 1.02, 1.76)
-    add_campus_box(b_accent, sx, sy, 0.0, -0.80, 0.80, -0.078, -0.02, 1.74, 1.79)
-    add_campus_box(b_trim, sx, sy, 0.0, -0.78, 0.78, -0.045, 0.0, 0.99, 1.03)
+    add_campus_bevel_box(b_base, sx, sy, 0.0, -0.78, 0.78, -0.07, 0.0,
+                         1.02, 1.76, bev=0.010)
+    add_campus_bevel_box(b_accent, sx, sy, 0.0, -0.80, 0.80,
+                         -0.078, -0.02, 1.74, 1.79, bev=0.008)
+    add_campus_bevel_box(b_trim, sx, sy, 0.0, -0.78, 0.78, -0.045, 0.0,
+                         0.99, 1.03, bev=0.006)
     pts = ((-0.72, -0.073, 1.08), (0.72, -0.073, 1.08),
            (0.72, -0.073, 1.70), (-0.72, -0.073, 1.70))
     add_campus_quad_plane(b_details, sx, sy, 0.0, pts,
@@ -2284,16 +2680,19 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
 
     # 看台南侧既有长椅遮阳棚（位于两看台间，避开长椅与既有碰撞）
     cx, cy = -16.50, 4.20
-    add_campus_box(b_accent, cx, cy, 0.0, -0.64, 0.64, -0.38, 0.24, 1.56, 1.63)
-    add_campus_box(b_trim, cx, cy, 0.0, -0.66, 0.66, 0.20, 0.25, 1.53, 1.645)
-    add_campus_box(b_trim, cx, cy, 0.0, -0.58, 0.58, -0.32, -0.25, 1.48, 1.56)
+    add_campus_bevel_box(b_accent, cx, cy, 0.0, -0.64, 0.64, -0.38, 0.24,
+                         1.56, 1.63, bev=0.010)
+    add_campus_bevel_box(b_trim, cx, cy, 0.0, -0.66, 0.66, 0.20, 0.25,
+                         1.53, 1.645, bev=0.006)
+    add_campus_bevel_box(b_trim, cx, cy, 0.0, -0.58, 0.58, -0.32, -0.25,
+                         1.48, 1.56, bev=0.006)
     for px in (-0.48, 0.48):
-        add_campus_box(b_base, cx, cy, 0.0, px - 0.028, px + 0.028,
-                       -0.32, -0.25, 0.05, 1.50)
-        add_campus_box(b_trim, cx, cy, 0.0, px - 0.075, px + 0.075,
-                       -0.34, -0.21, 0.0, 0.05)
-        add_campus_box(b_base, cx, cy, 0.0, px - 0.025, px + 0.025,
-                       -0.30, 0.20, 1.48, 1.53)
+        add_campus_bevel_box(b_base, cx, cy, 0.0, px - 0.028, px + 0.028,
+                             -0.32, -0.25, 0.05, 1.50, bev=0.004)
+        add_campus_bevel_box(b_trim, cx, cy, 0.0, px - 0.075, px + 0.075,
+                             -0.34, -0.21, 0.0, 0.05, bev=0.004)
+        add_campus_bevel_box(b_base, cx, cy, 0.0, px - 0.025, px + 0.025,
+                             -0.30, 0.20, 1.48, 1.53, bev=0.004)
         register_local_collision(cx, cy, 0.0, px - 0.075, px + 0.075,
                                  -0.34, -0.21, 0.0, 0.05, "bench_canopy_foot")
         register_local_collision(cx, cy, 0.0, px - 0.028, px + 0.028,
@@ -2304,26 +2703,31 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
 
     # 4) 湖岸：东岸木栈桥（伸入湖面 1.85m）、救生圈架、岸桩、8 株粉/白睡莲
     px0, py0, pyaw = 8.0, 4.25, math.pi
-    add_campus_box(b_base, px0, py0, pyaw, -0.30, 1.85, -0.40, 0.40, 0.02, 0.055)
+    add_campus_bevel_box(b_base, px0, py0, pyaw, -0.30, 1.85, -0.40, 0.40,
+                         0.02, 0.055, bev=0.005)
     for i in range(7):
         xa = -0.28 + i * 0.30
-        add_campus_box(b_trunk, px0, py0, pyaw, xa, xa + 0.28,
-                       -0.44, 0.44, 0.055, 0.13)
+        add_campus_bevel_box(b_trunk, px0, py0, pyaw, xa, xa + 0.28,
+                             -0.44, 0.44, 0.055, 0.13, bev=0.008)
     register_local_collision(px0, py0, pyaw, -0.30, 1.85, -0.44, 0.44,
                              0.02, 0.13, "pier_deck")
     for px in (-0.18, 0.78, 1.74):
         for ly in (-0.38, 0.38):
             wx, wy = campus_point(px0, py0, pyaw, px, ly)
-            add_prism(b_trunk, wx, wy, -0.18, 0.06, 0.060, 0.055, 6)
-            add_prism(b_trunk, wx, wy, 0.05, 0.58, 0.055, 0.048, 6)
-            add_prism(b_trim, wx, wy, 0.58, 0.61, 0.055, 0.045, 6)
+            add_cyl_smooth(b_trunk, wx, wy, -0.18, 0.06, 0.060, 0.055, sides=10)
+            add_cyl_smooth(b_trunk, wx, wy, 0.05, 0.58, 0.055, 0.048, sides=10)
+            add_cyl_smooth(b_trim, wx, wy, 0.58, 0.61, 0.055, 0.045, sides=10)
             register_local_collision(px0, py0, pyaw, px - 0.055, px + 0.055,
                                      ly - 0.055, ly + 0.055, 0.05, 0.61,
                                      "pier_post")
-    add_campus_box(b_trunk, px0, py0, pyaw, -0.20, 1.74, -0.44, -0.395, 0.46, 0.54)
-    add_campus_box(b_trunk, px0, py0, pyaw, -0.20, 1.74, 0.395, 0.44, 0.46, 0.54)
-    add_campus_box(b_trunk, px0, py0, pyaw, 1.70, 1.755, -0.44, 0.44, 0.46, 0.54)
-    add_campus_box(b_trim, px0, py0, pyaw, -0.45, -0.30, -0.28, 0.28, 0.0, 0.075)
+    add_campus_bevel_box(b_trunk, px0, py0, pyaw, -0.20, 1.74, -0.44,
+                         -0.395, 0.46, 0.54, bev=0.006)
+    add_campus_bevel_box(b_trunk, px0, py0, pyaw, -0.20, 1.74, 0.395,
+                         0.44, 0.46, 0.54, bev=0.006)
+    add_campus_bevel_box(b_trunk, px0, py0, pyaw, 1.70, 1.755, -0.44,
+                         0.44, 0.46, 0.54, bev=0.006)
+    add_campus_bevel_box(b_trim, px0, py0, pyaw, -0.45, -0.30, -0.28,
+                         0.28, 0.0, 0.075, bev=0.008)
     register_local_collision(px0, py0, pyaw, -0.20, 1.74, -0.44, -0.395,
                              0.46, 0.54, "pier_rail")
     register_local_collision(px0, py0, pyaw, -0.20, 1.74, 0.395, 0.44,
@@ -2384,8 +2788,8 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
     stats["lifebuoy"] += 1
 
     for bx, by in ((8.40, 3.85), (8.40, 4.65)):
-        add_prism(b_trunk, bx, by, 0.0, 0.42, 0.062, 0.052, 7)
-        add_prism(b_trim, bx, by, 0.42, 0.46, 0.066, 0.055, 7)
+        add_cyl_smooth(b_trunk, bx, by, 0.0, 0.42, 0.062, 0.052, sides=12)
+        add_cyl_smooth(b_trim, bx, by, 0.42, 0.46, 0.066, 0.055, sides=12)
         register_local_collision(bx, by, 0.0, -0.07, 0.07, -0.07, 0.07,
                                  0.0, 0.46, "shore_bollard")
         stats["bollards"] += 1
@@ -2422,11 +2826,10 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
     for wx, wy, yaw_deg in ((16.0, -2.0, 10.0), (-2.35, 8.25, -20.0),
                             (5.65, -9.65, 150.0)):
         yaw = math.radians(yaw_deg)
-        add_campus_box(b_trim, wx, wy, yaw, -0.09, 0.09, -0.09, 0.09, 0.0, 0.07)
-        add_campus_box(b_base, wx, wy, yaw, -0.028, 0.028, -0.028, 0.028,
-                       0.07, 1.12)
-        add_campus_box(b_accent, wx, wy, yaw, -0.045, 0.045, -0.045, 0.045,
-                       1.12, 1.19)
+        add_campus_bevel_box(b_trim, wx, wy, yaw, -0.09, 0.09, -0.09, 0.09,
+                             0.0, 0.07, bev=0.010)
+        add_cyl_smooth(b_base, wx, wy, 0.07, 1.12, 0.028, 0.028, sides=10)
+        add_cyl_smooth(b_accent, wx, wy, 1.12, 1.19, 0.045, 0.045, sides=10)
         register_local_collision(wx, wy, yaw, -0.09, 0.09, -0.09, 0.09,
                                  0.0, 0.07, "wayfind_base")
         register_local_collision(wx, wy, yaw, -0.03, 0.03, -0.03, 0.03,
@@ -2439,8 +2842,9 @@ def add_batch2_details(b_details, b_trim, b_base, b_accent, b_trunk):
             half = (r1 - r0) / 2.0
             cz = campus_point(wx, wy, ang, (r0 + r1) / 2.0, 0.0)
             bx, by = cz
-            add_campus_box(b_accent, bx, by, ang, -half, half,
-                           -0.012, 0.012, zc - 0.0775, zc + 0.0775)
+            add_campus_bevel_box(b_accent, bx, by, ang, -half, half,
+                                 -0.012, 0.012, zc - 0.0775, zc + 0.0775,
+                                 bev=0.004)
             for side in (-1, 1):
                 pts = ((-half * 0.94, side * 0.0135, zc - 0.070),
                        (half * 0.94, side * 0.0135, zc - 0.070),
@@ -2476,14 +2880,20 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
     }
 
     def add_table(cx, cy, yaw, w, d, kind="table"):
-        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
-                       -d / 2.0, d / 2.0, 0.575, 0.62)
-        add_campus_box(b_trim, cx, cy, yaw, -w / 2.0 + 0.05, w / 2.0 - 0.05,
-                       -d / 2.0 + 0.04, d / 2.0 - 0.04, 0.52, 0.575)
+        add_campus_bevel_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                             -d / 2.0, d / 2.0, 0.575, 0.62, bev=0.010)
+        add_campus_bevel_box(b_trim, cx, cy, yaw, -w / 2.0 + 0.05,
+                             w / 2.0 - 0.05, -d / 2.0 + 0.04,
+                             d / 2.0 - 0.04, 0.52, 0.575, bev=0.004)
         for px in (-w / 2.0 + 0.07, w / 2.0 - 0.07):
             for py in (-d / 2.0 + 0.06, d / 2.0 - 0.06):
-                add_campus_box(b_base, cx, cy, yaw, px - 0.025, px + 0.025,
-                               py - 0.025, py + 0.025, 0.0, 0.52)
+                add_campus_bevel_box(b_base, cx, cy, yaw, px - 0.025,
+                                     px + 0.025, py - 0.025, py + 0.025,
+                                     0.0, 0.52, bev=0.004)
+        for py in (-d / 2.0 + 0.06, d / 2.0 - 0.06):
+            add_campus_bevel_box(b_base, cx, cy, yaw, -w / 2.0 + 0.11,
+                                 w / 2.0 - 0.11, py - 0.016, py + 0.016,
+                                 0.14, 0.18, bev=0.003)
         register_local_collision(cx, cy, yaw, -w / 2.0, w / 2.0,
                                  -d / 2.0, d / 2.0, 0.0, 0.62, kind)
         stats["tables"] += 1
@@ -2491,38 +2901,43 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
     def add_chair(cx, cy, yaw, back=b_accent):
         for px in (-0.14, 0.14):
             for py in (-0.13, 0.13):
-                add_campus_box(b_base, cx, cy, yaw, px - 0.017, px + 0.017,
-                               py - 0.017, py + 0.017, 0.0, 0.31)
-        add_campus_box(b_trunk, cx, cy, yaw, -0.17, 0.17, -0.16, 0.16,
-                       0.31, 0.35)
-        add_campus_box(back, cx, cy, yaw, -0.16, 0.16, 0.13, 0.17,
-                       0.35, 0.65)
+                add_campus_bevel_box(b_base, cx, cy, yaw, px - 0.017,
+                                     px + 0.017, py - 0.017, py + 0.017,
+                                     0.0, 0.31, bev=0.004)
+        for px in (-0.14, 0.14):
+            add_campus_bevel_box(b_base, cx, cy, yaw, px - 0.013,
+                                 px + 0.013, -0.11, 0.11, 0.12, 0.15,
+                                 bev=0.003)
+        add_campus_bevel_box(b_trunk, cx, cy, yaw, -0.17, 0.17, -0.16,
+                             0.16, 0.31, 0.35, bev=0.008)
+        add_campus_bevel_box(back, cx, cy, yaw, -0.16, 0.16, 0.13, 0.17,
+                             0.35, 0.65, bev=0.008)
         register_local_collision(cx, cy, yaw, -0.18, 0.18, -0.17, 0.18,
                                  0.0, 0.65, "chair")
         stats["chairs"] += 1
 
     def add_stool(cx, cy):
-        add_campus_box(b_base, cx, cy, 0.0, -0.13, 0.13, -0.13, 0.13, 0.0, 0.03)
-        add_campus_box(b_base, cx, cy, 0.0, -0.03, 0.03, -0.03, 0.03,
-                       0.03, 0.40)
-        add_campus_box(b_trunk, cx, cy, 0.0, -0.14, 0.14, -0.14, 0.14,
-                       0.40, 0.445)
-        add_campus_box(b_accent, cx, cy, 0.0, -0.12, 0.12, -0.12, 0.12,
-                       0.445, 0.46)
+        add_cyl_smooth(b_base, cx, cy, 0.0, 0.032, 0.16, 0.15, sides=16)
+        add_cyl_smooth(b_base, cx, cy, 0.032, 0.40, 0.036, 0.028,
+                       sides=12, caps=False)
+        add_cyl_smooth(b_trunk, cx, cy, 0.40, 0.445, 0.15, 0.15, sides=18)
+        add_cyl_smooth(b_accent, cx, cy, 0.445, 0.46, 0.13, 0.13, sides=18)
         register_local_collision(cx, cy, 0.0, -0.15, 0.15, -0.15, 0.15,
                                  0.0, 0.46, "stool")
         stats["stools"] += 1
 
     def add_bookshelf(cx, cy, yaw, w=1.0, d=0.32, h=1.28):
         for px in (-w / 2.0 + 0.025, w / 2.0 - 0.025):
-            add_campus_box(b_trunk, cx, cy, yaw, px - 0.025, px + 0.025,
-                           -d / 2.0, d / 2.0, 0.0, h)
-        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
-                       -d / 2.0, d / 2.0, 0.0, 0.04)
-        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
-                       -d / 2.0, d / 2.0, h - 0.04, h)
-        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
-                       d / 2.0 - 0.025, d / 2.0, 0.04, h - 0.04)
+            add_campus_bevel_box(b_trunk, cx, cy, yaw, px - 0.025,
+                                 px + 0.025, -d / 2.0, d / 2.0, 0.0, h,
+                                 bev=0.004)
+        add_campus_bevel_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                             -d / 2.0, d / 2.0, 0.0, 0.04, bev=0.005)
+        add_campus_bevel_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                             -d / 2.0, d / 2.0, h - 0.04, h, bev=0.005)
+        add_campus_bevel_box(b_trunk, cx, cy, yaw, -w / 2.0, w / 2.0,
+                             d / 2.0 - 0.025, d / 2.0, 0.04, h - 0.04,
+                             bev=0.004)
         pts = ((-w / 2.0 + 0.06, d / 2.0 - 0.075, 0.06),
                (w / 2.0 - 0.06, d / 2.0 - 0.075, 0.06),
                (w / 2.0 - 0.06, d / 2.0 - 0.075, h - 0.05),
@@ -2530,26 +2945,33 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
         add_campus_quad_plane(b_details, cx, cy, yaw, pts,
                               (0.0, -1.0, 0.0), "books")
         for zs in tuple(0.06 + (h - 0.11) * f for f in (0.25, 0.50, 0.75)):
-            add_campus_box(b_trim, cx, cy, yaw, -w / 2.0 + 0.03, w / 2.0 - 0.03,
-                           -d / 2.0 + 0.015, d / 2.0 - 0.03,
-                           zs - 0.02, zs + 0.02)
+            add_campus_bevel_box(b_trim, cx, cy, yaw, -w / 2.0 + 0.03,
+                                 w / 2.0 - 0.03, -d / 2.0 + 0.015,
+                                 d / 2.0 - 0.03, zs - 0.02, zs + 0.02,
+                                 bev=0.003)
         register_local_collision(cx, cy, yaw, -w / 2.0, w / 2.0,
                                  -d / 2.0, d / 2.0, 0.0, h, "bookshelf")
         stats["bookshelves"] += 1
 
     def add_cabinet(cx, cy, yaw, w=0.9, d=0.35, h=0.95):
-        add_campus_box(b_base, cx, cy, yaw, -w / 2.0, w / 2.0,
-                       -d / 2.0, d / 2.0, 0.0, 0.06)
-        add_campus_box(b_trim, cx, cy, yaw, -w / 2.0, w / 2.0,
-                       -d / 2.0, d / 2.0, 0.06, h)
-        add_campus_box(b_trunk, cx, cy, yaw, -w / 2.0 - 0.015, w / 2.0 + 0.015,
-                       -d / 2.0 - 0.015, d / 2.0 + 0.015, h, h + 0.035)
-        add_campus_box(b_base, cx, cy, yaw, -0.006, 0.006,
-                       -d / 2.0 - 0.008, -d / 2.0, 0.10, h - 0.03)
+        add_campus_bevel_box(b_base, cx, cy, yaw, -w / 2.0, w / 2.0,
+                             -d / 2.0, d / 2.0, 0.0, 0.06, bev=0.004)
+        add_campus_bevel_box(b_trim, cx, cy, yaw, -w / 2.0, w / 2.0,
+                             -d / 2.0, d / 2.0, 0.06, h, bev=0.006)
+        add_campus_bevel_box(b_trunk, cx, cy, yaw, -w / 2.0 - 0.015,
+                             w / 2.0 + 0.015, -d / 2.0 - 0.015,
+                             d / 2.0 + 0.015, h, h + 0.035, bev=0.005)
+        for dx0, dx1 in ((-w / 2.0 + 0.012, -0.006), (0.006, w / 2.0 - 0.012)):
+            add_campus_bevel_box(b_trim, cx, cy, yaw, dx0, dx1,
+                                 -d / 2.0 - 0.010, -d / 2.0 - 0.001,
+                                 0.085, h - 0.015, bev=0.004)
+        add_campus_bevel_box(b_base, cx, cy, yaw, -0.006, 0.006,
+                             -d / 2.0 - 0.0095, -d / 2.0 - 0.006,
+                             0.085, h - 0.015, bev=0.001)
         for px in (-0.09, 0.09):
-            add_campus_box(b_base, cx, cy, yaw, px - 0.015, px + 0.015,
-                           -d / 2.0 - 0.025, -d / 2.0 - 0.004,
-                           0.48, 0.54)
+            add_campus_bevel_box(b_base, cx, cy, yaw, px - 0.012, px + 0.012,
+                                 -d / 2.0 - 0.032, -d / 2.0 - 0.010,
+                                 0.48, 0.54, bev=0.003)
         register_local_collision(cx, cy, yaw, -w / 2.0, w / 2.0,
                                  -d / 2.0, d / 2.0, 0.0, h + 0.035, "cabinet")
         stats["cabinets"] += 1
@@ -2586,20 +3008,20 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
     # 5) 仓库陈设：装卸门西侧暂存区内的手动托盘车、木箱堆、壁挂灭火器柜
     px, py, pyaw = -19.65, -13.55, 0.0
     for ly0, ly1 in ((-0.17, -0.08), (0.08, 0.17)):
-        add_campus_box(b_base, px, py, pyaw, -0.28, 1.06, ly0, ly1,
-                       0.055, 0.115)
-        add_campus_box(b_trim, px, py, pyaw, 1.06, 1.10, ly0, ly1,
-                       0.055, 0.115)
+        add_campus_bevel_box(b_base, px, py, pyaw, -0.28, 1.06, ly0, ly1,
+                             0.055, 0.115, bev=0.006)
+        add_campus_bevel_box(b_trim, px, py, pyaw, 1.06, 1.10, ly0, ly1,
+                             0.055, 0.115, bev=0.004)
     for rx, ry in ((-0.12, -0.12), (-0.12, 0.12),
                    (0.88, -0.12), (0.88, 0.12)):
-        add_campus_box(b_trunk, px, py, pyaw, rx - 0.045, rx + 0.045,
-                       ry - 0.045, ry + 0.045, 0.0, 0.06)
-    add_campus_box(b_trim, px, py, pyaw, -0.42, -0.20, -0.11, 0.11,
-                   0.04, 0.30)
-    add_campus_box(b_base, px, py, pyaw, -0.40, -0.34, -0.025, 0.025,
-                   0.24, 1.10)
-    add_campus_box(b_accent, px, py, pyaw, -0.45, -0.29, -0.18, 0.18,
-                   1.08, 1.14)
+        add_cyl_smooth_y(b_trunk, px, py, pyaw, rx, ry - 0.030,
+                         ry + 0.030, 0.032, 0.032, sides=10)
+    add_campus_bevel_box(b_trim, px, py, pyaw, -0.42, -0.20, -0.11, 0.11,
+                         0.04, 0.30, bev=0.010)
+    add_campus_bevel_box(b_base, px, py, pyaw, -0.40, -0.34, -0.025, 0.025,
+                         0.24, 1.10, bev=0.006)
+    add_campus_bevel_box(b_accent, px, py, pyaw, -0.45, -0.29, -0.18, 0.18,
+                         1.08, 1.14, bev=0.008)
     register_local_collision(px, py, pyaw, -0.45, 1.10, -0.22, 0.22,
                              0.0, 1.14, "pallet_truck")
     stats["pallet_truck"] += 1
@@ -2609,14 +3031,16 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
             (-0.34, 0.34, -0.26, 0.26, 0.0, 0.42),
             (-0.30, 0.28, -0.24, 0.22, 0.42, 0.80),
             (-0.18, 0.24, -0.20, 0.16, 0.80, 1.06)):
-        add_campus_box(b_trunk, cx, cy, cyaw, lx0, lx1, ly0, ly1, z0, z1)
+        add_campus_bevel_box(b_trunk, cx, cy, cyaw, lx0, lx1, ly0, ly1,
+                             z0, z1, bev=0.010)
         zm = (z0 + z1) / 2.0
-        add_campus_box(b_base, cx, cy, cyaw, lx0 - 0.008, lx1 + 0.008,
-                       ly0 - 0.008, ly1 + 0.008, zm - 0.028, zm + 0.028)
+        add_campus_bevel_box(b_base, cx, cy, cyaw, lx0 - 0.008, lx1 + 0.008,
+                             ly0 - 0.008, ly1 + 0.008,
+                             zm - 0.028, zm + 0.028, bev=0.003)
         for px in (lx0, lx1):
             for py in (ly0, ly1):
-                add_campus_box(b_trim, cx, cy, cyaw, px - 0.020, px + 0.020,
-                               py - 0.020, py + 0.020, z0, z1)
+                add_campus_box(b_trim, cx, cy, cyaw, px - 0.020,
+                               px + 0.020, py - 0.020, py + 0.020, z0, z1)
     register_local_collision(cx, cy, cyaw, -0.36, 0.36, -0.28, 0.28,
                              0.0, 1.06, "crate_stack")
     stats["crate_stacks"] += 1
@@ -2638,13 +3062,17 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
     if fire_wall is not None:
         s = 1
         tc = 0.0
-        add_wall_box(b_base, fire_wall, s, tc - 0.19, tc + 0.19,
-                     0.078, 0.20, 0.98, 1.44,
-                     collide=True, col_kind="fire_cabinet")
-        add_wall_box(b_trim, fire_wall, s, tc - 0.21, tc + 0.21,
-                     0.074, 0.205, 0.94, 0.98)
-        add_wall_box(b_trim, fire_wall, s, tc - 0.21, tc + 0.21,
-                     0.074, 0.205, 1.44, 1.48)
+        add_wall_bevel_box_col(b_base, fire_wall, s, tc - 0.19, tc + 0.19,
+                               0.078, 0.20, 0.98, 1.44,
+                               bev=0.008, col_kind="fire_cabinet")
+        add_wall_bevel_box(b_trim, fire_wall, s, tc - 0.21, tc + 0.21,
+                           0.074, 0.205, 0.94, 0.98, bev=0.006)
+        add_wall_bevel_box(b_trim, fire_wall, s, tc - 0.21, tc + 0.21,
+                           0.074, 0.205, 1.44, 1.48, bev=0.006)
+        for hz in (1.05, 1.37):
+            add_wall_bevel_box(b_trim, fire_wall, s, tc + 0.155, tc + 0.185,
+                               0.198, 0.214, hz - 0.035, hz + 0.035,
+                               bev=0.003)
         add_wall_quad(b_details, fire_wall, s, tc, 0.34, 1.01, 1.41, 0.203,
                       tile=tile_uv(TILE_RECTS["fire_cab"]))
         stats["fire_cabinets"] += 1
@@ -2662,12 +3090,18 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
 
     # 7) 室内设施：C 栋门厅自动售货机；看台旁分类垃圾桶
     vx, vy, vyaw = 18.15, 0.655, math.pi
-    add_campus_box(b_trim, vx, vy, vyaw, -0.32, 0.32, -0.23, 0.23, 0.0, 0.08)
-    add_campus_box(b_base, vx, vy, vyaw, -0.31, 0.31, -0.22, 0.22, 0.08, 1.00)
-    add_campus_box(b_accent, vx, vy, vyaw, -0.32, 0.32, -0.23, 0.23,
-                   1.00, 1.06)
-    add_campus_box(b_base, vx, vy, vyaw, -0.29, 0.29, -0.228, -0.22,
-                   0.10, 0.94)
+    add_campus_bevel_box(b_trim, vx, vy, vyaw, -0.32, 0.32, -0.23, 0.23,
+                         0.0, 0.08, bev=0.006)
+    add_campus_bevel_box(b_base, vx, vy, vyaw, -0.31, 0.31, -0.22, 0.22,
+                         0.08, 1.00, bev=0.010)
+    add_campus_bevel_box(b_accent, vx, vy, vyaw, -0.32, 0.32, -0.23, 0.23,
+                         1.00, 1.06, bev=0.008)
+    add_campus_bevel_box(b_base, vx, vy, vyaw, -0.29, 0.29, -0.229, -0.22,
+                         0.10, 0.94, bev=0.004)
+    for sx in (-1, 1):
+        add_campus_bevel_box(b_trim, vx, vy, vyaw,
+                             sx * 0.292, sx * 0.312, -0.242, -0.229,
+                             0.09, 0.97, bev=0.003)
     pts = ((-0.27, -0.230, 0.12), (0.27, -0.230, 0.12),
            (0.27, -0.230, 0.92), (-0.27, -0.230, 0.92))
     add_campus_quad_plane(b_details, vx, vy, vyaw, pts,
@@ -2677,17 +3111,18 @@ def add_batch3_details(segments, base_np, W, H, b_details, b_trim, b_base,
     stats["vending"] += 1
 
     bx, by, byaw = -15.35, 4.15, 0.0
-    add_campus_box(b_base, bx, by, byaw, -0.23, 0.23, -0.15, 0.15, 0.0, 0.48)
-    add_campus_box(b_trim, bx, by, byaw, -0.245, 0.245, -0.165, 0.165,
-                   0.48, 0.54)
-    add_campus_box(b_accent, bx, by, byaw, -0.22, -0.01, -0.13, 0.13,
-                   0.54, 0.57)
-    add_campus_box(b_base, bx, by, byaw, 0.01, 0.22, -0.13, 0.13,
-                   0.54, 0.565)
-    add_campus_box(b_accent, bx, by, byaw, -0.19, -0.03, -0.158, -0.148,
-                   0.20, 0.40)
-    add_campus_box(b_trim, bx, by, byaw, 0.03, 0.19, -0.158, -0.148,
-                   0.20, 0.40)
+    add_campus_bevel_box(b_base, bx, by, byaw, -0.23, 0.23, -0.15, 0.15,
+                         0.0, 0.48, bev=0.010)
+    add_campus_bevel_box(b_trim, bx, by, byaw, -0.245, 0.245, -0.165, 0.165,
+                         0.48, 0.54, bev=0.006)
+    add_campus_bevel_box(b_accent, bx, by, byaw, -0.22, -0.01, -0.13, 0.13,
+                         0.54, 0.57, bev=0.006)
+    add_campus_bevel_box(b_base, bx, by, byaw, 0.01, 0.22, -0.13, 0.13,
+                         0.54, 0.565, bev=0.006)
+    add_campus_bevel_box(b_accent, bx, by, byaw, -0.19, -0.03, -0.159,
+                         -0.148, 0.20, 0.40, bev=0.003)
+    add_campus_bevel_box(b_trim, bx, by, byaw, 0.03, 0.19, -0.159, -0.148,
+                         0.20, 0.40, bev=0.003)
     register_local_collision(bx, by, byaw, -0.25, 0.25, -0.17, 0.17,
                              0.0, 0.57, "waste_bin")
     stats["waste_bins"] += 1
@@ -2722,12 +3157,24 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
                        stat_key, kind, frame_margin=0.035, thick=0.032):
         w = get_wall(wid)
         tc = wall_tc(w, wx, wy)
-        add_wall_box(frame_b, w, s, tc - width / 2.0 - frame_margin,
-                     tc + width / 2.0 + frame_margin, 0.078, 0.078 + thick,
-                     z0 - frame_margin, z1 + frame_margin,
-                     collide=True, col_kind=kind)
-        add_wall_quad(b_details, w, s, tc, width, z0, z1, 0.081 + thick,
-                      tile=tile_uv(TILE_RECTS[tile]))
+        t_out0, t_out1 = tc - width / 2.0 - frame_margin, tc + width / 2.0 + frame_margin
+        t_in0, t_in1 = tc - width / 2.0, tc + width / 2.0
+        z_out0, z_out1 = z0 - frame_margin, z1 + frame_margin
+        n0, n1 = 0.078, 0.078 + thick
+        register_wall_collision(w, s, t_out0, t_out1, n0, n1,
+                                z_out0, z_out1, kind)
+        rail_bev = min(0.004, frame_margin * 0.25, thick * 0.22)
+        add_wall_bevel_box(frame_b, w, s, t_out0, t_out1, n0, n1,
+                           z1, z_out1, bev=rail_bev)
+        add_wall_bevel_box(frame_b, w, s, t_out0, t_out1, n0, n1,
+                           z_out0, z0, bev=rail_bev)
+        add_wall_bevel_box(frame_b, w, s, t_out0, t_in0, n0, n1,
+                           z0, z1, bev=rail_bev)
+        add_wall_bevel_box(frame_b, w, s, t_in1, t_out1, n0, n1,
+                           z0, z1, bev=rail_bev)
+        recess = max(0.004, thick * 0.34)
+        add_wall_quad(b_details, w, s, tc, width, z0, z1,
+                      n1 - recess, tile=tile_uv(TILE_RECTS[tile]))
         stats[stat_key] += 1
         return w, tc
 
@@ -2763,15 +3210,19 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
 
     # 2) 室内绿植、饮水机、演讲台、实验/办公桌面设备
     def add_indoor_plant(cx, cy, seed=9101):
-        add_prism(b_trunk, cx, cy, 0.0, 0.28, 0.12, 0.17, 10)
-        add_prism(b_trim, cx, cy, 0.26, 0.31, 0.18, 0.18, 10)
-        add_prism(b_base, cx, cy, 0.30, 0.325, 0.155, 0.155, 10)
-        add_prism(b_trunk, cx, cy, 0.31, 0.62, 0.022, 0.018, 6)
-        add_ico(b_mid, cx, cy, 0.72, 0.20, 0.18, 0.20, seed, jitter=0.10)
-        add_ico(b_dark, cx + 0.07, cy - 0.04, 0.88, 0.15, 0.14, 0.16,
-                seed + 1, jitter=0.10)
-        add_ico(b_mid, cx - 0.07, cy + 0.05, 0.62, 0.14, 0.13, 0.14,
-                seed + 2, jitter=0.10)
+        add_cyl_smooth(b_trunk, cx, cy, 0.0, 0.27, 0.115, 0.165, sides=16)
+        add_cyl_smooth(b_trim, cx, cy, 0.255, 0.30, 0.176, 0.176, sides=16)
+        add_cyl_smooth(b_base, cx, cy, 0.295, 0.32, 0.155, 0.155, sides=16)
+        add_cyl_smooth(b_trunk, cx, cy, 0.31, 0.62, 0.022, 0.016,
+                       sides=10, caps=False)
+        add_ico(b_mid, cx, cy, 0.72, 0.19, 0.17, 0.19, seed,
+                jitter=0.09, smooth=True)
+        add_ico(b_dark, cx + 0.05, cy - 0.04, 0.87, 0.15, 0.14, 0.15,
+                seed + 1, jitter=0.10, smooth=True)
+        add_ico(b_mid, cx - 0.07, cy + 0.04, 0.62, 0.13, 0.12, 0.13,
+                seed + 2, jitter=0.09, smooth=True)
+        add_ico(b_dark, cx + 0.02, cy + 0.08, 0.80, 0.12, 0.11, 0.12,
+                seed + 3, jitter=0.10, smooth=True)
         register_local_collision(cx, cy, 0.0, -0.21, 0.21, -0.21, 0.21,
                                  0.0, 1.04, "indoor_plant")
         stats["indoor_plants"] += 1
@@ -2780,46 +3231,52 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
     add_indoor_plant(9.60, -14.42, 9111)
 
     wd_x, wd_y, wd_yaw = 17.10, 10.06, 0.0
-    add_campus_box(b_trim, wd_x, wd_y, wd_yaw, -0.19, 0.19, -0.19, 0.19,
-                   0.0, 0.92)
-    add_campus_box(b_trim, wd_x, wd_y, wd_yaw, -0.20, 0.20, -0.20, 0.20,
-                   0.92, 0.97)
-    add_campus_box(b_base, wd_x, wd_y, wd_yaw, -0.17, 0.17, -0.198, -0.185,
-                   0.12, 0.88)
-    add_campus_box(b_accent, wd_x, wd_y, wd_yaw, -0.12, 0.12, -0.203, -0.192,
-                   0.64, 0.80)
+    add_campus_bevel_box(b_trim, wd_x, wd_y, wd_yaw, -0.19, 0.19, -0.19,
+                         0.19, 0.0, 0.92, bev=0.008)
+    add_campus_bevel_box(b_trim, wd_x, wd_y, wd_yaw, -0.20, 0.20, -0.20,
+                         0.20, 0.92, 0.97, bev=0.005)
+    add_campus_bevel_box(b_base, wd_x, wd_y, wd_yaw, -0.17, 0.17, -0.198,
+                         -0.185, 0.12, 0.88, bev=0.004)
+    add_campus_bevel_box(b_accent, wd_x, wd_y, wd_yaw, -0.12, 0.12, -0.203,
+                         -0.192, 0.64, 0.80, bev=0.002)
     for tx in (-0.075, 0.075):
-        add_campus_box(b_base, wd_x, wd_y, wd_yaw, tx - 0.025, tx + 0.025,
-                       -0.225, -0.195, 0.45, 0.50)
-    add_campus_box(b_base, wd_x, wd_y, wd_yaw, -0.13, 0.13, -0.238, -0.19,
-                   0.26, 0.29)
-    add_prism(b_accent, wd_x, wd_y, 0.97, 1.22, 0.11, 0.135, 10)
-    add_prism(b_accent, wd_x, wd_y, 1.22, 1.34, 0.135, 0.08, 10)
-    add_prism(b_trim, wd_x, wd_y, 0.97, 1.005, 0.145, 0.145, 10)
-    add_prism(b_base, wd_x, wd_y, 1.34, 1.36, 0.055, 0.055, 8)
+        add_campus_bevel_box(b_base, wd_x, wd_y, wd_yaw, tx - 0.025,
+                             tx + 0.025, -0.225, -0.195, 0.45, 0.50,
+                             bev=0.004)
+    add_campus_bevel_box(b_base, wd_x, wd_y, wd_yaw, -0.13, 0.13, -0.238,
+                         -0.19, 0.26, 0.29, bev=0.004)
+    add_cyl_smooth(b_accent, wd_x, wd_y, 0.97, 1.22, 0.112, 0.138, sides=16)
+    add_cyl_smooth(b_accent, wd_x, wd_y, 1.22, 1.34, 0.138, 0.080, sides=16)
+    for rz in (1.055, 1.145):
+        add_cyl_smooth(b_accent, wd_x, wd_y, rz, rz + 0.016, 0.142, 0.142,
+                       sides=16, caps=False)
+    add_cyl_smooth(b_trim, wd_x, wd_y, 0.97, 1.005, 0.146, 0.146, sides=16)
+    add_cyl_smooth(b_base, wd_x, wd_y, 1.34, 1.365, 0.057, 0.057, sides=12)
     register_local_collision(wd_x, wd_y, wd_yaw, -0.21, 0.21, -0.21, 0.21,
                              0.0, 1.36, "water_dispenser")
     stats["water_dispensers"] += 1
 
     pd_x, pd_y, pd_yaw = 8.85, -12.25, -math.pi / 2.0
-    add_campus_box(b_base, pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.26, 0.26,
-                   0.0, 0.08)
-    add_campus_box(b_trunk, pd_x, pd_y, pd_yaw, -0.30, 0.30, -0.22, 0.22,
-                   0.08, 0.98)
-    add_campus_box(b_trim, pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.27, 0.24,
-                   0.98, 1.05)
-    add_campus_box(b_accent, pd_x, pd_y, pd_yaw, -0.22, 0.22, -0.226, -0.219,
-                   0.55, 0.78)
+    add_campus_bevel_box(b_base, pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.26,
+                         0.26, 0.0, 0.08, bev=0.008)
+    add_campus_bevel_box(b_trunk, pd_x, pd_y, pd_yaw, -0.30, 0.30, -0.22,
+                         0.22, 0.08, 0.98, bev=0.012)
+    add_campus_bevel_box(b_trim, pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.27,
+                         0.24, 0.98, 1.05, bev=0.007)
+    add_campus_bevel_box(b_accent, pd_x, pd_y, pd_yaw, -0.22, 0.22, -0.232,
+                         -0.219, 0.55, 0.78, bev=0.004)
     register_local_collision(pd_x, pd_y, pd_yaw, -0.34, 0.34, -0.27, 0.27,
                              0.0, 1.05, "podium")
     stats["podiums"] += 1
 
     # A 会议室桌面：笔记本电脑、笔记本/文件与笔
     ax, ay, az = 15.30, 13.35, 0.62
-    add_campus_box(b_base, ax, ay, 0.0, 0.02, 0.36, -0.11, 0.11,
-                   az, az + 0.022)
-    add_campus_box(b_base, ax, ay, 0.0, 0.03, 0.35, 0.085, 0.105,
-                   az + 0.022, az + 0.25)
+    add_campus_bevel_box(b_base, ax, ay, 0.0, 0.02, 0.36, -0.11, 0.11,
+                         az, az + 0.022, bev=0.004)
+    add_campus_bevel_box(b_base, ax, ay, 0.0, 0.03, 0.35, 0.085, 0.105,
+                         az + 0.022, az + 0.25, bev=0.004)
+    add_campus_bevel_box(b_trim, ax, ay, 0.0, 0.05, 0.33, 0.078, 0.088,
+                         az + 0.010, az + 0.026, bev=0.002)
     add_campus_quad_plane(b_details, ax, ay, 0.0,
                           ((0.04, 0.083, az + 0.04),
                            (0.34, 0.083, az + 0.04),
@@ -2829,20 +3286,25 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
     register_local_collision(ax, ay, 0.0, 0.02, 0.36, -0.12, 0.12,
                              az, az + 0.25, "laptop")
     stats["laptops"] += 1
-    add_campus_box(b_accent, ax, ay, 0.0, -0.46, -0.20, 0.01, 0.19,
-                   az, az + 0.012)
-    add_campus_box(b_trim, ax, ay, 0.0, -0.45, -0.21, 0.02, 0.18,
-                   az + 0.012, az + 0.020)
-    add_campus_box(b_base, ax, ay, 0.0, -0.40, -0.15, 0.06, 0.10,
-                   az + 0.020, az + 0.030)
+    add_campus_bevel_box(b_accent, ax, ay, 0.0, -0.46, -0.20, 0.01, 0.19,
+                         az, az + 0.012, bev=0.002)
+    add_campus_bevel_box(b_trim, ax, ay, 0.0, -0.45, -0.21, 0.02, 0.18,
+                         az + 0.012, az + 0.020, bev=0.002)
+    add_campus_bevel_box(b_base, ax, ay, 0.0, -0.40, -0.15, 0.06, 0.10,
+                         az + 0.020, az + 0.030, bev=0.002)
 
     def add_desk_monitor(cx, cy, yaw, lx, ly, z, w, h, kind):
-        add_campus_box(b_base, cx, cy, yaw, lx - w * 0.40, lx + w * 0.40,
-                       ly - 0.055, ly + 0.055, z, z + 0.02)
-        add_campus_box(b_base, cx, cy, yaw, lx - 0.035, lx + 0.035,
-                       ly - 0.01, ly + 0.035, z + 0.02, z + 0.075)
-        add_campus_box(b_base, cx, cy, yaw, lx - w * 0.5, lx + w * 0.5,
-                       ly - 0.02, ly + 0.03, z + 0.065, z + 0.065 + h)
+        add_campus_bevel_box(b_base, cx, cy, yaw, lx - w * 0.40, lx + w * 0.40,
+                             ly - 0.055, ly + 0.055, z, z + 0.02, bev=0.006)
+        add_campus_bevel_box(b_base, cx, cy, yaw, lx - 0.035, lx + 0.035,
+                             ly - 0.01, ly + 0.035, z + 0.02, z + 0.075,
+                             bev=0.004)
+        add_campus_bevel_box(b_base, cx, cy, yaw, lx - w * 0.5, lx + w * 0.5,
+                             ly - 0.02, ly + 0.03, z + 0.065,
+                             z + 0.065 + h, bev=0.006)
+        add_campus_bevel_box(b_base, cx, cy, yaw, lx - w * 0.34, lx + w * 0.34,
+                             ly + 0.028, ly + 0.042, z + 0.105,
+                             z + 0.065 + h - 0.025, bev=0.003)
         add_campus_quad_plane(
             b_details, cx, cy, yaw,
             ((lx - w / 2.0 + 0.02, ly - 0.022, z + 0.078),
@@ -2859,29 +3321,40 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
     bx, by, bz = 20.90, 9.97, 0.62
     add_desk_monitor(bx, by, 0.0, -0.25, 0.13, bz, 0.36, 0.25,
                      "office_monitor")
-    add_campus_box(b_base, bx, by, 0.0, -0.47, -0.07, -0.075, 0.02,
-                   bz, bz + 0.018)
+    add_campus_bevel_box(b_base, bx, by, 0.0, -0.47, -0.07, -0.075, 0.02,
+                         bz, bz + 0.018, bev=0.003)
     for row in range(3):
-        yy = -0.066 + row * 0.027
-        add_campus_box(b_trim, bx, by, 0.0, -0.455, -0.085,
-                       yy, yy + 0.018, bz + 0.018, bz + 0.022)
+        yy = -0.068 + row * 0.021
+        add_campus_bevel_box(b_trim, bx, by, 0.0, -0.458, -0.082,
+                             yy, yy + 0.014, bz + 0.018, bz + 0.023,
+                             bev=0.0015)
+    for x0, x1 in ((-0.458, -0.285), (-0.265, -0.082)):
+        add_campus_bevel_box(b_trim, bx, by, 0.0, x0, x1, -0.005, 0.010,
+                             bz + 0.018, bz + 0.023, bev=0.0015)
     register_local_collision(bx, by, 0.0, -0.47, -0.07, -0.075, 0.02,
                              bz, bz + 0.025, "keyboard")
     stats["keyboards"] += 1
-    add_campus_box(b_base, bx, by, 0.0, -0.04, 0.02, -0.06, 0.01,
-                   bz, bz + 0.022)
-    add_campus_box(b_accent, bx, by, 0.0, 0.05, 0.23, -0.16, 0.10,
-                   bz, bz + 0.012)
-    add_campus_box(b_trim, bx, by, 0.0, 0.06, 0.22, -0.15, 0.09,
-                   bz + 0.012, bz + 0.020)
-    add_campus_box(b_base, bx, by, 0.0, 0.09, 0.19, -0.12, 0.06,
-                   bz + 0.020, bz + 0.028)
-    add_campus_box(b_base, bx, by, 0.0, 0.30, 0.46, -0.10, 0.20,
-                   bz, bz + 0.40)
-    add_campus_box(b_accent, bx, by, 0.0, 0.33, 0.38, -0.108, -0.10,
-                   bz + 0.27, bz + 0.33)
-    add_campus_box(b_trim, bx, by, 0.0, 0.39, 0.41, -0.109, -0.10,
-                   bz + 0.05, bz + 0.08)
+    add_campus_bevel_box(b_base, bx, by, 0.0, -0.04, 0.02, -0.06, 0.01,
+                         bz, bz + 0.022, bev=0.006)
+    add_campus_bevel_box(b_accent, bx, by, 0.0, -0.01, 0.00, -0.032, -0.020,
+                         bz + 0.018, bz + 0.024, bev=0.001)
+    add_campus_bevel_box(b_accent, bx, by, 0.0, 0.05, 0.23, -0.16, 0.10,
+                         bz, bz + 0.012, bev=0.003)
+    add_campus_bevel_box(b_trim, bx, by, 0.0, 0.06, 0.22, -0.15, 0.09,
+                         bz + 0.012, bz + 0.020, bev=0.002)
+    add_campus_bevel_box(b_base, bx, by, 0.0, 0.09, 0.19, -0.12, 0.06,
+                         bz + 0.020, bz + 0.028, bev=0.002)
+    add_campus_bevel_box(b_base, bx, by, 0.0, 0.30, 0.46, -0.10, 0.20,
+                         bz + 0.012, bz + 0.40, bev=0.010)
+    add_campus_bevel_box(b_base, bx, by, 0.0, 0.32, 0.44, -0.106, -0.098,
+                         bz + 0.34, bz + 0.386, bev=0.003)
+    add_campus_bevel_box(b_accent, bx, by, 0.0, 0.33, 0.38, -0.111, -0.10,
+                         bz + 0.27, bz + 0.33, bev=0.003)
+    add_campus_bevel_box(b_trim, bx, by, 0.0, 0.39, 0.41, -0.112, -0.10,
+                         bz + 0.05, bz + 0.08, bev=0.002)
+    for px0, px1 in ((0.31, 0.35), (0.41, 0.45)):
+        add_campus_bevel_box(b_base, bx, by, 0.0, px0, px1, -0.09, 0.19,
+                             0.0, 0.012, bev=0.003)
     register_local_collision(bx, by, 0.0, 0.30, 0.46, -0.10, 0.20,
                              bz, bz + 0.40, "pc_tower")
     stats["pc_towers"] += 1
@@ -2891,37 +3364,53 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
     add_desk_monitor(lx0, ly0, 0.0, -0.38, 0.12, lz0, 0.34, 0.24,
                      "lab_monitor")
     mx, my = 0.29, 0.05
-    add_campus_box(b_base, lx0, ly0, 0.0, mx - 0.13, mx + 0.13,
-                   my - 0.11, my + 0.10, lz0, lz0 + 0.03)
-    add_campus_box(b_base, lx0, ly0, 0.0, mx + 0.07, mx + 0.12,
-                   my - 0.02, my + 0.09, lz0 + 0.03, lz0 + 0.26)
-    add_campus_box(b_base, lx0, ly0, 0.0, mx - 0.09, mx + 0.02,
-                   my - 0.03, my + 0.06, lz0 + 0.09, lz0 + 0.12)
-    add_campus_box(b_trim, lx0, ly0, 0.0, mx - 0.07, mx + 0.01,
-                   my - 0.02, my + 0.05, lz0 + 0.12, lz0 + 0.128)
-    add_campus_box(b_base, lx0, ly0, 0.0, mx - 0.06, mx, my - 0.01,
-                   my + 0.035, lz0 + 0.15, lz0 + 0.30)
-    add_campus_box(b_trim, lx0, ly0, 0.0, mx - 0.066, mx + 0.006,
-                   my - 0.016, my + 0.041, lz0 + 0.21, lz0 + 0.235)
-    add_campus_box(b_accent, lx0, ly0, 0.0, mx - 0.045, mx - 0.015,
-                   my - 0.005, my + 0.025, lz0 + 0.135, lz0 + 0.155)
+    add_campus_bevel_box(b_base, lx0, ly0, 0.0, mx - 0.13, mx + 0.13,
+                         my - 0.11, my + 0.10, lz0, lz0 + 0.03, bev=0.006)
+    add_campus_bevel_box(b_base, lx0, ly0, 0.0, mx + 0.07, mx + 0.12,
+                         my - 0.02, my + 0.09, lz0 + 0.03, lz0 + 0.26,
+                         bev=0.006)
+    add_campus_bevel_box(b_base, lx0, ly0, 0.0, mx - 0.09, mx + 0.02,
+                         my - 0.03, my + 0.06, lz0 + 0.09, lz0 + 0.12,
+                         bev=0.004)
+    add_campus_bevel_box(b_trim, lx0, ly0, 0.0, mx - 0.07, mx + 0.01,
+                         my - 0.02, my + 0.05, lz0 + 0.12, lz0 + 0.128,
+                         bev=0.002)
+    add_cyl_smooth(b_base, lx0 + mx - 0.03, ly0 + my + 0.012,
+                   lz0 + 0.14, lz0 + 0.30, 0.024, 0.020, sides=14)
+    add_cyl_smooth(b_base, lx0 + mx - 0.03, ly0 + my + 0.012,
+                   lz0 + 0.085, lz0 + 0.145, 0.018, 0.022, sides=14)
+    add_cyl_smooth(b_trim, lx0 + mx - 0.03, ly0 + my + 0.012,
+                   lz0 + 0.21, lz0 + 0.235, 0.028, 0.028, sides=14)
+    add_cyl_smooth(b_accent, lx0 + mx - 0.03, ly0 + my + 0.012,
+                   lz0 + 0.30, lz0 + 0.315, 0.021, 0.021, sides=14)
+    for kx in (-0.035, 0.035):
+        add_campus_bevel_box(b_base, lx0, ly0, 0.0, mx + 0.015 + kx - 0.018,
+                             mx + 0.015 + kx + 0.018, my - 0.032, my - 0.008,
+                             lz0 + 0.145, lz0 + 0.195, bev=0.005)
+    add_campus_bevel_box(b_accent, lx0, ly0, 0.0, mx - 0.045, mx - 0.015,
+                         my - 0.005, my + 0.025, lz0 + 0.135, lz0 + 0.155,
+                         bev=0.002)
     register_local_collision(lx0, ly0, 0.0, mx - 0.14, mx + 0.14,
                              my - 0.12, my + 0.11, lz0, lz0 + 0.31,
                              "microscope")
     stats["microscopes"] += 1
     rx, ry = -0.02, -0.08
-    add_campus_box(b_trunk, lx0, ly0, 0.0, rx - 0.15, rx + 0.13,
-                   ry - 0.11, ry + 0.03, lz0, lz0 + 0.02)
-    add_campus_box(b_trim, lx0, ly0, 0.0, rx - 0.15, rx + 0.13,
-                   ry - 0.105, ry + 0.025, lz0 + 0.02, lz0 + 0.032)
+    add_campus_bevel_box(b_trunk, lx0, ly0, 0.0, rx - 0.15, rx + 0.13,
+                         ry - 0.11, ry + 0.03, lz0, lz0 + 0.02, bev=0.004)
+    add_campus_bevel_box(b_trim, lx0, ly0, 0.0, rx - 0.15, rx + 0.13,
+                         ry - 0.105, ry + 0.025, lz0 + 0.02, lz0 + 0.032,
+                         bev=0.002)
     for rail_y in (ry - 0.085, ry + 0.005):
-        add_campus_box(b_trunk, lx0, ly0, 0.0, rx - 0.14, rx + 0.12,
-                       rail_y - 0.012, rail_y + 0.012,
-                       lz0 + 0.14, lz0 + 0.168)
+        add_campus_bevel_box(b_trunk, lx0, ly0, 0.0, rx - 0.14, rx + 0.12,
+                             rail_y - 0.012, rail_y + 0.012,
+                             lz0 + 0.14, lz0 + 0.168, bev=0.003)
     for k, tb in enumerate((b_accent, b_trim, b_accent, b_base)):
         tx = rx - 0.11 + k * 0.07
-        add_campus_box(tb, lx0, ly0, 0.0, tx - 0.012, tx + 0.012,
-                       ry - 0.065, ry - 0.041, lz0 + 0.032, lz0 + 0.185)
+        add_cyl_smooth(tb, lx0 + tx, ly0 + ry - 0.053,
+                       lz0 + 0.032, lz0 + 0.185, 0.012, 0.012, sides=10)
+        add_cyl_smooth(b_trim, lx0 + tx, ly0 + ry - 0.053,
+                       lz0 + 0.175, lz0 + 0.193, 0.015, 0.015, sides=10,
+                       caps=False)
     register_local_collision(lx0, ly0, 0.0, rx - 0.16, rx + 0.14,
                              ry - 0.12, ry + 0.04, lz0, lz0 + 0.19,
                              "lab_rack")
@@ -2929,11 +3418,13 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
 
     # C 实验室废液/耗材桶
     cb_x, cb_y = 21.55, 2.90
-    add_prism(b_base, cb_x, cb_y, 0.0, 0.42, 0.13, 0.16, 10)
-    add_prism(b_accent, cb_x, cb_y, 0.42, 0.48, 0.168, 0.168, 10)
-    add_prism(b_base, cb_x, cb_y, 0.48, 0.50, 0.13, 0.13, 10)
-    add_campus_box(b_trim, cb_x, cb_y, 0.0, -0.10, -0.03, -0.162, -0.154,
-                   0.18, 0.34)
+    add_cyl_smooth(b_base, cb_x, cb_y, 0.0, 0.42, 0.13, 0.158, sides=16)
+    add_cyl_smooth(b_accent, cb_x, cb_y, 0.18, 0.30, 0.162, 0.166,
+                   sides=16, caps=False)
+    add_cyl_smooth(b_accent, cb_x, cb_y, 0.42, 0.48, 0.168, 0.168, sides=16)
+    add_cyl_smooth(b_base, cb_x, cb_y, 0.48, 0.50, 0.13, 0.13, sides=16)
+    add_campus_bevel_box(b_trim, cb_x, cb_y, 0.0, -0.10, -0.03, -0.168,
+                         -0.158, 0.18, 0.34, bev=0.003)
     register_local_collision(cb_x, cb_y, 0.0, -0.18, 0.18, -0.18, 0.18,
                              0.0, 0.50, "lab_waste_bin")
     stats["indoor_bins"] += 1
@@ -2942,15 +3433,22 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
     pk_x, pk_y = -18.50, -0.85
 
     def add_packing_carton(lx, ly, w, d, h, z):
-        add_campus_box(b_trunk, pk_x, pk_y, 0.0, lx - w / 2.0, lx + w / 2.0,
-                       ly - d / 2.0, ly + d / 2.0, z, z + h)
-        add_campus_box(b_trim, pk_x, pk_y, 0.0, lx - w / 2.0, lx + w / 2.0,
-                       ly - 0.016, ly + 0.016, z + h, z + h + 0.007)
-        add_campus_box(b_trim, pk_x, pk_y, 0.0, lx - 0.016, lx + 0.016,
-                       ly - d / 2.0, ly + d / 2.0, z + h, z + h + 0.008)
-        add_campus_box(b_trim, pk_x, pk_y, 0.0, lx - 0.10, lx - 0.04,
-                       ly - d / 2.0 - 0.004, ly - d / 2.0 + 0.002,
-                       z + h * 0.42, z + h * 0.72)
+        add_campus_bevel_box(b_trunk, pk_x, pk_y, 0.0,
+                             lx - w / 2.0, lx + w / 2.0,
+                             ly - d / 2.0, ly + d / 2.0, z, z + h,
+                             bev=0.008)
+        add_campus_bevel_box(b_trim, pk_x, pk_y, 0.0,
+                             lx - w / 2.0, lx + w / 2.0,
+                             ly - 0.016, ly + 0.016, z + h, z + h + 0.007,
+                             bev=0.002)
+        add_campus_bevel_box(b_trim, pk_x, pk_y, 0.0,
+                             lx - 0.016, lx + 0.016,
+                             ly - d / 2.0, ly + d / 2.0, z + h, z + h + 0.008,
+                             bev=0.002)
+        add_campus_bevel_box(b_trim, pk_x, pk_y, 0.0,
+                             lx - 0.10, lx - 0.04,
+                             ly - d / 2.0 - 0.004, ly - d / 2.0 + 0.002,
+                             z + h * 0.42, z + h * 0.72, bev=0.001)
         register_local_collision(pk_x, pk_y, 0.0, lx - w / 2.0,
                                  lx + w / 2.0, ly - d / 2.0, ly + d / 2.0,
                                  z, z + h, "packing_carton")
@@ -2961,36 +3459,23 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
 
     for dx, dy, body in ((-23.00, -14.45, b_accent),
                          (-22.35, -14.55, b_base)):
-        add_prism(body, dx, dy, 0.0, 0.68, 0.22, 0.22, 12)
-        add_prism(b_trim, dx, dy, 0.04, 0.085, 0.23, 0.23, 12)
-        add_prism(b_trim, dx, dy, 0.26, 0.31, 0.23, 0.23, 12)
-        add_prism(b_trim, dx, dy, 0.50, 0.55, 0.23, 0.23, 12)
-        add_prism(b_trim, dx, dy, 0.68, 0.72, 0.225, 0.225, 12)
-        add_prism(b_base if body is not b_base else b_trim, dx, dy,
-                  0.72, 0.74, 0.18, 0.18, 12)
+        add_cyl_smooth(body, dx, dy, 0.0, 0.68, 0.22, 0.22, sides=16)
+        for hz0, hz1 in ((0.04, 0.085), (0.26, 0.31), (0.50, 0.55)):
+            add_cyl_smooth(b_trim, dx, dy, hz0, hz1, 0.23, 0.23,
+                           sides=16, caps=False)
+        add_cyl_smooth(b_trim, dx, dy, 0.68, 0.72, 0.225, 0.225, sides=16)
+        add_cyl_smooth(b_base if body is not b_base else b_trim, dx, dy,
+                       0.72, 0.74, 0.18, 0.18, sides=16)
         register_local_collision(dx, dy, 0.0, -0.24, 0.24, -0.24, 0.24,
                                  0.0, 0.74, "warehouse_drum")
         stats["warehouse_drums"] += 1
 
     def add_safety_bollard(cx, cy):
-        add_campus_box(b_base, cx, cy, 0.0, -0.13, 0.13, -0.13, 0.13,
-                       0.0, 0.035)
-        add_campus_box(b_base, cx, cy, 0.0, -0.058, 0.058, -0.058, 0.058,
-                       0.035, 0.68)
-        z0, z1 = 0.08, 0.64
-        for p0, p1, p2, p3, want in (
-                ((-0.06, -0.061, z0), (0.06, -0.061, z0),
-                 (0.06, -0.061, z1), (-0.06, -0.061, z1), (0.0, -1.0, 0.0)),
-                ((-0.06, 0.061, z0), (0.06, 0.061, z0),
-                 (0.06, 0.061, z1), (-0.06, 0.061, z1), (0.0, 1.0, 0.0)),
-                ((0.061, -0.06, z0), (0.061, 0.06, z0),
-                 (0.061, 0.06, z1), (0.061, -0.06, z1), (1.0, 0.0, 0.0)),
-                ((-0.061, -0.06, z0), (-0.061, 0.06, z0),
-                 (-0.061, 0.06, z1), (-0.061, -0.06, z1), (-1.0, 0.0, 0.0))):
-            add_campus_quad_plane(b_details, cx, cy, 0.0,
-                                  (p0, p1, p2, p3), want, "hazard_post")
-        add_campus_box(b_trim, cx, cy, 0.0, -0.075, 0.075, -0.075, 0.075,
-                       0.68, 0.72)
+        add_cyl_smooth(b_base, cx, cy, 0.0, 0.035, 0.115, 0.105, sides=16)
+        add_cyl_smooth(b_base, cx, cy, 0.035, 0.065, 0.065, 0.065, sides=16)
+        add_cyl_smooth_uv(b_details, cx, cy, 0.065, 0.68, 0.065, 16,
+                          "hazard_post")
+        add_cyl_smooth(b_trim, cx, cy, 0.68, 0.72, 0.075, 0.075, sides=16)
         register_local_collision(cx, cy, 0.0, -0.13, 0.13, -0.13, 0.13,
                                  0.0, 0.035, "safety_bollard_base")
         register_local_collision(cx, cy, 0.0, -0.062, 0.062, -0.062, 0.062,
@@ -3007,75 +3492,89 @@ def add_batch4_details(segments, b_details, b_trim, b_base, b_accent,
     for i, (fx, fy, tile) in enumerate((
             (10.35, 1.55, "flag_a"), (10.35, 2.60, "flag_b"),
             (10.35, 3.65, "flag_c"))):
-        add_prism(b_trim, fx, fy, 0.0, 0.12, 0.18, 0.15, 8)
-        add_prism(b_base, fx, fy, 0.12, 0.18, 0.065, 0.065, 8)
-        add_prism(b_trim, fx, fy, 0.18, 2.42, 0.035, 0.026, 8)
+        add_cyl_smooth(b_base, fx, fy, 0.0, 0.045, 0.175, 0.175, sides=12)
+        add_cyl_smooth(b_trim, fx, fy, 0.045, 0.12, 0.125, 0.085, sides=12)
+        add_cyl_smooth(b_base, fx, fy, 0.12, 0.18, 0.065, 0.065, sides=12)
+        add_cyl_smooth(b_trim, fx, fy, 0.18, 2.42, 0.035, 0.026,
+                       sides=12, caps=False)
         add_ico(b_trim, fx, fy, 2.44, 0.045, 0.045, 0.045, 9200 + i,
-                jitter=0.05)
+                jitter=0.05, smooth=True)
         register_local_collision(fx, fy, 0.0, -0.18, 0.18, -0.18, 0.18,
                                  0.0, 0.12, "flagpole_base")
         register_local_collision(fx, fy, 0.0, -0.05, 0.05, -0.05, 0.05,
                                  0.12, 2.47, "flagpole")
         rect = TILE_RECTS[tile]
-        sw = rect[2] // 3
-        xs = (0.04, 0.23, 0.42, 0.61)
-        ys = (0.0, 0.05, -0.012, 0.055)
-        ztop, zbot = 2.33, 1.99
-        for j in range(3):
-            pzt0 = (fx + xs[j], fy + ys[j], ztop)
-            pzt1 = (fx + xs[j + 1], fy + ys[j + 1], ztop)
-            pzb0 = (fx + xs[j], fy + ys[j], zbot)
-            pzb1 = (fx + xs[j + 1], fy + ys[j + 1], zbot)
+        nseg = 6
+        sw = rect[2] / nseg
+        xs = tuple(0.04 + 0.57 * j / nseg for j in range(nseg + 1))
+        top_pts, bot_pts = [], []
+        for j in range(nseg + 1):
+            t = j / nseg
+            wy = (0.012 + 0.038 * t) * math.sin(t * 2.4 * math.pi)
+            zt = 2.33 + 0.010 * t * math.sin(t * 2.4 * math.pi + 0.6)
+            zb = 1.99 + 0.008 * t * math.sin(t * 2.4 * math.pi + 0.6)
+            top_pts.append((fx + xs[j], fy + wy, zt))
+            bot_pts.append((fx + xs[j], fy + wy, zb))
+        for j in range(nseg):
+            pts = (top_pts[j], top_pts[j + 1],
+                   bot_pts[j + 1], bot_pts[j])
             sub = (rect[0] + j * sw, rect[1], sw, rect[3])
-            add_uv_quad_rect(b_details, (pzt0, pzt1, pzb1, pzb0),
-                             (0.0, -1.0, 0.0), sub)
-            add_uv_quad_rect(b_details, (pzt0, pzt1, pzb1, pzb0),
-                             (0.0, 1.0, 0.0), sub)
+            add_uv_quad_rect(b_details, pts, (0.0, -1.0, 0.0), sub)
+            add_uv_quad_rect(b_details, pts, (0.0, 1.0, 0.0), sub)
         stats["flagpoles"] += 1
 
-    bx, by = 5.85, 3.15
-    top = ((0.78, 0.0), (0.42, 0.27), (-0.42, 0.27), (-0.72, 0.16),
-           (-0.78, 0.0), (-0.72, -0.16), (-0.42, -0.27), (0.42, -0.27))
-    bot = tuple((x * 0.78, y * 0.62) for x, y in top)
-    hz0, hz1 = 0.025, 0.21
+    boat_x, boat_y = 5.85, 3.15
+    stations = [
+        (-0.76, 0.06, 0.195), (-0.70, 0.16, 0.225),
+        (-0.45, 0.255, 0.242), (-0.15, 0.27, 0.248),
+        (0.15, 0.27, 0.248), (0.45, 0.255, 0.242),
+        (0.68, 0.16, 0.225), (0.78, 0.03, 0.200),
+    ]
+    tvals = (-1.0, -0.62, 0.0, 0.62, 1.0)
 
-    def bp(lx, ly, z):
-        return (bx + lx, by + ly, z)
+    def hull_pt(st, t, inner=False):
+        lx, hw, zg = st
+        zk = 0.035 if inner else 0.025
+        z = zg - (zg - zk) * (abs(t) ** 1.7)
+        y = hw * t
+        if inner:
+            y *= 0.86
+            z = max(zk, z - 0.012)
+        return (boat_x + lx, boat_y + y, z)
 
-    for i in range(len(top)):
-        j = (i + 1) % len(top)
-        mx = (top[i][0] + top[j][0]) / 2.0
-        my = (top[i][1] + top[j][1]) / 2.0
-        ln = math.hypot(mx, my) or 1.0
-        add_quad_oriented(
-            b_trunk,
-            (bp(top[i][0], top[i][1], hz1),
-             bp(top[j][0], top[j][1], hz1),
-             bp(bot[j][0], bot[j][1], hz0),
-             bp(bot[i][0], bot[i][1], hz0)),
-            (mx / ln, my / ln, 0.0))
-        t0 = (top[i][0] * 1.015, top[i][1] * 1.015)
-        t1 = (top[j][0] * 1.015, top[j][1] * 1.015)
-        add_quad_oriented(
-            b_trim,
-            (bp(t0[0], t0[1], hz1), bp(t1[0], t1[1], hz1),
-             bp(t1[0], t1[1], hz1 + 0.045),
-             bp(t0[0], t0[1], hz1 + 0.045)),
-            (mx / ln, my / ln, 0.0))
-        add_quad_oriented(
-            b_trunk,
-            (bp(0.0, 0.0, hz0), bp(bot[i][0], bot[i][1], hz0),
-             bp(bot[j][0], bot[j][1], hz0)),
-            (0.0, 0.0, -1.0))
-    add_campus_box(b_trunk, bx, by, 0.0, -0.47, 0.47, -0.17, 0.17,
-                   0.055, 0.075)
-    for sx0, sx1 in ((-0.38, -0.26), (-0.04, 0.08), (0.28, 0.40)):
-        add_campus_box(b_trim, bx, by, 0.0, sx0, sx1, -0.215, 0.215,
-                       0.14, 0.18)
-    for oy in (-0.19, 0.19):
-        add_campus_box(b_trunk, bx, by, 0.0, -0.48, 0.48, oy - 0.022,
-                       oy + 0.022, 0.215, 0.25)
-    register_local_collision(bx, by, 0.0, -0.78, 0.78, -0.29, 0.29,
+    for si in range(len(stations) - 1):
+        s0, s1 = stations[si], stations[si + 1]
+        for k in range(len(tvals) - 1):
+            t0, t1 = tvals[k], tvals[k + 1]
+            tm = (t0 + t1) / 2.0
+            want = (0.0, tm, -(1.0 - abs(tm)))
+            pts = (hull_pt(s0, t0), hull_pt(s0, t1),
+                   hull_pt(s1, t1), hull_pt(s1, t0))
+            add_quad_oriented(b_trunk, pts, want)
+            ipts = (hull_pt(s0, t0, True), hull_pt(s0, t1, True),
+                    hull_pt(s1, t1, True), hull_pt(s1, t0, True))
+            add_quad_oriented(b_trunk, ipts, (-want[0], -want[1], -want[2]))
+        for sign in (-1.0, 1.0):
+            o0, o1 = hull_pt(s0, sign), hull_pt(s1, sign)
+            i0, i1 = hull_pt(s0, sign, True), hull_pt(s1, sign, True)
+            add_quad_oriented(b_trim, (o0, o1, i1, i0), (0.0, 0.0, 1.0))
+    add_campus_bevel_box(b_trunk, boat_x, boat_y, 0.0, -0.55, 0.52,
+                         -0.075, 0.075, 0.038, 0.055, bev=0.004)
+    for tx, hw in ((-0.42, 0.235), (-0.05, 0.258), (0.32, 0.245)):
+        add_campus_bevel_box(b_trunk, boat_x, boat_y, 0.0, tx - 0.055,
+                             tx + 0.055, -hw, hw, 0.155, 0.185,
+                             bev=0.010)
+    for oy in (-0.17, 0.17):
+        add_cyl_smooth_x(b_trunk, boat_x, boat_y, 0.0, -0.38, 0.44,
+                         oy, 0.235, 0.012, sides=8)
+        add_campus_bevel_box(b_trim, boat_x, boat_y, 0.0, 0.44, 0.62,
+                             oy - 0.065, oy + 0.065, 0.222, 0.238,
+                             bev=0.006)
+    for oy in (-0.265, 0.265):
+        add_campus_bevel_box(b_trim, boat_x, boat_y, 0.0, -0.03, 0.03,
+                             oy - 0.016, oy + 0.016, 0.242, 0.268,
+                             bev=0.004)
+    register_local_collision(boat_x, boat_y, 0.0, -0.78, 0.78, -0.29, 0.29,
                              0.0, 0.27, "rowboat")
     stats["rowboats"] += 1
     return stats
@@ -3217,17 +3716,27 @@ ICO_FACES = [
 ICO_VERTS = [tuple(c / math.sqrt(1 + ICO_T * ICO_T) for c in v) for v in ICO_VERTS]
 
 
-def add_ico(b, cx, cy, cz, rx, ry, rz, seed, jitter=0.12):
+def add_ico(b, cx, cy, cz, rx, ry, rz, seed, jitter=0.12, smooth=False):
     rng = random.Random(seed)
     a = rng.uniform(0, math.pi * 2)
     ca, sa = math.cos(a), math.sin(a)
     vs = []
+    ns = []
     for x, y, z in ICO_VERTS:
         f = 1.0 + rng.uniform(-jitter, jitter)
         x, y, z = x * rx * f, y * ry * f, z * rz * f
         vs.append((cx + x * ca - y * sa, cy + x * sa + y * ca, cz + z))
+        if smooth:
+            nx, ny, nz = x / (rx * rx), y / (ry * ry), z / (rz * rz)
+            ns.append((nx * ca - ny * sa, nx * sa + ny * ca, nz))
     for i0, i1, i2 in ICO_FACES:
-        b.add((vs[i0], vs[i1], vs[i2]))
+        pts = (vs[i0], vs[i1], vs[i2])
+        if smooth:
+            want = tuple(ns[i0][k] + ns[i1][k] + ns[i2][k] for k in range(3))
+            add_tri_oriented(b, pts, want,
+                             smooth_normals=(ns[i0], ns[i1], ns[i2]))
+        else:
+            b.add(pts)
 
 
 def add_prism(b, x, y, z0, z1, r0, r1, sides=6):
@@ -3517,6 +4026,11 @@ def main():
     if not os.path.exists(base_path):
         base_path = os.path.join(GROUND_TEX, "campus_map.png")
     base_img = Image.open(base_path).convert("RGB")
+    ground_scale = float(os.environ.get("CAMPUS_GROUND_SCALE", "1.5"))
+    gw = int(round(2560 * ground_scale))
+    gh = int(round(gw * 40.0 / 60.0))
+    if base_img.size != (gw, gh):
+        base_img = base_img.resize((gw, gh), Image.LANCZOS)
     out_path = os.path.join(GROUND_TEX, "campus_map_v3.png")
     enhanced = enhance_ground(base_img, walls)
     enhanced.save(out_path, optimize=True)

@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <sdf version="1.7">
-  <!-- 湖岸礁石（Blender 网格：3 块分面漂石 + 2 枚卵石；圆柱碰撞） -->
+  <!-- 湖岸礁石（Blender 网格：5 块分面漂石 + 4 枚卵石；圆柱碰撞） -->
   <model name="campus_shore_rock">
     <static>true</static>
     <link name="link">
         <collision name="rock_collision">
-          <pose>0.0000 0.0000 0.1200 0 0 0</pose>
-          <geometry><cylinder><radius>0.2400</radius><length>0.2400</length></cylinder></geometry>
+          <pose>0.0000 0.0000 0.1500 0 0 0</pose>
+          <geometry><cylinder><radius>0.2900</radius><length>0.3000</length></cylinder></geometry>
           <max_contacts>10</max_contacts>
         </collision>
         <visual name="stone">

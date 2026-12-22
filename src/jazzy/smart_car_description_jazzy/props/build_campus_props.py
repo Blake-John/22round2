@@ -304,7 +304,7 @@ def model_defs():
             ],
         },
         "campus_shore_rock": {
-            "comment": "湖岸礁石（Blender 网格：3 块分面漂石 + 2 枚卵石；圆柱碰撞）",
+            "comment": "湖岸礁石（Blender 网格：5 块分面漂石 + 4 枚卵石；圆柱碰撞）",
             "collisions": [
                 ("rock_collision", cyl_geom(rock_r, rock_h),
                  pose3(0, 0, rock_h / 2)),
@@ -315,7 +315,7 @@ def model_defs():
             ],
         },
         "campus_shore_reeds": {
-            "comment": "湖岸芦苇丛（Blender 网格：16 根弯曲细叶 + 3 支香蒲穗；小圆柱碰撞）",
+            "comment": "湖岸芦苇丛（Blender 网格：24 根弯曲细叶 + 5 支香蒲穗；小圆柱碰撞）",
             "collisions": [
                 ("reeds_collision", cyl_geom(reeds_r, reeds_h),
                  pose3(0, 0, reeds_h / 2)),
@@ -326,7 +326,7 @@ def model_defs():
             ],
         },
         "campus_water_lily": {
-            "comment": "水面睡莲（Blender 网格：5 片浮叶 + 2 朵粉莲/黄花心；薄圆柱碰撞）",
+            "comment": "水面睡莲（Blender 网格：7 片浮叶 + 3 朵粉莲/黄花心；薄圆柱碰撞）",
             "collisions": [
                 ("lily_collision", cyl_geom(lily_r, lily_h),
                  pose3(0, 0, lily_h / 2)),

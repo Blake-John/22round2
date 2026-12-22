@@ -54,6 +54,11 @@ SHELF_TIER2_Z = 0.34                # 第 2 层板面高度（板体占 0.34~0.3
 SHELF_TOP_Z = 0.62                  # 角柱顶（无顶板，柱高即总高）
 SHELF_CLEARANCE = SHELF_TIER2_Z - SHELF_BOARD_T      # 0.31 层净空
 SHELF_COLOR = (0.78, 0.80, 0.82)    # 全浅灰 RGB 0-1
+SHELF_COLORS = {                    # 双色工业灰：层板浅灰 + 柱/翻沿深灰 + 深色五金/层标
+    "board": (0.78, 0.80, 0.82),
+    "frame": (0.56, 0.59, 0.63),
+    "trim": (0.30, 0.33, 0.37),
+}
 
 # 14 个货架位（从 v2 贴图实测，已按 y 降序 / 行内 x 升序排列）
 SHELF_SLOTS = [
@@ -103,6 +108,31 @@ CARGO_COLORS = {
     "orange": (0.92, 0.50, 0.10),
     "teal":   (0.10, 0.68, 0.66),
     "green":  (0.28, 0.70, 0.28),
+}
+
+# 多色配色方案（colorway）：主色沿用 CARGO_COLORS，辅色/结构五金色见下。
+# 主色占可见外表面约 60-70%，辅色 15-25%，结构/五金色 10-20%。
+CARGO_COLORWAYS = {
+    "red": {
+        "secondary": (0.90, 0.86, 0.74),   # 暖米白
+        "trim":      (0.14, 0.15, 0.17),   # 深石墨
+    },
+    "blue": {
+        "secondary": (0.76, 0.79, 0.84),   # 浅银灰
+        "trim":      (0.08, 0.11, 0.22),   # 深藏青
+    },
+    "orange": {
+        "secondary": (0.20, 0.28, 0.38),   # 深石板蓝
+        "trim":      (0.15, 0.15, 0.16),   # 炭黑
+    },
+    "teal": {
+        "secondary": (0.90, 0.84, 0.70),   # 暖沙色
+        "trim":      (0.09, 0.24, 0.25),   # 深青灰
+    },
+    "green": {
+        "secondary": (0.76, 0.72, 0.52),   # 卡其/浅木色
+        "trim":      (0.10, 0.24, 0.12),   # 深墨绿
+    },
 }
 
 # 摆放表：14 个货架 × 2 层 × 4 件 = 112 件货物
@@ -536,8 +566,8 @@ CAMPUS_PLANTER_BOXES = [
 # ============================================================
 CAMPUS_SHORE_ROCK_MODEL = "campus_shore_rock"
 CAMPUS_SHORE_ROCK_SIZE = (0.60, 0.42, 0.30)
-CAMPUS_SHORE_ROCK_COLLISION_RADIUS = 0.24
-CAMPUS_SHORE_ROCK_COLLISION_HEIGHT = 0.24
+CAMPUS_SHORE_ROCK_COLLISION_RADIUS = 0.29
+CAMPUS_SHORE_ROCK_COLLISION_HEIGHT = 0.30
 CAMPUS_SHORE_REEDS_MODEL = "campus_shore_reeds"
 CAMPUS_SHORE_REEDS_HEIGHT = 0.66
 CAMPUS_SHORE_REEDS_COLLISION_RADIUS = 0.15

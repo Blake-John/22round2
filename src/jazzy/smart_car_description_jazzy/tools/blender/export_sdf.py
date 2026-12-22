@@ -1,14 +1,17 @@
-"""从 props/spec.py 生成 gz-sim SDF 模型（货架 + 4 类货物）。
+"""从 props/spec.py 生成 gz-sim SDF 模型（货架 + 8 类货物，多色网格视觉）。
 
-设计：SDF 只认 box/cylinder/sphere/mesh，不直接塞 .dae（避免材质/路径坑）。
-按 Blender 造型用**多个基本体组合**还原细节；碰撞用单个简化几何体。
-所有尺寸来自 spec.py，颜色来自 spec.CARGO_COLORS。
-
+设计：SDF 负责静态/碰撞/材质颜色；视觉由 Blender 导出分角色 OBJ 网格：
+  body（主色，沿用 CARGO_COLORS）/ secondary（辅色）/ trim（结构五金色）。
+货物碰撞/惯性/static/落点/尺寸包络保持不变；仅升级视觉与配色。
 输出目录：worlds/shelf_2tier/、worlds/cargo_<type>_<color>/
 用法：python3 tools/blender/export_sdf.py
 """
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'props'))
@@ -16,6 +19,7 @@ import spec as S  # noqa: E402
 
 PKG = os.path.dirname(os.path.dirname(HERE))
 WORLDS = os.path.join(PKG, 'worlds')
+SDF_VERSION = "1.9"
 
 
 def mat(color, specular=0.12):
@@ -25,57 +29,10 @@ def mat(color, specular=0.12):
             f'          <specular>{specular} {specular} {specular} 1</specular>')
 
 
-def box_visual(name, size, at, color, extra=''):
-    sx, sy, sz = size
-    x, y, z = at
+def mesh_visual(name, uri, color):
     return (f'      <visual name="{name}">\n'
-            f'        <pose>{x} {y} {z} 0 0 0</pose>\n'
-            f'        <geometry><box><size>{sx} {sy} {sz}</size></box></geometry>\n'
-            f'        <material>{mat(color)}</material>{extra}\n'
-            f'      </visual>')
-
-
-def ellipsoid_visual(name, at, color, rx, ry, rz):
-    """椭球：SDF 的 <ellipsoid> 用三个半轴。用于扁穹顶、鸭舌、压条。"""
-    x, y, z = at
-    return (f'      <visual name="{name}">\n'
-            f'        <pose>{x} {y} {z} 0 0 0</pose>\n'
-            f'        <geometry><ellipsoid><radii>{rx} {ry} {rz}</radii>'
-            f'</ellipsoid></geometry>\n'
-            f'        <material>{mat(color)}</material>\n'
-            f'      </visual>')
-
-
-def sphere_visual(name, radius, at, color, rx=None, ry=None, rz=None):
-    """球体。给 rx/ry/rz 时用 <ellipsoid> 做非等比压扁；只给 radius 用 <sphere>。"""
-    x, y, z = at
-    geom = (f'<sphere><radius>{radius}</radius></sphere>' if rx is None else
-            f'<ellipsoid><radii>{rx} {ry} {rz}</radii></ellipsoid>')
-    return (f'      <visual name="{name}">\n'
-            f'        <pose>{x} {y} {z} 0 0 0</pose>\n'
-            f'        <geometry>{geom}</geometry>\n'
-            f'        <material>{mat(color)}</material>\n'
-            f'      </visual>')
-
-
-def cone_visual(name, r_bottom, r_top, length, at, color):
-    x, y, z = at
-    return (f'      <visual name="{name}">\n'
-            f'        <pose>{x} {y} {z} 0 0 0</pose>\n'
-            f'        <geometry><cone><radius>{r_bottom}</radius>'
-            f'<length>{length}</length></cone></geometry>\n'
-            f'        <material>{mat(color)}</material>\n'
-            f'      </visual>')
-
-
-def cyl_x_visual(name, radius, length, at, color):
-    """沿 x 轴横置的圆柱：SDF 的 cylinder 默认沿 z，靠 pose 的 rpy 绕 y 转 90°。"""
-    x, y, z = at
-    import math as _m
-    return (f'      <visual name="{name}">\n'
-            f'        <pose>{x} {y} {z} 0 {_m.pi / 2:.6f} 0</pose>\n'
-            f'        <geometry><cylinder><radius>{radius}</radius>'
-            f'<length>{length}</length></cylinder></geometry>\n'
+            f'        <pose>0 0 0 0 0 0</pose>\n'
+            f'        <geometry><mesh><uri>{uri}</uri></mesh></geometry>\n'
             f'        <material>{mat(color)}</material>\n'
             f'      </visual>')
 
@@ -90,22 +47,10 @@ def box_collision(name, size, at):
             f'      </collision>')
 
 
-def cyl_visual(name, radius, length, at, color, pose_extra='', r_top=None):
-    x, y, z = at
-    geom = (f'<cylinder><radius>{radius}</radius><length>{length}</length></cylinder>'
-            if r_top is None else
-            f'<cone><radius>{radius}</radius><length>{length}</length></cone>')
-    return (f'      <visual name="{name}">\n'
-            f'        <pose>{x} {y} {z} 0 0 0</pose>\n'
-            f'        <geometry>{geom}</geometry>\n'
-            f'        <material>{mat(color)}</material>\n'
-            f'      </visual>')
-
-
 def config(name, desc):
     return (f'<?xml version="1.0"?>\n<model>\n'
             f'  <name>{name}</name>\n  <version>1.0</version>\n'
-            f'  <sdf version="1.9">model.sdf</sdf>\n'
+            f'  <sdf version="{SDF_VERSION}">model.sdf</sdf>\n'
             f'  <description>{desc}</description>\n</model>\n')
 
 
@@ -116,46 +61,68 @@ def write_model(dirname, name, desc, body):
         f.write(body)
     with open(os.path.join(d, 'model.config'), 'w', encoding='utf-8') as f:
         f.write(config(name, desc))
-    print(f'  {dirname}')
 
 
-# ============================================================
-# 1. 双层货架（四面全空开放式方架）
-#    - 正方形 1.80×1.80，全浅灰
-#    - 只有 2 块搁板 + 4 根角柱：无侧板 / 无顶板 / 无挡条 → 四面全空
-#    - 第 1 层板贴地（0~0.03），第 2 层板 0.34~0.37，角柱到 0.62
-# ============================================================
-def build_shelf():
+def build_meshes():
+    """调用 Blender 导出分角色 OBJ 到临时目录，返回 (临时目录, 统计)。"""
+    out_dir = tempfile.mkdtemp(prefix="cargo_mesh_")
+    blender = shutil.which("blender")
+    if not blender:
+        raise RuntimeError("需要 Blender 生成货物网格：未找到 blender 可执行文件")
+    script = os.path.join(HERE, "export_cargo_meshes.py")
+    r = subprocess.run(
+        [blender, "-b", "-P", script, "--", out_dir],
+        capture_output=True, text=True)
+    if r.returncode != 0:
+        shutil.rmtree(out_dir, ignore_errors=True)
+        raise RuntimeError(
+            "Blender 导出货物网格失败：\n" + (r.stdout + r.stderr)[-2000:])
+    stats_path = os.path.join(out_dir, "stats.json")
+    with open(stats_path, encoding="utf-8") as f:
+        stats = json.load(f)
+    return out_dir, stats
+
+
+def install_meshes(src_root, dirname, model_key, roles):
+    mesh_dir = os.path.join(WORLDS, dirname, "meshes")
+    os.makedirs(mesh_dir, exist_ok=True)
+    for fn in os.listdir(mesh_dir):
+        if fn.endswith((".obj", ".mtl")):
+            os.remove(os.path.join(mesh_dir, fn))
+    for role in roles:
+        shutil.copy2(os.path.join(src_root, model_key, role + ".obj"),
+                     os.path.join(mesh_dir, role + ".obj"))
+
+
+def build_shelf(out_root):
     L = S.SHELF_L
     P, T = S.SHELF_POST, S.SHELF_BOARD_T
     B = S.SHELF_BOARD_SIZE
     z2, zt = S.SHELF_TIER2_Z, S.SHELF_TOP_Z
-    c = S.SHELF_COLOR
-    post_off = (L - P) / 2          # 0.875，角柱中心到货架中心
+    post_off = (L - P) / 2
     vs, cs = [], []
-
-    # ---- 2 块搁板（板面 z=0.03 / z=0.34，板体各厚 0.03）----
     for name, z_face in (('board_tier1', 0.0), ('board_tier2', z2)):
-        vs.append(box_visual(name, (B, B, T), (0, 0, z_face + T / 2), c))
-        cs.append(box_collision(name + '_coll', (B, B, T), (0, 0, z_face + T / 2)))
-
-    # ---- 4 根角柱（方管 0.05，从地面直通柱顶 0.62）----
+        cs.append(box_collision(name + '_coll', (B, B, T),
+                                (0, 0, z_face + T / 2)))
     for sx in (-1, 1):
         for sy in (-1, 1):
             tag = f'{"e" if sx > 0 else "w"}{"n" if sy > 0 else "s"}'
             at = (sx * post_off, sy * post_off, zt / 2)
-            vs.append(box_visual(f'post_{tag}', (P, P, zt), at, c))
             cs.append(box_collision(f'post_{tag}_coll', (P, P, zt), at))
-
+    roles = ("board", "frame", "trim")
+    install_meshes(out_root, "shelf_2tier", "shelf_2tier", roles)
+    for role in roles:
+        vs.append(mesh_visual(
+            role,
+            f"model://shelf_2tier/meshes/{role}.obj",
+            S.SHELF_COLORS[role]))
     body = f'''<?xml version="1.0"?>
-<sdf version="1.9">
+<sdf version="{SDF_VERSION}">
   <!-- 双层开放式货架（v3）：正方形 {L}×{L}，四面全空。
        仅 2 块搁板（板面 z={S.SHELF_TIER1_Z} / {z2}，厚 {T}）
        + 4 根 {P} 方角柱（0~{zt}），无侧板、无顶板、无挡条。
-       层高按小车相机（0.23 m 高、垂直半角 23.4°）验算，
-       保证 1.0–1.6 m 处两层都完整入镜。尺寸来自 props/spec.py。
-       碰撞按"板 + 柱"分件，不用整体包围盒：四面是通的，
-       激光雷达在 0.195 m 高会扫到 4 根柱子而不是一堵墙。 -->
+       视觉升级为 Blender 多色网格（浅灰层板 / 深灰柱与翻沿 / 深色五金），
+       碰撞仍按"板 + 4 柱"6 个简化盒，不变。 -->
   <model name="shelf_2tier">
     <static>true</static>
     <link name="link">
@@ -166,127 +133,30 @@ def build_shelf():
 </sdf>
 '''
     write_model('shelf_2tier', 'shelf_2tier',
-                '双层开放式方货架（v3 四面全空，1.80×1.80）', body)
+                '双层开放式方货架（v3 四面全空，1.80×1.80，多色网格）', body)
 
 
-# ============================================================
-# 2. 四类货物（每个颜色一个模型，因为 include 不接受 material 覆盖）
-# ============================================================
-def build_cargo(tname, size, default_color, color_name, color):
+def build_cargo(tname, size, default_color, color_name, color, out_root):
     L, W, H = size
-    vs = []
-    if tname == 'oil_drum':
-        R = L / 2
-        vs.append(cyl_visual('body', R, H, (0, 0, H / 2), color))
-        vs.append(cyl_visual('hoop_lo', R + 0.008, 0.022, (0, 0, 0.045), color))
-        vs.append(cyl_visual('hoop_hi', R + 0.008, 0.022, (0, 0, H - 0.045), color))
-        vs.append(cyl_visual('lid', R * 0.85, 0.012, (0, 0, H - 0.001), color))
-        coll = (f'<cylinder><radius>{R}</radius><length>{H}</length></cylinder>')
-    elif tname == 'tool_case':
-        vs.append(box_visual('base', (L, W, H * 0.77), (0, 0, H * 0.385), color))
-        vs.append(box_visual('lid', (L * 1.02, W * 1.02, H * 0.20),
-                             (0, 0, H * 0.77 + H * 0.10), color))
-        for i, sx in enumerate((-1, 1)):
-            vs.append(box_visual(f'handle_post_{i}', (0.018, 0.018, 0.016),
-                                 (sx * 0.05, 0, H + 0.008), color))
-        vs.append(box_visual('handle_bar', (0.12, 0.02, 0.014),
-                             (0, 0, H + 0.022), color))
-        for i, sx in enumerate((-1, 1)):
-            vs.append(box_visual(f'latch_{i}', (0.03, 0.03, 0.018),
-                                 (sx * 0.10, -W / 2 - 0.005, H * 0.77), color))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    elif tname == 'crate_tote':
-        vs.append(box_visual('shell', (L, W, H * 0.88), (0, 0, H * 0.44), color))
-        vs.append(box_visual('lid', (L * 1.03, W * 1.03, H * 0.14),
-                             (0, 0, H * 0.88 + H * 0.07), color))
-        for sy, tag in [(-1, 'front'), (1, 'back')]:
-            vs.append(box_visual(f'rib_{tag}', (L * 0.92, 0.008, 0.012),
-                                 (0, sy * (W / 2 + 0.002), 0.10), color))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    elif tname == 'bottle_pack':
-        vs.append(box_visual('tray', (L, W, 0.025), (0, 0, 0.0125), color))
-        # 4 瓶身：用 2 块长条 box 近似（前排/后排），保留"瓶组"轮廓
-        for sy, tag in [(-1, 'front'), (1, 'back')]:
-            vs.append(box_visual(f'bottles_{tag}', (L * 0.82, 0.075, 0.155),
-                                 (0, sy * 0.045, 0.025 + 0.155 / 2), color))
-        # 瓶颈 + 瓶盖各 1 条
-        vs.append(box_visual('necks', (L * 0.78, 0.05, 0.045),
-                             (0, 0, 0.025 + 0.155 + 0.0225), color))
-        vs.append(box_visual('caps', (L * 0.78, 0.04, 0.022),
-                             (0, 0, 0.025 + 0.155 + 0.045 + 0.011), color))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    elif tname == 'jerry_can':
-        # 矮方体 + 侧提手 + 顶壶嘴，总高 ≤0.25
-        body_h = H * 0.784                       # 0.196
-        vs.append(box_visual('body', (L, W, body_h), (0, 0, body_h / 2), color))
-        hb = L / 2 + 0.020
-        vs.append(box_visual('handle_bar', (0.014, 0.012, 0.062),
-                             (hb, 0, 0.168), color))
-        for i, sy in enumerate((-1, 1)):
-            vs.append(box_visual(f'handle_post_{i}', (0.026, 0.012, 0.014),
-                                 (L / 2 + 0.009, sy * 0.030, 0.200), color))
-        vs.append(cyl_visual('spout', 0.020, 0.026,
-                             (-L / 2 + 0.036, 0, body_h + 0.013), color))
-        vs.append(cyl_visual('spout_cap', 0.023, 0.010,
-                             (-L / 2 + 0.036, 0, body_h + 0.030), color))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    elif tname == 'helmet':
-        # 对齐 Blender 实测：壳 R=0.115 H=0.112、檐 R=0.132、鸭舌居前
-        SHELL_R, SHELL_H, LIFT_T = 0.115, 0.112, 0.012
-        BRIM_R, BRIM_TT = 0.132, 0.014
-        vs.append(ellipsoid_visual('shell',
-                                   (0, 0, LIFT_T + SHELL_H * 0.5),
-                                   color, rx=SHELL_R, ry=SHELL_R,
-                                   rz=SHELL_H * 0.52))
-        vs.append(cyl_visual('brim', BRIM_R, BRIM_TT,
-                             (0, 0, LIFT_T + BRIM_TT / 2), color))
-        vs.append(cyl_visual('brim_lip', BRIM_R + 0.004, 0.008,
-                             (0, 0, LIFT_T + BRIM_TT - 0.002), color))
-        vs.append(ellipsoid_visual('peak',
-                                   (0, -(BRIM_R - 0.014), LIFT_T + BRIM_TT * 0.55),
-                                   color, rx=0.078, ry=0.062,
-                                   rz=BRIM_TT * 0.52))
-        vs.append(ellipsoid_visual('ridge',
-                                   (0, 0, LIFT_T + SHELL_H * 0.52),
-                                   color, rx=SHELL_R * 0.995, ry=0.030,
-                                   rz=SHELL_H * 0.53))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    elif tname == 'bucket':
-        # 对齐 Blender 实测：锥台 R 0.105→0.140、高 0.170、桶沿外翻、提梁扫掠
-        R_BOT, R_TOP, body_h, WALL = 0.105, 0.140, 0.170, 0.008
-        # 桶身用 cone 近似锥台（SDF 没有带内腔的回转体，用薄壁近似）
-        vs.append(cone_visual('body', R_BOT, R_TOP, body_h,
-                              (0, 0, body_h / 2), color))
-        vs.append(cyl_visual('rim', R_TOP + 0.005, 0.013,
-                             (0, 0, body_h + 0.006), color))
-        vs.append(cyl_visual('base', R_BOT - 0.002, 0.010, (0, 0, 0.005), color))
-        # 提梁：用扁椭球压条近似半圆拱（SDF 无扫掠）
-        vs.append(ellipsoid_visual('handle', (0, 0, body_h + 0.036),
-                                   color, rx=R_TOP, ry=0.014, rz=0.026))
-        for i, sx in enumerate((-1, 1)):
-            vs.append(box_visual(f'ear_{i}', (0.016, 0.024, 0.020),
-                                 (sx * (R_TOP - 0.006), 0, body_h + 0.010), color))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    elif tname == 'pipe_bundle':
-        # 3 根横置圆管（沿 x）+ 两道捆带；场上最扁
-        pr = 0.042
-        for i, sy in enumerate((-1, 0, 1)):
-            vs.append(cyl_x_visual(f'pipe_{i}', pr, L,
-                                   (0, sy * (2 * pr), H / 2), color))
-        for i, sx in enumerate((-1, 1)):
-            vs.append(box_visual(f'strap_{i}', (0.014, 6 * pr + 0.008, 2 * pr + 0.010),
-                                 (sx * L * 0.26, 0, H / 2), color))
-        coll = f'<box><size>{L} {W} {H}</size></box>'
-    else:
-        raise ValueError(tname)
-
+    coll = (f'<cylinder><radius>{L / 2}</radius><length>{H}</length></cylinder>'
+            if tname == 'oil_drum' else f'<box><size>{L} {W} {H}</size></box>')
+    roles = ("body", "secondary", "trim")
+    model_name = f'cargo_{tname}_{color_name}'
+    install_meshes(out_root, model_name, tname, roles)
+    colors = {
+        "body": color,
+        "secondary": S.CARGO_COLORWAYS[color_name]["secondary"],
+        "trim": S.CARGO_COLORWAYS[color_name]["trim"],
+    }
+    vs = [mesh_visual(role, f"model://{model_name}/meshes/{role}.obj",
+                      colors[role]) for role in roles]
     body = f'''<?xml version="1.0"?>
-<sdf version="1.9">
-  <!-- 货物 {tname} / {color_name}：按 Blender 造型用基本体还原，
-       碰撞用单个简化几何体。尺寸来自 props/spec.py。
-       static={str(S.CARGO_STATIC).lower()}：货物摆在货架上不需要搬运，
-       112 件动态刚体每 1 ms 步进做碰撞检测会把 RTF 从 0.71 压到 0.28。 -->
-  <model name="cargo_{tname}_{color_name}">
+<sdf version="{SDF_VERSION}">
+  <!-- 货物 {tname} / {color_name}：Blender 低模网格 + 多色配色
+       （主色 / 辅色 / 结构五金色），碰撞用单个简化几何体。
+       尺寸与 CARGO_COLORS 来自 props/spec.py；碰撞/static/落点保持不变。
+       static={str(S.CARGO_STATIC).lower()}：货物摆在货架上不需要搬运。 -->
+  <model name="{model_name}">
     <static>{str(S.CARGO_STATIC).lower()}</static>
     <link name="link">
 {'' if S.CARGO_STATIC else f"""      <inertial>
@@ -304,18 +174,24 @@ def build_cargo(tname, size, default_color, color_name, color):
   </model>
 </sdf>
 '''
-    write_model(f'cargo_{tname}_{color_name}',
-                f'cargo_{tname}_{color_name}',
-                f'货物 {tname} / {color_name}（v3 仓储场景）', body)
+    write_model(model_name, model_name,
+                f'货物 {tname} / {color_name}（多色网格，v3 仓储场景）', body)
 
 
 def main():
-    print('[export_sdf] 生成 SDF 模型：')
-    build_shelf()
-    for tname, size, color, _ in S.CARGO_TYPES:
-        for cname, cval in S.CARGO_COLORS.items():
-            build_cargo(tname, size, color, cname, cval)
-    print(f'  共 {1 + len(S.CARGO_TYPES) * len(S.CARGO_COLORS)} 个模型')
+    out_root, stats = build_meshes()
+    try:
+        print('[export_sdf] 生成 SDF 模型：')
+        build_shelf(out_root)
+        print('  shelf_2tier')
+        for tname, size, color, _ in S.CARGO_TYPES:
+            for cname, cval in S.CARGO_COLORS.items():
+                build_cargo(tname, size, color, cname, cval, out_root)
+        print(f'  共 {1 + len(S.CARGO_TYPES) * len(S.CARGO_COLORS)} 个模型')
+        for k in sorted(stats):
+            print(f'  mesh {k}: tris={sum(v["tris"] for v in stats[k].values())}')
+    finally:
+        shutil.rmtree(out_root, ignore_errors=True)
 
 
 if __name__ == '__main__':
