@@ -32,6 +32,7 @@ install(
   PROGRAMS
     scripts/pedestrian_patrol.py
     scripts/odom_covariance_relay.py
+    scripts/wait_for_clock.py
     tools/perf_probe.py
   DESTINATION lib/${PROJECT_NAME}
 )

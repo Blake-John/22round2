@@ -30,42 +30,42 @@
   <link name="base_link">
     <visual name="body_blue">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/body_blue.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/body_blue.obj"/></geometry>
       <material name="body_blue"/>
     </visual>
     <visual name="trim_dark">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/trim_dark.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/trim_dark.obj"/></geometry>
       <material name="trim_dark"/>
     </visual>
     <visual name="trim_grey">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/trim_grey.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/trim_grey.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <visual name="glass_dark">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/glass_dark.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/glass_dark.obj"/></geometry>
       <material name="glass_dark"/>
     </visual>
     <visual name="accent_white">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/accent_white.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/accent_white.obj"/></geometry>
       <material name="accent_white"/>
     </visual>
     <visual name="accent_cyan">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/accent_cyan.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/accent_cyan.obj"/></geometry>
       <material name="accent_cyan"/>
     </visual>
     <visual name="light_white">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/light_white.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/light_white.obj"/></geometry>
       <material name="light_white"/>
     </visual>
     <visual name="light_red">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/light_red.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/light_red.obj"/></geometry>
       <material name="light_red"/>
     </visual>
     <collision>
@@ -83,17 +83,17 @@
   <link name="front_left_steering_link">
     <visual name="steering_hub">
       <origin xyz="0 0.010 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/steering_hub.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/steering_hub.obj"/></geometry>
       <material name="steer_red"/>
     </visual>
     <visual name="steering_bolt">
       <origin xyz="0 0.010 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/steering_bolt.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/steering_bolt.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <visual name="steering_caliper">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/steering_caliper.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/steering_caliper.obj"/></geometry>
       <material name="trim_dark"/>
     </visual>
     <collision>
@@ -119,27 +119,27 @@
   <link name="front_left_wheel">
     <visual name="wheel_tire">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
       <material name="wheel_rubber"/>
     </visual>
     <visual name="wheel_rim">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
       <material name="wheel_rim"/>
     </visual>
     <visual name="wheel_hub">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
       <material name="wheel_hub"/>
     </visual>
     <visual name="wheel_cap">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
       <material name="wheel_cap"/>
     </visual>
     <visual name="wheel_disc">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <collision>
@@ -164,17 +164,17 @@
   <link name="front_right_steering_link">
     <visual name="steering_hub">
       <origin xyz="0 -0.010 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/steering_hub.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/steering_hub.obj"/></geometry>
       <material name="steer_red"/>
     </visual>
     <visual name="steering_bolt">
       <origin xyz="0 -0.010 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/steering_bolt.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/steering_bolt.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <visual name="steering_caliper">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/steering_caliper.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/steering_caliper.obj"/></geometry>
       <material name="trim_dark"/>
     </visual>
     <collision>
@@ -199,27 +199,27 @@
   <link name="front_right_wheel">
     <visual name="wheel_tire">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
       <material name="wheel_rubber"/>
     </visual>
     <visual name="wheel_rim">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
       <material name="wheel_rim"/>
     </visual>
     <visual name="wheel_hub">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
       <material name="wheel_hub"/>
     </visual>
     <visual name="wheel_cap">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
       <material name="wheel_cap"/>
     </visual>
     <visual name="wheel_disc">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <collision>
@@ -244,27 +244,27 @@
   <link name="rear_left_wheel">
     <visual name="wheel_tire">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
       <material name="wheel_rubber"/>
     </visual>
     <visual name="wheel_rim">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
       <material name="wheel_rim"/>
     </visual>
     <visual name="wheel_hub">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
       <material name="wheel_hub"/>
     </visual>
     <visual name="wheel_cap">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
       <material name="wheel_cap"/>
     </visual>
     <visual name="wheel_disc">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <collision>
@@ -288,27 +288,27 @@
   <link name="rear_right_wheel">
     <visual name="wheel_tire">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_tire.obj"/></geometry>
       <material name="wheel_rubber"/>
     </visual>
     <visual name="wheel_rim">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_rim.obj"/></geometry>
       <material name="wheel_rim"/>
     </visual>
     <visual name="wheel_hub">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_hub.obj"/></geometry>
       <material name="wheel_hub"/>
     </visual>
     <visual name="wheel_cap">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_cap.obj"/></geometry>
       <material name="wheel_cap"/>
     </visual>
     <visual name="wheel_disc">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/wheel_disc.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <collision>
@@ -333,22 +333,22 @@
   <link name="lidar_link">
     <visual name="lidar_body">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/lidar_body.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/lidar_body.obj"/></geometry>
       <material name="trim_dark"/>
     </visual>
     <visual name="lidar_glass">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/lidar_glass.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/lidar_glass.obj"/></geometry>
       <material name="glass_dark"/>
     </visual>
     <visual name="lidar_band">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/lidar_band.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/lidar_band.obj"/></geometry>
       <material name="accent_cyan"/>
     </visual>
     <visual name="lidar_cap">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/lidar_cap.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/lidar_cap.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <collision>
@@ -372,22 +372,22 @@
   <link name="camera_link">
     <visual name="camera_body">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/camera_body.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/camera_body.obj"/></geometry>
       <material name="trim_dark"/>
     </visual>
     <visual name="camera_bezel">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/camera_bezel.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/camera_bezel.obj"/></geometry>
       <material name="trim_grey"/>
     </visual>
     <visual name="camera_lens">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/camera_lens.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/camera_lens.obj"/></geometry>
       <material name="glass_dark"/>
     </visual>
     <visual name="camera_led">
       <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><mesh filename="$(find smart_car_description)/meshes/smart_car/camera_led.obj"/></geometry>
+      <geometry><mesh filename="file://$(find smart_car_description)/meshes/smart_car/camera_led.obj"/></geometry>
       <material name="accent_cyan"/>
     </visual>
     <collision>

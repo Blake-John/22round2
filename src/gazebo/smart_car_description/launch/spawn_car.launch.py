@@ -176,10 +176,24 @@ def generate_launch_description():
         output='screen'
     )
 
-    # 在生成机器人后，依次加载控制器
+    # 生成机器人后先等待 /clock 连续递增且为正，再激活控制器，
+    # 避免启动瞬间 joint_states 时间戳回退触发 robot_state_publisher 警告。
+    wait_for_clock = Node(
+        package='smart_car_description',
+        executable='wait_for_clock.py',
+        name='wait_for_clock',
+        output='screen'
+    )
+
     load_controllers = RegisterEventHandler(
         event_handler=OnProcessExit(
             target_action=spawn_entity,
+            on_exit=[wait_for_clock]
+        )
+    )
+    load_controllers_after_clock = RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=wait_for_clock,
             on_exit=[load_joint_state_broadcaster,
                      load_ackermann_controller]
         )
@@ -199,5 +213,6 @@ def generate_launch_description():
         odom_covariance_relay,
         spawn_entity,
         load_controllers,
+        load_controllers_after_clock,
         pedestrian_patrol,
     ])
