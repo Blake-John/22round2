@@ -144,8 +144,8 @@ ROS 2 Humble + Gazebo Classic 11 的智能小车描述包，**原包**（`src/ga
   轮拱/车窗/灯组/后视镜/门把手/牌照/侧饰条与多辐合金轮毂；
 - **激光雷达低矮平装车顶**：`lidar_joint` 为 `(-0.025, 0, 0.074)`（离地 `0.184 m`），
   外壳约 `24 mm` 高、直接落在车顶 `z=0.060` 上，无抬升基座/雷达塔，仅一圈齐平密封胶圈；
-- **摄像头集成到前机盖中央**：`camera_joint` 为 `(0.152, 0, 0.034)`、`rpy=(0, -3°, 0)`
-  （离地 `0.144 m`，上仰 3°），`camera_optical_joint` 仍为 `rpy=(-π/2, 0, -π/2)`；
+- **摄像头集成到前机盖前端中央**：`camera_joint` 为 `(0.185, 0, 0.034)`、`rpy=(0, -3°, 0)`
+  （离地 `0.144 m`，上仰 3°；前移至 `0.185` 避免车体进入 `near=0.05 m` 造成自遮挡），`camera_optical_joint` 仍为 `rpy=(-π/2, 0, -π/2)`；
   外观为与机盖同色的低矮传感隆起 + 嵌入的深色摄像头模组；摄像头外壳仍在原
   `0.03×0.06×0.03 m` 内、雷达视觉 `r=0.04 m`；机盖传感隆起最高点离地 `0.156 m`，
   低于雷达扫描面 `0.184 m`；雷达扫描面仅有自身 `r=0.04 m` 外壳（`range_min=0.12 m` 内），
@@ -267,6 +267,9 @@ python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
 - `launch/spawn_car.launch.py` 新增 `gpu:=auto|force|off`（默认 `auto`）：
   检测到 `/dev/nvidia0` 与 NVIDIA EGL vendor 配置时为 Gazebo/Ogre 注入
   独显 PRIME/EGL offload 环境变量，`gpu:=off` 可关闭；不改变任何传感器。
+- 新增 `cleanup:=true|false`（默认 `true`）：启动前清理同一
+  `GAZEBO_MASTER_URI` 下残留的 `gzserver/gzclient`，避免异常关闭后旧仿真
+  保留车位或重复加载控制器；同时新增 `/clock` 稳定门控再启动控制器。
 - 相机 sensor `<visualize>false</visualize>`（仅去掉 GUI 可视化叠加）；
   `worlds/map.world` 关闭场景阴影与太阳投影；传感器频率/话题/几何不变。
 - `tools/perf_probe.py`（安装为

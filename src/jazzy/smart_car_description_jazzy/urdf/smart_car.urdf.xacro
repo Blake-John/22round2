@@ -404,7 +404,9 @@
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin xyz="0.152 0 0.034" rpy="0 -0.0523599 0"/>
+    <!-- 传感器原点位于 camera_link 原点；前移至 0.185 使车体前表面全部落在
+         near clip 0.05 m 内，避免渲染到机盖/前保险杠造成自遮挡（离地仍 0.144 m）。 -->
+    <origin xyz="0.185 0 0.034" rpy="0 -0.0523599 0"/>
   </joint>
 
   <link name="camera_optical_link"/>

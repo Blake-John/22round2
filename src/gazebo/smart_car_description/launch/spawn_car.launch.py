@@ -1,4 +1,6 @@
 import os
+import signal
+import time
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -15,6 +17,64 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import xacro
+
+
+def _cleanup_stale_gazebo(context, *args, **kwargs):
+    """Stop leftover gzserver/gzclient processes using the same master URI."""
+    mode = LaunchConfiguration('cleanup').perform(context).strip().lower()
+    if mode in ('false', '0', 'no', 'off'):
+        return [LogInfo(msg='[spawn_car] cleanup=off: keeping existing Gazebo processes')]
+    master_uri = os.environ.get('GAZEBO_MASTER_URI', 'http://127.0.0.1:11345')
+    current = {os.getpid(), os.getppid()}
+    stale = []
+    for entry in os.listdir('/proc'):
+        if not entry.isdigit():
+            continue
+        pid = int(entry)
+        if pid in current:
+            continue
+        try:
+            raw = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')
+            argv = [x.decode(errors='ignore') for x in raw if x]
+            if not argv:
+                continue
+            head = argv[0].strip().split()[0] if argv[0].strip() else ''
+            base = os.path.basename(head)
+            if base not in ('gzserver', 'gzclient'):
+                continue
+            env_raw = open(f'/proc/{pid}/environ', 'rb').read().split(b'\0')
+            env_map = {}
+            for item in env_raw:
+                if b'=' in item:
+                    key, value = item.decode(errors='ignore').split('=', 1)
+                    env_map[key] = value
+            if env_map.get('GAZEBO_MASTER_URI', 'http://127.0.0.1:11345') != master_uri:
+                continue
+            stale.append((pid, ' '.join(argv)[:100]))
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            continue
+    if not stale:
+        return []
+    for pid, _ in stale:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    deadline = time.monotonic() + 2.0
+    remaining = [pid for pid, _ in stale]
+    while remaining and time.monotonic() < deadline:
+        time.sleep(0.1)
+        remaining = [pid for pid in remaining if os.path.exists(f'/proc/{pid}')]
+    for pid in remaining:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    detail = ', '.join(f'{pid} ({cmd})' for pid, cmd in stale)
+    return [LogInfo(
+        msg=f'[spawn_car] cleaned stale Gazebo process(es) on '
+            f'GAZEBO_MASTER_URI={master_uri}: {detail}'
+    )]
 
 
 def _find_nvidia_egl_vendor():
@@ -110,6 +170,10 @@ def generate_launch_description():
     declare_gpu = DeclareLaunchArgument(
         'gpu', default_value='auto',
         description='GPU GL offload: auto (default), force, or off'
+    )
+    declare_cleanup = DeclareLaunchArgument(
+        'cleanup', default_value='true',
+        description='Stop leftover gzserver/gzclient on the same master URI before launch'
     )
 
     doc = xacro.process_file(xacro_file)
@@ -207,6 +271,8 @@ def generate_launch_description():
         declare_yaw,
         declare_gui,
         declare_gpu,
+        declare_cleanup,
+        OpaqueFunction(function=_cleanup_stale_gazebo),
         OpaqueFunction(function=_configure_gpu),
         gazebo,
         robot_state_publisher,

@@ -8,7 +8,7 @@
   - 车轮视觉半径 0.05 m、宽度 0.03 m，与碰撞圆柱一致，轮心仍在原 wheel link 原点；
   - 激光雷达低矮化并直接贴合车顶（无垫高基座/雷达塔），摄像头集成到前机盖中央：
     lidar_joint origin=(-0.025, 0, 0.074)（离地 0.184 m，车顶平面 z=0.060 直接安装），
-    camera_joint origin=(0.152, 0, 0.034)（离地 0.144 m，前机盖中央，上仰 3.0°）；
+    camera_joint origin=(0.185, 0, 0.034)（离地 0.144 m，前机盖前端中央，上仰 3.0°）；
     sensor 话题、frame_id、内参、噪声与碰撞几何均不改动。
 
 用法（在包根目录执行）：
@@ -664,7 +664,7 @@ if RENDER:
             preview_copy(obj, (loc[0], y, loc[2]), f'pv_steer_{si}_{mat}')
     # camera on hood center (pitched up 3 deg); low-profile lidar flush on roof
     for mat, obj in cam_joined.items():
-        preview_copy(obj, (0.152, 0.0, 0.034), f'pv_cam_{mat}', rot=(0, -math.radians(3.0), 0))
+        preview_copy(obj, (0.185, 0.0, 0.034), f'pv_cam_{mat}', rot=(0, -math.radians(3.0), 0))
     for mat, obj in lidar_joined.items():
         preview_copy(obj, (-0.025, 0.0, 0.074), f'pv_lidar_{mat}')
 

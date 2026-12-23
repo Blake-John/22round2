@@ -11,6 +11,8 @@
 """
 
 import os
+import signal
+import time
 
 # run_judge:=true 会 Include 独立包 smart_car_judge 的判分节点（混合式判分，
 # 计时基准 = gz 仿真秒）。默认 false，主线保持「只跑车」的纯净；判分包未安装
@@ -32,6 +34,76 @@ from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+
+def _cleanup_stale_gazebo(context, *args, **kwargs):
+    """Stop leftover gz-sim processes on the same GZ transport partition.
+
+    When a previous terminal/launcher dies abruptly (or a GUI is closed in an
+    unusual way), an orphan `gz sim server` can survive. It keeps the old
+    world state and makes the next launch show the car at its previous pose
+    (or fail to activate controllers). Clean only processes whose GZ_PARTITION
+    matches this launch, and skip with cleanup:=false.
+    """
+    mode = LaunchConfiguration('cleanup').perform(context).strip().lower()
+    if mode in ('false', '0', 'no', 'off'):
+        return [LogInfo(msg='[spawn_car] cleanup=off: keeping existing Gazebo processes')]
+    partition = os.environ.get('GZ_PARTITION', '')
+    current = {os.getpid(), os.getppid()}
+    stale = []
+    for entry in os.listdir('/proc'):
+        if not entry.isdigit():
+            continue
+        pid = int(entry)
+        if pid in current:
+            continue
+        try:
+            raw = open(f'/proc/{pid}/cmdline', 'rb').read().split(b'\0')
+            argv = [x.decode(errors='ignore') for x in raw if x]
+            if not argv:
+                continue
+            head = argv[0].strip()
+            tokenized = (
+                os.path.basename(head) == 'gz' and len(argv) >= 2 and argv[1] == 'sim'
+            )
+            # gz-sim sets its process title to a single argv[0] like
+            # "gz sim server" / "gz sim gui" (not separate argv tokens).
+            titled = head == 'gz sim' or head.startswith('gz sim ')
+            if not (tokenized or titled):
+                continue
+            env_raw = open(f'/proc/{pid}/environ', 'rb').read().split(b'\0')
+            env_map = {}
+            for item in env_raw:
+                if b'=' in item:
+                    key, value = item.decode(errors='ignore').split('=', 1)
+                    env_map[key] = value
+            if env_map.get('GZ_PARTITION', '') != partition:
+                continue
+            stale.append((pid, ' '.join(argv)[:100]))
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            continue
+    if not stale:
+        return []
+    for pid, _ in stale:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    deadline = time.monotonic() + 2.0
+    remaining = [pid for pid, _ in stale]
+    while remaining and time.monotonic() < deadline:
+        time.sleep(0.1)
+        remaining = [pid for pid in remaining if os.path.exists(f'/proc/{pid}')]
+    for pid in remaining:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    detail = ', '.join(f'{pid} ({cmd})' for pid, cmd in stale)
+    return [LogInfo(
+        msg=f'[spawn_car] cleaned stale Gazebo process(es) on GZ_PARTITION='
+            f'"{partition}": {detail}'
+    )]
 
 
 def _find_nvidia_egl_vendor():
@@ -165,6 +237,10 @@ def generate_launch_description():
     declare_gpu = DeclareLaunchArgument(
         'gpu', default_value='auto',
         description='GPU GL offload: auto (default), force, or off'
+    )
+    declare_cleanup = DeclareLaunchArgument(
+        'cleanup', default_value='true',
+        description='Stop leftover gz-sim processes on the same GZ_PARTITION before launch'
     )
     # 判分节点（独立包 smart_car_judge）：随主线一起可选启动。
     # 用 IncludeLaunchDescription 组合，判分包不产生编译/运行硬依赖；
@@ -333,7 +409,9 @@ def generate_launch_description():
         declare_yaw,
         declare_gui,
         declare_gpu,
+        declare_cleanup,
         declare_run_judge,
+        OpaqueFunction(function=_cleanup_stale_gazebo),
         set_gz_resource_path,
         OpaqueFunction(function=_configure_gpu),
         gazebo,

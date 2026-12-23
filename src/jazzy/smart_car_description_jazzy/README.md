@@ -77,8 +77,9 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 - **激光雷达低矮平装车顶**：`lidar_joint` 为 `(-0.025, 0, 0.074)`（离地 `0.184 m`），雷达
   外壳压缩为约 `24 mm` 高的低矮圆盘（底面直接落在车顶平面 `z=0.060` 上，无抬升基座/雷达塔），
   仅一圈齐平密封胶圈；
-- **摄像头集成到前机盖中央**：`camera_joint` 为 `(0.152, 0, 0.034)`、`rpy=(0, -3°, 0)`
-  （离地 `0.144 m`，上仰 3°，对应机盖中央的无人车前视摄像头舱），`camera_optical_joint`
+- **摄像头集成到前机盖前端中央**：`camera_joint` 为 `(0.185, 0, 0.034)`、`rpy=(0, -3°, 0)`
+  （离地 `0.144 m`，上仰 3°，对应机盖前端的无人车前视摄像头舱；
+  前移至 `0.185` 使车体前表面均落在相机 `near=0.05 m` 内，避免机盖/前保险杠自遮挡），`camera_optical_joint`
   仍为 `rpy=(-π/2, 0, -π/2)`；外观为与机盖同色的低矮传感隆起 + 嵌入的深色摄像头模组，
   取消车顶/风挡摄像头舱与横臂/立柱；摄像头外壳仍限制在原 `0.03×0.06×0.03 m` 内，
   雷达视觉保持 `r=0.04 m`；机盖摄像头整流罩最高点 `0.046 m`（离地 `0.156 m`），
@@ -802,10 +803,15 @@ smart_car_description_jazzy/
 - **渲染开销**：相机 sensor `<visualize>false</visualize>`；`map.sdf`
   关闭全局阴影与太阳投影；`SceneBroadcaster` 降频为
   `<state_hertz>5</state_hertz>`、`<dynamic_pose_hertz>10</dynamic_pose_hertz>`。
-- **物理 CPU**：全部碰撞体不变；DART 碰撞检测后端从默认 ODE 切为 Bullet
-  （`<collision_detector>bullet</collision_detector>`）；宿主机 RTX 4060
-  1 ms 无头实测仅 RTF 0.831 后，物理步长调整为 2 ms / 500 Hz
-  （控制器仍 50 Hz），全链路与碰撞回归通过。
+- **物理与稳定性**：全部碰撞体不变；物理步长最终为 **3 ms / 333.33 Hz**
+  （控制器仍 50 Hz），DART 保持默认 **ODE** 碰撞检测后端。
+  > 曾尝试 `collision_detector=bullet` 降低 CPU，但该后端在轮胎圆柱-地面接触上
+  > 不稳定：行驶时出现 roll ±1.8°、车体下沉约 5–20 mm、单侧轮抬离；恢复默认
+  > ODE 后同速直行/转向的 roll/pitch/高度均为 0°，故撤回 Bullet。
+- **启动时序与残留进程**：`wait_for_clock.py` 等 `/clock` 连续递增为正后再启动
+  控制器；`cleanup:=true`（默认）在启动前清理同一 `GZ_PARTITION` 的残留
+  `gz sim` 进程，避免关闭/异常中断后旧服务器保留旧车位或导致控制器重复加载；
+  `cleanup:=false` 可关闭清理。
 - **行人驱动**：`pedestrian_patrol_gz.py` 启动时自动探测
   `/world/map/set_pose_vector`，将 10 名行人 10 Hz 的 10 次单姿态请求合并为
   1 次 `Pose_V` 批量请求，并缓存服务发现结果；无该服务时自动回退原
@@ -823,20 +829,21 @@ python3 src/jazzy/smart_car_description_jazzy/tools/perf_probe.py \
   --role jazzy --gui --duration 30 --warmup 5 --json log/perf/jazzy_gui.json
 ```
 
-2026-12-23 宿主机 RTX 4060 实测（`gpu:=auto`，运行中 `nvidia-smi` 可见
-`gz sim server` 257 MiB 与 GUI 模式 `gz sim gui` 约 460–480 MiB）：
+2026-12-23 宿主机 RTX 4060 最终稳定配置（ODE + 3 ms + `gpu:=auto`）实测：
 
-| 模式（30 s 稳态） | RTF | `/scan` | 相机 | 目标 |
+| 模式（20 s 稳态，单实例低负载） | RTF | `/scan` | 相机 | 目标 |
 |:---|:---:|:---:|:---:|:---:|
-| 无头 `gui:=false` | **0.9819** | 9.83 Hz | 29.47 Hz | ≥0.95，通过 |
-| GUI `gui:=true` | **0.9814** | 9.80 Hz | 29.43 Hz | ≥0.90，通过 |
-| GUI 复测 | **0.9836** | 9.85 Hz | 29.50 Hz | ≥0.90，通过 |
-| `verify_jazzy_campus.py` 8 s 采样 | **0.982** | 9.7 Hz | 27.6 Hz | 碰撞/性能通过 |
+| 无头 `gui:=false` | **0.9853** | 9.85 Hz | 29.55 Hz | ≥0.95，通过 |
+| GUI `gui:=true` | **0.9852** | 9.85 Hz | 29.55 Hz | ≥0.90，通过 |
 
 功能回归：`verify_jazzy.py` **pass=true**（前进/转向/停稳/传送/相机读牌/行人）、
 `verify_jazzy_campus.py` **pass=true**（树/看台/厢式车碰撞与截图）、
 Humble/Classic `verify_humble.py`（Docker + xvfb）**pass=true**。
-无头补充实测 `/imu/data`≈98.0 Hz（100 Hz 配置未改）。
+`campus_scene` 移除/添加检查与三车碰撞停点均保持；无头 `/imu/data`≈98 Hz
+（100 Hz 配置未改）。宿主同时运行其他仿真/高负载时 RTF 会明显下降
+（曾测到无头≈0.91、GUI≈0.77），建议每次只运行一套仿真。
+相机前移至 `camera_joint x=0.185` 后，前视自遮挡消除（见车模章节）；
+相机读取信息牌回归 `board_camera std≈50.3` 正常。
 自动化沙箱（无 GPU、软件渲染）仅用于相对对比与 CPU 剖析：全量优化后无头
 软件 RTF≈0.627–0.659（优化前约 0.36–0.44）。GUI 曾遇到一次启动时 ROS
 `/clock` 桥接缺失，重启后正常；若遇到同样启动竞态重新 launch 即可。
