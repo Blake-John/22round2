@@ -94,7 +94,9 @@ def generate_launch_description():
         description='Initial y position (inside the 1.0 m base circle around -6,-13.5)'
     )
     declare_z = DeclareLaunchArgument(
-        'z', default_value='0.1', description='Initial z position of the car'
+        'z', default_value='0.0',
+        description='Initial z position of the car (0.0: tyre bottoms already rest on ground z=0; '
+                    'base_footprint is defined at the tyre contact plane)'
     )
     declare_yaw = DeclareLaunchArgument(
         'yaw', default_value='1.5708',
