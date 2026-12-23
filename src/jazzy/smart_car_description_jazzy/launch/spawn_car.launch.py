@@ -26,11 +26,67 @@ from launch.actions import (
     LogInfo,
     OpaqueFunction,
     RegisterEventHandler,
+    SetEnvironmentVariable,
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+
+def _find_nvidia_egl_vendor():
+    """Locate the NVIDIA EGL vendor JSON (Ubuntu / Debian / NVIDIA container layouts)."""
+    candidates = []
+    for base in ('/usr/share/glvnd/egl_vendor.d', '/etc/glvnd/egl_vendor.d'):
+        if os.path.isdir(base):
+            for fn in sorted(os.listdir(base)):
+                if fn.endswith('.json') and 'nvidia' in fn.lower():
+                    candidates.append(os.path.join(base, fn))
+    return candidates[0] if candidates else None
+
+
+def _configure_gpu(context, *args, **kwargs):
+    """Optionally force Gazebo/Ogre2 onto the NVIDIA dGPU.
+
+    auto   - enable only when /dev/nvidia0 is visible and NVIDIA EGL config exists
+    force  - enable unconditionally (set gpu:=force on a hybrid-GPU host)
+    off    - leave environment untouched (software / no-GPU debugging)
+    """
+    mode = LaunchConfiguration('gpu').perform(context).strip().lower()
+    if mode in ('off', '0', 'false', 'no', 'none'):
+        return [LogInfo(msg='[spawn_car] gpu=off: keeping current GL render environment')]
+
+    has_nvidia_dev = os.path.exists('/dev/nvidia0')
+    egl_vendor = _find_nvidia_egl_vendor()
+    if mode in ('auto', ''):
+        if not has_nvidia_dev:
+            return [LogInfo(
+                msg='[spawn_car] gpu=auto: /dev/nvidia0 not visible; keeping current GL '
+                    'environment (use gpu:=force on a hybrid-GPU host)'
+            )]
+        if egl_vendor is None:
+            return [LogInfo(
+                msg='[spawn_car] gpu=auto: /dev/nvidia0 found but NVIDIA EGL vendor config '
+                    'missing; keeping current GL environment'
+            )]
+    elif mode not in ('force', '1', 'true', 'on', 'nvidia'):
+        return [LogInfo(
+            msg=f'[spawn_car] unknown gpu mode "{mode}" (expected auto/force/off); '
+                'keeping current GL environment'
+        )]
+
+    actions = [
+        LogInfo(msg='[spawn_car] GPU offload enabled for Gazebo/Ogre2 '
+                    f'(mode={mode}, egl_vendor={egl_vendor or "auto"})'),
+        SetEnvironmentVariable('__NV_PRIME_RENDER_OFFLOAD', '1'),
+        SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia'),
+        SetEnvironmentVariable('LIBGL_ALWAYS_SOFTWARE', '0'),
+    ]
+    if egl_vendor:
+        actions.append(SetEnvironmentVariable(
+            '__EGL_VENDOR_LIBRARY_FILENAMES', egl_vendor
+        ))
+    return actions
 
 
 def _launch_gz_sim(context, *args, **kwargs):
@@ -105,6 +161,10 @@ def generate_launch_description():
     declare_gui = DeclareLaunchArgument(
         'gui', default_value='true',
         description='Start the Gazebo Sim GUI (false = server only / headless)'
+    )
+    declare_gpu = DeclareLaunchArgument(
+        'gpu', default_value='auto',
+        description='GPU GL offload: auto (default), force, or off'
     )
     # 判分节点（独立包 smart_car_judge）：随主线一起可选启动。
     # 用 IncludeLaunchDescription 组合，判分包不产生编译/运行硬依赖；
@@ -204,7 +264,7 @@ def generate_launch_description():
     load_joint_state_broadcaster = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['joint_state_broadcaster'],
+        arguments=['--switch-timeout', '30', 'joint_state_broadcaster'],
         output='screen'
     )
 
@@ -212,7 +272,8 @@ def generate_launch_description():
     load_ackermann_controller = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['ackermann_steering_controller',
+        arguments=['--switch-timeout', '30',
+                   'ackermann_steering_controller',
                    '-p', controller_config],
         output='screen'
     )
@@ -257,8 +318,10 @@ def generate_launch_description():
         declare_z,
         declare_yaw,
         declare_gui,
+        declare_gpu,
         declare_run_judge,
         set_gz_resource_path,
+        OpaqueFunction(function=_configure_gpu),
         gazebo,
         robot_state_publisher,
         spawn_entity,

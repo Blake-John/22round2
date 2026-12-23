@@ -41,6 +41,7 @@ install(
   PROGRAMS
     scripts/twist_to_twist_stamped.py
     scripts/pedestrian_patrol_gz.py
+    tools/perf_probe.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

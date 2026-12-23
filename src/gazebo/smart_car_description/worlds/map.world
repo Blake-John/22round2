@@ -2,7 +2,7 @@
   <world name='map'>
     <plugin name='gazebo_ros_state' filename='libgazebo_ros_state.so'/>
     <light name='sun' type='directional'>
-      <cast_shadows>1</cast_shadows>
+      <cast_shadows>0</cast_shadows>
       <pose>0 0 10 0 -0 0</pose>
       <diffuse>0.5 0.5 0.5 1</diffuse>
       <specular>0.12 0.12 0.12 1</specular>
@@ -5231,7 +5231,7 @@
     <scene>
       <ambient>0.58 0.58 0.58 1</ambient>
         <background>0.58 0.74 0.90 1</background>
-      <shadows>1</shadows>
+      <shadows>0</shadows>
     </scene>
     <audio>
       <device>default</device>

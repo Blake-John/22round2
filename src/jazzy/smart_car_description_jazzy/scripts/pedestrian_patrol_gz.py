@@ -32,6 +32,7 @@ import spec as S  # noqa: E402
 try:
     import gz.transport13 as gz_transport
     import gz.msgs10.pose_pb2 as pose_pb2
+    import gz.msgs10.pose_v_pb2 as pose_v_pb2
     import gz.msgs10.boolean_pb2 as bool_pb2
 except Exception as exc:  # pragma: no cover - 仅在缺 gz vendor 时提示
     raise SystemExit(
@@ -50,6 +51,9 @@ class PedestrianPatrolGzNode(Node):
         rate = max(float(self.get_parameter("rate_hz").value), 1.0)
         self._service = (
             f"/world/{self.get_parameter('world_name').value}/set_pose"
+        )
+        self._service_vector = (
+            f"/world/{self.get_parameter('world_name').value}/set_pose_vector"
         )
         self._timeout_ms = int(
             self.get_parameter("service_timeout_ms").value
@@ -75,6 +79,7 @@ class PedestrianPatrolGzNode(Node):
         self._last_sim_ns = None
         self._last_pose_done = False
         self._last_warn_ns = 0
+        self._service_mode = None  # "vector" | "single", cached after discovery
         self._timer = self.create_timer(1.0 / rate, self._step)
         self.get_logger().info(
             f"动态行人确定性巡逻节点就绪：{len(self._routes)} 名行人，"
@@ -90,12 +95,18 @@ class PedestrianPatrolGzNode(Node):
             rem -= length
         return segs[0][0], segs[0][1], segs[0][5]
 
-    def _service_available(self):
+    def _discover_service(self):
         try:
             services = self._gz.service_list()
         except Exception:
             return False
-        return self._service in services
+        if self._service_vector in services:
+            self._service_mode = "vector"
+            return True
+        if self._service in services:
+            self._service_mode = "single"
+            return True
+        return False
 
     def _send_pose(self, name, x, y, yaw):
         req = pose_pb2.Pose()
@@ -113,6 +124,25 @@ class PedestrianPatrolGzNode(Node):
         except Exception:
             return False
 
+    def _send_pose_vector(self, targets):
+        """Update all pedestrians with one transport request instead of N."""
+        req = pose_v_pb2.Pose_V()
+        for name, x, y, yaw in targets:
+            p = req.pose.add()
+            p.name = name
+            p.position.x = x
+            p.position.y = y
+            p.position.z = 0.0
+            p.orientation.z = math.sin(yaw * 0.5)
+            p.orientation.w = math.cos(yaw * 0.5)
+        try:
+            ok, resp = self._gz.request(
+                self._service_vector, req, pose_v_pb2.Pose_V,
+                bool_pb2.Boolean, self._timeout_ms)
+            return bool(ok and resp.data)
+        except Exception:
+            return False
+
     def _warn_throttled(self, msg):
         now_ns = self.get_clock().now().nanoseconds
         if now_ns - self._last_warn_ns > 5_000_000_000:
@@ -120,9 +150,10 @@ class PedestrianPatrolGzNode(Node):
             self.get_logger().warning(msg)
 
     def _step(self):
-        if not self._service_available():
+        if self._service_mode is None and not self._discover_service():
             self._warn_throttled(
-                f"等待 Gazebo 服务 {self._service} 就绪（请使用官方 launch 启动 map world）")
+                f"等待 Gazebo 服务 {self._service_vector} / {self._service} 就绪"
+                "（请使用官方 launch 启动 map world）")
             return
         now_ns = self.get_clock().now().nanoseconds
         if now_ns <= 0:
@@ -133,11 +164,24 @@ class PedestrianPatrolGzNode(Node):
         elapsed = (now_ns - self._t0_ns) * 1e-9
         dist = elapsed * self._speed
 
-        ok_count = 0
+        targets = []
         for name, segs, total in self._routes:
             x, y, yaw = self._pose_at(segs, total, dist)
-            if self._send_pose(name, x, y, yaw):
-                ok_count += 1
+            targets.append((name, x, y, yaw))
+
+        ok_count = 0
+        if self._service_mode == "vector":
+            if self._send_pose_vector(targets):
+                ok_count = len(targets)
+            else:
+                # Fallback keeps patrol behavior if the vector service rejects.
+                for name, x, y, yaw in targets:
+                    if self._send_pose(name, x, y, yaw):
+                        ok_count += 1
+        else:
+            for name, x, y, yaw in targets:
+                if self._send_pose(name, x, y, yaw):
+                    ok_count += 1
         if ok_count == len(self._routes):
             if not self._last_pose_done:
                 self.get_logger().info("动态行人巡逻服务调用正常，开始闭环行进")

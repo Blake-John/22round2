@@ -122,6 +122,11 @@ ros2 launch smart_car_description_jazzy spawn_car.launch.py gui:=false
 > （+13 个带碰撞共享网格模型）与 P3 湖岸/停车细节（+16 个带碰撞共享网格模型）后
 > 实测 RTF ≈0.39–0.51、`/scan` ≈4.0–5.1 Hz、相机 ≈10.5–14.7 Hz。
 > IMU 不走渲染管线，实测仍约 100 Hz；有 GPU 的机器可恢复满速。
+>
+> 2026-12-23 实时性优化后：启动默认 `gpu:=auto`（见下节），在可见
+> `/dev/nvidia0` 的宿主机上自动为 Ogre2 主视口与传感器离屏渲染启用 NVIDIA
+> PRIME/EGL offload；`gpu:=off` 可关闭。传感器频率/话题/分辨率/几何不变，
+> 详见 [`docs/仿真实时性优化方案.md`](../../../docs/仿真实时性优化方案.md)。
 
 ### IMU 传感器
 
@@ -783,12 +788,68 @@ smart_car_description_jazzy/
 
 ---
 
+## 实时性优化（2026-12-23）
+
+目标：无头 `gui:=false` 稳态 RTF ≥0.95、GUI `gui:=true` 稳态 RTF ≥0.90。
+本方案不改变传感器频率（相机 30 Hz、激光 10 Hz、IMU 100 Hz）、话题、
+分辨率、FOV、frame 与碰撞几何。
+
+- **GPU 渲染路径**：`spawn_car.launch.py` 新增 `gpu:=auto|force|off`（默认
+  `auto`）。检测到 `/dev/nvidia0` 与 NVIDIA EGL vendor 配置时，在启动
+  Gazebo 前注入 `__NV_PRIME_RENDER_OFFLOAD=1`、
+  `__GLX_VENDOR_LIBRARY_NAME=nvidia`、`__EGL_VENDOR_LIBRARY_FILENAMES=...`
+  并把 `LIBGL_ALWAYS_SOFTWARE` 置 0；`gpu:=off` 可随时回退当前环境。
+- **渲染开销**：相机 sensor `<visualize>false</visualize>`；`map.sdf`
+  关闭全局阴影与太阳投影；`SceneBroadcaster` 降频为
+  `<state_hertz>5</state_hertz>`、`<dynamic_pose_hertz>10</dynamic_pose_hertz>`。
+- **物理 CPU**：全部碰撞体不变；DART 碰撞检测后端从默认 ODE 切为 Bullet
+  （`<collision_detector>bullet</collision_detector>`）；宿主机 RTX 4060
+  1 ms 无头实测仅 RTF 0.831 后，物理步长调整为 2 ms / 500 Hz
+  （控制器仍 50 Hz），全链路与碰撞回归通过。
+- **行人驱动**：`pedestrian_patrol_gz.py` 启动时自动探测
+  `/world/map/set_pose_vector`，将 10 名行人 10 Hz 的 10 次单姿态请求合并为
+  1 次 `Pose_V` 批量请求，并缓存服务发现结果；无该服务时自动回退原
+  `/set_pose` 循环，路径/速度/相位不变。
+- **性能探针**：`tools/perf_probe.py`（安装为
+  `ros2 run smart_car_description_jazzy perf_probe.py`）在隔离的
+  `ROS_DOMAIN_ID`/`GZ_PARTITION` 中测量稳态 RTF、`/scan`/相机/IMU 实际 Hz，
+  并记录 `nvidia-smi` 状态和进程是否出现在独显列表。示例：
+
+```bash
+python3 src/jazzy/smart_car_description_jazzy/tools/perf_probe.py \
+  --role jazzy --duration 30 --warmup 5 --json log/perf/jazzy_headless.json
+# GUI（宿主机有可用 DISPLAY）：
+python3 src/jazzy/smart_car_description_jazzy/tools/perf_probe.py \
+  --role jazzy --gui --duration 30 --warmup 5 --json log/perf/jazzy_gui.json
+```
+
+2026-12-23 宿主机 RTX 4060 实测（`gpu:=auto`，运行中 `nvidia-smi` 可见
+`gz sim server` 257 MiB 与 GUI 模式 `gz sim gui` 约 460–480 MiB）：
+
+| 模式（30 s 稳态） | RTF | `/scan` | 相机 | 目标 |
+|:---|:---:|:---:|:---:|:---:|
+| 无头 `gui:=false` | **0.9819** | 9.83 Hz | 29.47 Hz | ≥0.95，通过 |
+| GUI `gui:=true` | **0.9814** | 9.80 Hz | 29.43 Hz | ≥0.90，通过 |
+| GUI 复测 | **0.9836** | 9.85 Hz | 29.50 Hz | ≥0.90，通过 |
+| `verify_jazzy_campus.py` 8 s 采样 | **0.982** | 9.7 Hz | 27.6 Hz | 碰撞/性能通过 |
+
+功能回归：`verify_jazzy.py` **pass=true**（前进/转向/停稳/传送/相机读牌/行人）、
+`verify_jazzy_campus.py` **pass=true**（树/看台/厢式车碰撞与截图）、
+Humble/Classic `verify_humble.py`（Docker + xvfb）**pass=true**。
+无头补充实测 `/imu/data`≈98.0 Hz（100 Hz 配置未改）。
+自动化沙箱（无 GPU、软件渲染）仅用于相对对比与 CPU 剖析：全量优化后无头
+软件 RTF≈0.627–0.659（优化前约 0.36–0.44）。GUI 曾遇到一次启动时 ROS
+`/clock` 桥接缺失，重启后正常；若遇到同样启动竞态重新 launch 即可。
+
 ## 已知限制
 
-- 本机**纯软件渲染**（无 GPU、负载波动明显）：P0 家具网格版约 RTF 0.61–0.68；
+- 以下为 2026-12-23 优化前、无 GPU 软件渲染环境的历史数据：
+  P0 家具网格版约 RTF 0.61–0.68；
   加视觉增强包（`campus_scene`）后约 RTF 0.33–0.51；再加 P2 校园地标、P3 湖岸/
   停车细节、开放屋顶与三批建筑/室内外细节后实测 RTF ≈0.33–0.51、`/scan` ≈3.2–5.1 Hz、相机 ≈8.9–14.7 Hz；
-  瓶颈是整体负载，有 GPU 的机器可恢复满速。
+  瓶颈是整体负载。现有默认 `gpu:=auto` 会把渲染切到可见独显，Jazzy 物理
+  已调整为 2 ms/500 Hz；目标是出现画面/性能回退时用上面的 perf_probe
+  重新记录无头/GUI 数据（详见 `docs/仿真实时性优化方案.md`）。
 - 货物已改为 `static`（见上文「货物为 static」）。若将来需要货物可被推动，
   把 `spec.py` 的 `CARGO_STATIC` 改回 `False` 后重跑生成脚本，
   但要预期实时因子掉到约 0.28、`/scan` 掉到约 2.8 Hz。

@@ -262,6 +262,29 @@ python3 props/build_campus_scene.py      # 重新生成地面 v3 + 立面/标识
 python3 props/make_board_texture.py      # 换牌面文字后重生成贴图
 ```
 
+### 实时性优化（2026-12-23）
+
+- `launch/spawn_car.launch.py` 新增 `gpu:=auto|force|off`（默认 `auto`）：
+  检测到 `/dev/nvidia0` 与 NVIDIA EGL vendor 配置时为 Gazebo/Ogre 注入
+  独显 PRIME/EGL offload 环境变量，`gpu:=off` 可关闭；不改变任何传感器。
+- 相机 sensor `<visualize>false</visualize>`（仅去掉 GUI 可视化叠加）；
+  `worlds/map.world` 关闭场景阴影与太阳投影；传感器频率/话题/几何不变。
+- `tools/perf_probe.py`（安装为
+  `ros2 run smart_car_description perf_probe.py`）用于在隔离环境中测量
+  稳态 RTF、`/scan` 与相机实际频率并记录 GPU 进程可见性：
+
+```bash
+python3 src/gazebo/smart_car_description/tools/perf_probe.py \
+  --role classic --duration 30 --warmup 5 --json log/perf/classic_headless.json
+```
+
+2026-12-23 在 `ros:humble-ros-base-jammy` Docker + Xvfb 回归：
+`verify_humble.py` `pass=true, failures=[]`（前进 odom≈0.938、转向 yaw≈1.031、
+相机读牌 `std≈55.9`）。Classic 保持 1 ms ODE 物理与全部碰撞几何，
+传感器频率/话题不变；阴影关闭与 `gpu:=auto` 在无独显容器内自动跳过且不报错。
+
+完整方案与验收标准见 [`docs/仿真实时性优化方案.md`](docs/仿真实时性优化方案.md)。
+
 ---
 
 ## 6. 已知边界（与 Jazzy 版共通）

@@ -5,13 +5,66 @@ from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     IncludeLaunchDescription,
+    LogInfo,
+    OpaqueFunction,
     RegisterEventHandler,
+    SetEnvironmentVariable,
 )
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import xacro
+
+
+def _find_nvidia_egl_vendor():
+    """Locate the NVIDIA EGL vendor JSON (Ubuntu / Debian / NVIDIA container layouts)."""
+    candidates = []
+    for base in ('/usr/share/glvnd/egl_vendor.d', '/etc/glvnd/egl_vendor.d'):
+        if os.path.isdir(base):
+            for fn in sorted(os.listdir(base)):
+                if fn.endswith('.json') and 'nvidia' in fn.lower():
+                    candidates.append(os.path.join(base, fn))
+    return candidates[0] if candidates else None
+
+
+def _configure_gpu(context, *args, **kwargs):
+    """Optionally force Gazebo/Ogre onto the NVIDIA dGPU (see Jazzy twin)."""
+    mode = LaunchConfiguration('gpu').perform(context).strip().lower()
+    if mode in ('off', '0', 'false', 'no', 'none'):
+        return [LogInfo(msg='[spawn_car] gpu=off: keeping current GL render environment')]
+
+    has_nvidia_dev = os.path.exists('/dev/nvidia0')
+    egl_vendor = _find_nvidia_egl_vendor()
+    if mode in ('auto', ''):
+        if not has_nvidia_dev:
+            return [LogInfo(
+                msg='[spawn_car] gpu=auto: /dev/nvidia0 not visible; keeping current GL '
+                    'environment (use gpu:=force on a hybrid-GPU host)'
+            )]
+        if egl_vendor is None:
+            return [LogInfo(
+                msg='[spawn_car] gpu=auto: /dev/nvidia0 found but NVIDIA EGL vendor config '
+                    'missing; keeping current GL environment'
+            )]
+    elif mode not in ('force', '1', 'true', 'on', 'nvidia'):
+        return [LogInfo(
+            msg=f'[spawn_car] unknown gpu mode "{mode}" (expected auto/force/off); '
+                'keeping current GL environment'
+        )]
+
+    actions = [
+        LogInfo(msg='[spawn_car] GPU offload enabled for Gazebo/Ogre2 '
+                    f'(mode={mode}, egl_vendor={egl_vendor or "auto"})'),
+        SetEnvironmentVariable('__NV_PRIME_RENDER_OFFLOAD', '1'),
+        SetEnvironmentVariable('__GLX_VENDOR_LIBRARY_NAME', 'nvidia'),
+        SetEnvironmentVariable('LIBGL_ALWAYS_SOFTWARE', '0'),
+    ]
+    if egl_vendor:
+        actions.append(SetEnvironmentVariable(
+            '__EGL_VENDOR_LIBRARY_FILENAMES', egl_vendor
+        ))
+    return actions
 
 
 def generate_launch_description():
@@ -53,6 +106,10 @@ def generate_launch_description():
     declare_gui = DeclareLaunchArgument(
         'gui', default_value='true',
         description='Start Gazebo Classic GUI (false = gzserver headless)'
+    )
+    declare_gpu = DeclareLaunchArgument(
+        'gpu', default_value='auto',
+        description='GPU GL offload: auto (default), force, or off'
     )
 
     doc = xacro.process_file(xacro_file)
@@ -135,6 +192,8 @@ def generate_launch_description():
         declare_z,
         declare_yaw,
         declare_gui,
+        declare_gpu,
+        OpaqueFunction(function=_configure_gpu),
         gazebo,
         robot_state_publisher,
         odom_covariance_relay,
