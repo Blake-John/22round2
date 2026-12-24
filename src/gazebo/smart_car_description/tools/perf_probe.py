@@ -13,6 +13,7 @@ import argparse
 import json
 import math
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -21,6 +22,7 @@ import time
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image, Imu, LaserScan
 from rosgraph_msgs.msg import Clock
 
@@ -65,7 +67,9 @@ class Probe(Node):
         self.scan_count = 0
         self.image_count = 0
         self.imu_count = 0
-        self.create_subscription(Clock, "/clock", self.on_clock, 50)
+        # Gazebo Classic can publish /clock with best-effort reliability.
+        clock_qos = QoSProfile(depth=50, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.create_subscription(Clock, "/clock", self.on_clock, clock_qos)
         self.create_subscription(LaserScan, "/scan", self.on_scan, 10)
         self.create_subscription(Image, "/camera/image_raw", self.on_image, 10)
         self.create_subscription(Imu, "/imu/data", self.on_imu, 10)
@@ -89,13 +93,15 @@ class Probe(Node):
 
 
 def wait_for_log_text(path, needle, proc, timeout):
+    # The Humble spawner may wrap the controller name in ANSI styling.
+    ansi_sgr = re.compile(r"\x1b\[[0-9;]*m")
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         if proc.poll() is not None:
             return False
         try:
             with open(path, "r", errors="ignore") as f:
-                if needle in f.read():
+                if needle in ansi_sgr.sub("", f.read()):
                     return True
         except FileNotFoundError:
             pass
