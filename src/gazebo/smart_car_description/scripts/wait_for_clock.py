@@ -14,6 +14,7 @@ import time
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
 
 
@@ -32,7 +33,9 @@ class WaitForClock(Node):
         self._good_count = 0
         self._ready_sim_s = None
         self._last_log_wall = time.monotonic()
-        self.create_subscription(Clock, "/clock", self._on_clock, 10)
+        # Gazebo Classic can publish /clock with best-effort reliability.
+        clock_qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.create_subscription(Clock, "/clock", self._on_clock, clock_qos)
 
     @property
     def ready(self):
